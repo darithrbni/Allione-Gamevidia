@@ -9,6 +9,10 @@ public class UIHoverEffect : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
     public Sprite spriteHover;
     public Sprite spriteClick; // Opsional, isi jika punya versi klik
 
+    [Header("Kertas Keterangan Kanan Bawah")]
+    public NoteSlider noteSlider;
+    public Sprite noteSprite;
+
     [Header("Pengaturan Skala Hover")]
     public float skalaHover = 1.12f; // Membesar 12% saat di-hover
     public float kecepatanTransisi = 12f;
@@ -60,6 +64,12 @@ public class UIHoverEffect : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
         {
             wiggleScript.sedangHover = true;
         }
+
+        // Munculkan kertas dari bawah layar dengan PNG khusus tombol ini
+        if (noteSlider != null && noteSprite != null)
+        {
+            noteSlider.ShowNote(noteSprite);
+        }
     }
 
     public void OnPointerExit(PointerEventData eventData)
@@ -75,6 +85,12 @@ public class UIHoverEffect : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
         if (wiggleScript != null)
         {
             wiggleScript.sedangHover = false;
+        }
+
+        // Turunkan kertas kembali ke bawah layar
+        if (noteSlider != null)
+        {
+            noteSlider.HideNote();
         }
     }
 
