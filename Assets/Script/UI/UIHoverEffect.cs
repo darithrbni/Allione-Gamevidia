@@ -65,6 +65,12 @@ public class UIHoverEffect : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
             wiggleScript.sedangHover = true;
         }
 
+        // <-- TAMBAHAN: Putar SFX hover kertas
+        if (SoundManager.Instance != null)
+        {
+            SoundManager.Instance.PlaySFX(SfxID.UI_PaperHover);
+        }
+
         // Munculkan kertas dari bawah layar dengan PNG khusus tombol ini
         if (noteSlider != null && noteSprite != null)
         {
@@ -110,6 +116,12 @@ public class UIHoverEffect : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
         {
             if (spriteHover != null) imageTombol.sprite = spriteHover;
             skalaTarget = skalaAwal * skalaHover;
+
+            // <-- TAMBAHAN: Putar SFX paper crumble saat klik dilepas
+            if (SoundManager.Instance != null)
+            {
+                SoundManager.Instance.PlaySFX(SfxID.UI_PaperCrumbleClick);
+            }
         }
         else
         {

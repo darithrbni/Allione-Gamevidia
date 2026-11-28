@@ -13,6 +13,7 @@ public class NoteSlider : MonoBehaviour
     private Vector2 shownPosition;
     private Vector2 hiddenPosition;
     private Vector2 targetPosition;
+    private bool isShown = false; // <-- TAMBAHAN: Penanda agar suara slide tidak berulang-ulang
 
     void Awake()
     {
@@ -44,10 +45,30 @@ public class NoteSlider : MonoBehaviour
         noteImage.sprite = noteSprite;
         noteImage.SetNativeSize();
         targetPosition = shownPosition;
+
+        // <-- TAMBAHAN: Bunyikan suara slide saat kertas naik
+        if (!isShown)
+        {
+            isShown = true;
+            if (SoundManager.Instance != null)
+            {
+                SoundManager.Instance.PlaySFX(SfxID.UI_PaperSlide);
+            }
+        }
     }
 
     public void HideNote()
     {
         targetPosition = hiddenPosition;
+
+        // <-- TAMBAHAN: Bunyikan suara slide saat kertas turun
+        if (isShown)
+        {
+            isShown = false;
+            if (SoundManager.Instance != null)
+            {
+                SoundManager.Instance.PlaySFX(SfxID.UI_PaperSlide);
+            }
+        }
     }
 }
