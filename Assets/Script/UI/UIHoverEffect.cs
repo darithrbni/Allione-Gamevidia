@@ -1,21 +1,37 @@
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.Events;
 using UnityEngine.EventSystems;
+using System.Collections;
 
 public class UIHoverEffect : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerDownHandler, IPointerUpHandler
 {
     [Header("Gambar Sprite Tombol")]
     public Sprite spriteIdle;
     public Sprite spriteHover;
-    public Sprite spriteClick; // Opsional, isi jika punya versi klik
+    public Sprite spriteClick;
+
+    [Header("Animasi Kertas Diremukkan (6 Frame)")]
+    [Tooltip("Masukkan 6 frame sprite animasi remuk secara berurutan")]
+    public Sprite[] crumbleFrames = new Sprite[6];
+    [Tooltip("Durasi jeda per frame (0.045 detik x 6 frame = 0.27 detik total)")]
+    public float crumbleFrameDelay = 0.045f;
+    public ParticleSystem crumbleParticle;
+
+    [Header("Navigasi & Aksi Setelah Remuk")]
+    public MenuSlider menuSlider;
+    [Tooltip("Aksi setelah partikel meledak (misal: buka panel Settings/Credits atau pindah Scene)")]
+    public UnityEvent onCrumbleComplete;
 
     [Header("Kertas Keterangan Kanan Bawah")]
     public NoteSlider noteSlider;
     public Sprite noteSprite;
 
     [Header("Pengaturan Skala Hover")]
-    public float skalaHover = 1.12f; // Membesar 12% saat di-hover
+    public float skalaHover = 1.12f;
     public float kecepatanTransisi = 12f;
+
+    public bool IsCrumpled { get; private set; } = false;
 
     private Image imageTombol;
     private RectTransform rectTransform;
@@ -24,6 +40,7 @@ public class UIHoverEffect : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
     private Vector3 skalaAwal;
     private Vector3 skalaTarget;
     private bool isHovering = false;
+    private bool isCrumbling = false;
 
     void Awake()
     {
@@ -42,7 +59,8 @@ public class UIHoverEffect : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
 
     void Update()
     {
-        // Transisi pembesaran/pengecilan ukuran secara halus
+        if (isCrumbling || IsCrumpled) return;
+
         rectTransform.localScale = Vector3.Lerp(
             rectTransform.localScale,
             skalaTarget,
@@ -52,26 +70,19 @@ public class UIHoverEffect : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
 
     public void OnPointerEnter(PointerEventData eventData)
     {
+        if (isCrumbling || IsCrumpled) return;
+
         isHovering = true;
         skalaTarget = skalaAwal * skalaHover;
 
-        if (spriteHover != null)
-        {
-            imageTombol.sprite = spriteHover;
-        }
+        if (spriteHover != null) imageTombol.sprite = spriteHover;
+        if (wiggleScript != null) wiggleScript.sedangHover = true;
 
-        if (wiggleScript != null)
-        {
-            wiggleScript.sedangHover = true;
-        }
-
-        // <-- TAMBAHAN: Putar SFX hover kertas
         if (SoundManager.Instance != null)
         {
             SoundManager.Instance.PlaySFX(SfxID.UI_PaperHover);
         }
 
-        // Munculkan kertas dari bawah layar dengan PNG khusus tombol ini
         if (noteSlider != null && noteSprite != null)
         {
             noteSlider.ShowNote(noteSprite);
@@ -80,20 +91,14 @@ public class UIHoverEffect : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
 
     public void OnPointerExit(PointerEventData eventData)
     {
+        if (isCrumbling || IsCrumpled) return;
+
         isHovering = false;
         skalaTarget = skalaAwal;
 
-        if (spriteIdle != null)
-        {
-            imageTombol.sprite = spriteIdle;
-        }
+        if (spriteIdle != null) imageTombol.sprite = spriteIdle;
+        if (wiggleScript != null) wiggleScript.sedangHover = false;
 
-        if (wiggleScript != null)
-        {
-            wiggleScript.sedangHover = false;
-        }
-
-        // Turunkan kertas kembali ke bawah layar
         if (noteSlider != null)
         {
             noteSlider.HideNote();
@@ -102,31 +107,92 @@ public class UIHoverEffect : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
 
     public void OnPointerDown(PointerEventData eventData)
     {
-        if (spriteClick != null)
-        {
-            imageTombol.sprite = spriteClick;
-        }
-        // Sedikit mengecil saat ditekan agar terasa seperti tombol fisik
+        if (isCrumbling || IsCrumpled) return;
+
+        if (spriteClick != null) imageTombol.sprite = spriteClick;
         skalaTarget = skalaAwal * (skalaHover * 0.95f);
     }
 
     public void OnPointerUp(PointerEventData eventData)
     {
+        if (isCrumbling || IsCrumpled) return;
+
         if (isHovering)
         {
-            if (spriteHover != null) imageTombol.sprite = spriteHover;
-            skalaTarget = skalaAwal * skalaHover;
-
-            // <-- TAMBAHAN: Putar SFX paper crumble saat klik dilepas
-            if (SoundManager.Instance != null)
-            {
-                SoundManager.Instance.PlaySFX(SfxID.UI_PaperCrumbleClick);
-            }
+            StartCoroutine(PlayCrumbleSequence());
         }
         else
         {
             if (spriteIdle != null) imageTombol.sprite = spriteIdle;
             skalaTarget = skalaAwal;
         }
+    }
+
+    private IEnumerator PlayCrumbleSequence()
+    {
+        isCrumbling = true;
+
+        // Kunci wiggle & kembalikan ukuran normal agar animasi remuk rapi
+        if (wiggleScript != null) wiggleScript.sedangHover = true;
+        rectTransform.localScale = skalaAwal;
+
+        // Turunkan note paper kanan bawah
+        if (noteSlider != null) noteSlider.HideNote();
+
+        // Putar suara kertas diremukkan
+        if (SoundManager.Instance != null)
+        {
+            SoundManager.Instance.PlaySFX(SfxID.UI_PaperCrumbleClick);
+        }
+
+        // Putar 6 frame animasi remuk satu per satu
+        if (crumbleFrames != null && crumbleFrames.Length > 0)
+        {
+            for (int i = 0; i < crumbleFrames.Length; i++)
+            {
+                if (crumbleFrames[i] != null)
+                {
+                    imageTombol.sprite = crumbleFrames[i];
+                }
+                yield return new WaitForSeconds(crumbleFrameDelay);
+            }
+        }
+
+        // Sembunyikan gambar tombol yang sudah hancur
+        imageTombol.enabled = false;
+        IsCrumpled = true;
+        isCrumbling = false;
+
+        // Ledakkan particle burst 1 kali di posisi tombol
+        if (crumbleParticle != null)
+        {
+            crumbleParticle.transform.position = rectTransform.position;
+            crumbleParticle.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            crumbleParticle.Play();
+        }
+
+        // Tarik semua UI lain ke kiri layar (kecuali tombol ini)
+        if (menuSlider != null)
+        {
+            menuSlider.SlideOutAllExcept(rectTransform);
+        }
+
+        // Jalankan aksi tambahan (buka panel Settings / Credits / Start Game)
+        onCrumbleComplete?.Invoke();
+    }
+
+    // Dipanggil otomatis oleh MenuSlider saat SlideInAll()
+    public void ResetButton()
+    {
+        isCrumbling = false;
+        IsCrumpled = false;
+        isHovering = false;
+
+        imageTombol.enabled = true;
+        if (spriteIdle != null) imageTombol.sprite = spriteIdle;
+        rectTransform.localScale = skalaAwal;
+        skalaTarget = skalaAwal;
+
+        if (wiggleScript != null) wiggleScript.sedangHover = false;
     }
 }
