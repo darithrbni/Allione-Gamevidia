@@ -7,17 +7,23 @@ public class FlyingFormula : MonoBehaviour
     [Header("Daftar Semua PNG Rumus IPA")]
     public Sprite[] daftarGambarRumus;
 
-    [Header("Batas Tampil Bersamaan")]
-    public int maksimalTampilBersamaan = 10; // Membatasi jumlah di layar pada satu waktu
+    [Header("Pengaturan Region & Kepadatan")]
+    public int jumlahRegionHorizontal = 3; // Kiri, Tengah, Kanan
+    public int jumlahPerRegion = 4;        // 4 rumus per region (Total = 12)
     [Range(0f, 1f)]
     public float opacity = 0.15f;
     public float skalaMinimal = 0.5f;
-    public float skalaMaksimal = 1.1f;
+    public float skalaMaksimal = 1.0f;
 
-    [Header("Pengaturan Gerak Melayang")]
-    public float kecepatanMinimal = 15f;
-    public float kecepatanMaksimal = 40f;
-    public float kecepatanPutarMaksimal = 10f;
+    [Header("Pengaturan Gerak & Batas Luar Layar")]
+    public float jarakBufferLuarLayar = 120f;
+    public float kecepatanMinimal = 22f;
+    public float kecepatanMaksimal = 38f; // Rentang kecepatan lebih rapat agar tidak saling menyalip/bertumpuk
+
+    [Header("Batas Rotasi Kiri & Kanan")]
+    [Range(0f, 45f)]
+    public float batasRotasiMaksimal = 45f;
+    public float kecepatanPutarMaksimal = 15f;
 
     private RectTransform areaWadah;
     private List<ItemRumus> daftarItem = new List<ItemRumus>();
@@ -27,8 +33,12 @@ public class FlyingFormula : MonoBehaviour
     {
         public RectTransform rect;
         public Image image;
+        public int indexRegion; // 0 = Kiri, 1 = Tengah, 2 = Kanan
+        public float posisiXTengah;
         public float kecepatanNaik;
+        public float sudutSaatIni;
         public float kecepatanPutar;
+        public float arahPutar;
         public float goyangHorizontal;
         public float offsetWaktu;
     }
@@ -39,36 +49,49 @@ public class FlyingFormula : MonoBehaviour
 
         if (daftarGambarRumus.Length == 0) return;
 
-        float lebar = areaWadah.rect.width;
-        float tinggi = areaWadah.rect.height;
+        float lebarLayar = areaWadah.rect.width;
+        float tinggiTotal = areaWadah.rect.height + (jarakBufferLuarLayar * 2f);
+        float lebarPerRegion = lebarLayar / jumlahRegionHorizontal;
+        float tinggiPerBaris = tinggiTotal / jumlahPerRegion;
 
-        // Batasi jumlah objek sesuai pengaturan maksimalTampilBersamaan
-        for (int i = 0; i < maksimalTampilBersamaan; i++)
+        int nomorUrut = 0;
+
+        // Loop untuk 3 Region (Kiri, Tengah, Kanan)
+        for (int r = 0; r < jumlahRegionHorizontal; r++)
         {
-            GameObject obj = new GameObject("Rumus_" + i);
-            obj.transform.SetParent(transform, false);
+            // Hitung batas kiri dan kanan untuk region ini (beri padding 15% agar tidak mepet garis batas)
+            float batasKiriRegion = -(lebarLayar / 2f) + (r * lebarPerRegion) + (lebarPerRegion * 0.15f);
+            float batasKananRegion = -(lebarLayar / 2f) + ((r + 1) * lebarPerRegion) - (lebarPerRegion * 0.15f);
 
-            Image img = obj.AddComponent<Image>();
-            img.raycastTarget = false;
-            img.color = new Color(1f, 1f, 1f, opacity);
-
-            RectTransform rect = obj.GetComponent<RectTransform>();
-
-            ItemRumus item = new ItemRumus
+            // Loop untuk 4 rumus di dalam masing-masing region
+            for (int b = 0; b < jumlahPerRegion; b++)
             {
-                rect = rect,
-                image = img
-            };
+                GameObject obj = new GameObject($"Rumus_R{r}_{b}_{nomorUrut++}");
+                obj.transform.SetParent(transform, false);
 
-            // Terapkan gambar dari antrean dan acak atribut awalnya
-            GantiGambarDanAtribut(item);
+                Image img = obj.AddComponent<Image>();
+                img.raycastTarget = false;
+                img.color = new Color(1f, 1f, 1f, opacity);
 
-            // Sebar posisi awal secara merata di layar
-            float posX = Random.Range(-lebar / 2f, lebar / 2f);
-            float posY = Random.Range(-tinggi / 2f, tinggi / 2f);
-            rect.anchoredPosition = new Vector2(posX, posY);
+                RectTransform rect = obj.GetComponent<RectTransform>();
 
-            daftarItem.Add(item);
+                ItemRumus item = new ItemRumus
+                {
+                    rect = rect,
+                    image = img,
+                    indexRegion = r
+                };
+
+                SiapkanRumusBaru(item, batasKiriRegion, batasKananRegion);
+
+                // Sebar posisi Y awal berdasarkan slot baris (0..3) + sedikit acakan agar tidak kaku seperti grid
+                float batasBawahSlot = -(tinggiTotal / 2f) + (b * tinggiPerBaris);
+                float batasAtasSlot = batasBawahSlot + tinggiPerBaris;
+                float posY = Random.Range(batasBawahSlot + 20f, batasAtasSlot - 20f);
+
+                rect.anchoredPosition = new Vector2(item.posisiXTengah, posY);
+                daftarItem.Add(item);
+            }
         }
     }
 
@@ -76,48 +99,76 @@ public class FlyingFormula : MonoBehaviour
     {
         if (daftarGambarRumus.Length == 0) return;
 
-        float tinggi = areaWadah.rect.height;
-        float lebar = areaWadah.rect.width;
-        float batasAtas = (tinggi / 2f) + 150f;
-        float batasBawah = -(tinggi / 2f) - 150f;
+        float tinggiLayar = areaWadah.rect.height;
+        float lebarLayar = areaWadah.rect.width;
+        float lebarPerRegion = lebarLayar / jumlahRegionHorizontal;
 
         foreach (ItemRumus item in daftarItem)
         {
+            // 1. Gerak naik & goyang lembut di sekitar titik X region-nya
             Vector2 pos = item.rect.anchoredPosition;
             pos.y += item.kecepatanNaik * Time.deltaTime;
-            pos.x += Mathf.Sin(Time.time + item.offsetWaktu) * item.goyangHorizontal * Time.deltaTime;
+            pos.x = item.posisiXTengah + Mathf.Sin(Time.time + item.offsetWaktu) * item.goyangHorizontal;
 
-            // Saat melewati batas atas, ganti dengan gambar rumus berikutnya dan munculkan dari bawah
-            if (pos.y > batasAtas)
+            float setengahTinggiGambar = (item.rect.rect.height * item.rect.localScale.y) / 2f;
+            float titikHilangAtas = (tinggiLayar / 2f) + setengahTinggiGambar + jarakBufferLuarLayar;
+
+            // Jika keluar dari atas, spawn ulang di region yang sama pada bagian bawah
+            if (pos.y > titikHilangAtas)
             {
-                GantiGambarDanAtribut(item);
-                pos.y = batasBawah;
-                pos.x = Random.Range(-lebar / 2f, lebar / 2f);
+                float batasKiriRegion = -(lebarLayar / 2f) + (item.indexRegion * lebarPerRegion) + (lebarPerRegion * 0.15f);
+                float batasKananRegion = -(lebarLayar / 2f) + ((item.indexRegion + 1) * lebarPerRegion) - (lebarPerRegion * 0.15f);
+
+                SiapkanRumusBaru(item, batasKiriRegion, batasKananRegion);
+
+                float setengahTinggiBaru = (item.rect.rect.height * item.rect.localScale.y) / 2f;
+                pos.y = -(tinggiLayar / 2f) - setengahTinggiBaru - jarakBufferLuarLayar;
+                pos.x = item.posisiXTengah;
             }
 
             item.rect.anchoredPosition = pos;
-            item.rect.Rotate(0f, 0f, item.kecepatanPutar * Time.deltaTime);
+
+            // 2. Rotasi memantul di antara -45° dan +45°
+            item.sudutSaatIni += item.kecepatanPutar * item.arahPutar * Time.deltaTime;
+
+            if (item.sudutSaatIni >= batasRotasiMaksimal)
+            {
+                item.sudutSaatIni = batasRotasiMaksimal;
+                item.arahPutar = -1f;
+            }
+            else if (item.sudutSaatIni <= -batasRotasiMaksimal)
+            {
+                item.sudutSaatIni = -batasRotasiMaksimal;
+                item.arahPutar = 1f;
+            }
+
+            item.rect.localRotation = Quaternion.Euler(0f, 0f, item.sudutSaatIni);
         }
     }
 
-    void GantiGambarDanAtribut(ItemRumus item)
+    void SiapkanRumusBaru(ItemRumus item, float batasKiri, float batasKanan)
     {
         item.image.sprite = AmbilRumusBerikutnya();
         item.image.SetNativeSize();
 
         float skala = Random.Range(skalaMinimal, skalaMaksimal);
         item.rect.localScale = new Vector3(skala, skala, 1f);
-        item.rect.localRotation = Quaternion.Euler(0f, 0f, Random.Range(-25f, 25f));
+
+        // Tentukan titik X acak yang tetap terkunci di dalam wilayah region masing-masing
+        item.posisiXTengah = Random.Range(batasKiri, batasKanan);
+
+        item.sudutSaatIni = Random.Range(-batasRotasiMaksimal, batasRotasiMaksimal);
+        item.arahPutar = Random.value > 0.5f ? 1f : -1f;
+        item.rect.localRotation = Quaternion.Euler(0f, 0f, item.sudutSaatIni);
 
         item.kecepatanNaik = Random.Range(kecepatanMinimal, kecepatanMaksimal);
-        item.kecepatanPutar = Random.Range(-kecepatanPutarMaksimal, kecepatanPutarMaksimal);
-        item.goyangHorizontal = Random.Range(5f, 20f);
+        item.kecepatanPutar = Random.Range(5f, kecepatanPutarMaksimal);
+        item.goyangHorizontal = Random.Range(8f, 18f);
         item.offsetWaktu = Random.Range(0f, 10f);
     }
 
     Sprite AmbilRumusBerikutnya()
     {
-        // Jika antrean habis, isi ulang dengan semua PNG rumus lalu acak urutannya
         if (antreanRumus.Count == 0)
         {
             antreanRumus.AddRange(daftarGambarRumus);

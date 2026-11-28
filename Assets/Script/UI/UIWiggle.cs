@@ -10,6 +10,9 @@ public class UIWiggle : MonoBehaviour
     public bool acakWaktuMulai = true;
     public float jedaAwalManual = 0f;
 
+    [HideInInspector]
+    public bool sedangHover = false; // Dikontrol otomatis oleh script hover
+
     private RectTransform rectTransform;
     private float timer;
     private int indexSudut = 0;
@@ -36,6 +39,17 @@ public class UIWiggle : MonoBehaviour
     void Update()
     {
         if (daftarSudut.Length == 0) return;
+
+        // Jika tombol sedang di-hover, paksa rotasi lurus ke 0 derajat
+        if (sedangHover)
+        {
+            rectTransform.localRotation = Quaternion.Lerp(
+                rectTransform.localRotation,
+                Quaternion.identity, // 0 derajat
+                Time.deltaTime * 15f
+            );
+            return;
+        }
 
         timer += Time.deltaTime;
 
