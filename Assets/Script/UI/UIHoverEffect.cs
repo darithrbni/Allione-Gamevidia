@@ -12,7 +12,7 @@ public class UIHoverEffect : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
     public Sprite spriteClick;
 
     [Header("Animasi Kertas Diremukkan")]
-    public bool useCrumbleAnimation = true; // <-- TAMBAHKAN BARIS INI
+    public bool useCrumbleAnimation = true;
     [Tooltip("Masukkan 6 frame sprite animasi remuk secara berurutan")]
     public Sprite[] crumbleFrames = new Sprite[6];
     [Tooltip("Durasi jeda per frame (0.045 detik x 6 frame = 0.27 detik total)")]
@@ -32,7 +32,11 @@ public class UIHoverEffect : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
     public float skalaHover = 1.12f;
     public float kecepatanTransisi = 12f;
 
+    // Kunci global agar tidak ada dua tombol yang bisa memicu aksi bersamaan
+    public static bool IsGlobalUIActionLocked { get; set; } = false;
+
     public bool IsCrumpled { get; private set; } = false;
+    [HideInInspector] public bool isSliding = false;
 
     private Image imageTombol;
     private RectTransform rectTransform;
@@ -45,6 +49,9 @@ public class UIHoverEffect : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
 
     void Awake()
     {
+        Input.multiTouchEnabled = false;
+        IsGlobalUIActionLocked = false;
+
         imageTombol = GetComponent<Image>();
         rectTransform = GetComponent<RectTransform>();
         wiggleScript = GetComponent<UIWiggle>();
@@ -69,10 +76,39 @@ public class UIHoverEffect : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
         );
     }
 
+    public void SetSlidingState(bool sliding)
+    {
+        isSliding = sliding;
+
+        if (sliding)
+        {
+            isHovering = false;
+            skalaTarget = skalaAwal;
+            if (!isCrumbling && !IsCrumpled && spriteIdle != null)
+            {
+                imageTombol.sprite = spriteIdle;
+            }
+            if (wiggleScript != null) wiggleScript.sedangHover = false;
+            if (noteSlider != null) noteSlider.HideNote();
+        }
+        else
+        {
+            if (!IsGlobalUIActionLocked && !isCrumbling && !IsCrumpled &&
+                RectTransformUtility.RectangleContainsScreenPoint(rectTransform, Input.mousePosition, Camera.main))
+            {
+                TriggerHoverEnter();
+            }
+        }
+    }
+
     public void OnPointerEnter(PointerEventData eventData)
     {
-        if (isCrumbling || IsCrumpled) return;
+        if (IsGlobalUIActionLocked || isSliding || isCrumbling || IsCrumpled) return;
+        TriggerHoverEnter();
+    }
 
+    private void TriggerHoverEnter()
+    {
         isHovering = true;
         skalaTarget = skalaAwal * skalaHover;
 
@@ -92,7 +128,7 @@ public class UIHoverEffect : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
 
     public void OnPointerExit(PointerEventData eventData)
     {
-        if (isCrumbling || IsCrumpled) return;
+        if (isSliding || isCrumbling || IsCrumpled) return;
 
         isHovering = false;
         skalaTarget = skalaAwal;
@@ -108,7 +144,7 @@ public class UIHoverEffect : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
 
     public void OnPointerDown(PointerEventData eventData)
     {
-        if (isCrumbling || IsCrumpled) return;
+        if (IsGlobalUIActionLocked || isSliding || isCrumbling || IsCrumpled) return;
 
         if (spriteClick != null) imageTombol.sprite = spriteClick;
         skalaTarget = skalaAwal * (skalaHover * 0.95f);
@@ -116,19 +152,27 @@ public class UIHoverEffect : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
 
     public void OnPointerUp(PointerEventData eventData)
     {
-        if (isCrumbling || IsCrumpled) return;
+        if (IsGlobalUIActionLocked || isSliding || isCrumbling || IsCrumpled) return;
 
         if (isHovering)
         {
+            // Langsung kunci seluruh tombol UI begitu 1 tombol valid dieksekusi
+            IsGlobalUIActionLocked = true;
+            if (menuSlider != null)
+            {
+                menuSlider.LockAllInteractions();
+            }
+
             if (useCrumbleAnimation)
             {
                 StartCoroutine(PlayCrumbleSequence());
             }
             else
             {
-                // <-- TAMBAHAN: Langsung eksekusi tanpa remuk & tanpa partikel
-                if (spriteHover != null) imageTombol.sprite = spriteHover;
-                skalaTarget = skalaAwal * skalaHover;
+                if (spriteIdle != null) imageTombol.sprite = spriteIdle;
+                skalaTarget = skalaAwal;
+                isHovering = false;
+                if (wiggleScript != null) wiggleScript.sedangHover = false;
 
                 if (noteSlider != null) noteSlider.HideNote();
                 if (SoundManager.Instance != null)
@@ -150,20 +194,16 @@ public class UIHoverEffect : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
     {
         isCrumbling = true;
 
-        // Kunci wiggle & kembalikan ukuran normal agar animasi remuk rapi
         if (wiggleScript != null) wiggleScript.sedangHover = true;
         rectTransform.localScale = skalaAwal;
 
-        // Turunkan note paper kanan bawah
         if (noteSlider != null) noteSlider.HideNote();
 
-        // Putar suara kertas diremukkan
         if (SoundManager.Instance != null)
         {
             SoundManager.Instance.PlaySFX(SfxID.UI_PaperCrumbleClick);
         }
 
-        // Putar 6 frame animasi remuk satu per satu
         if (crumbleFrames != null && crumbleFrames.Length > 0)
         {
             for (int i = 0; i < crumbleFrames.Length; i++)
@@ -176,12 +216,10 @@ public class UIHoverEffect : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
             }
         }
 
-        // Sembunyikan gambar tombol yang sudah hancur
         imageTombol.enabled = false;
         IsCrumpled = true;
         isCrumbling = false;
 
-        // Ledakkan particle burst 1 kali di posisi tombol
         if (crumbleParticle != null)
         {
             crumbleParticle.transform.position = rectTransform.position;
@@ -189,17 +227,14 @@ public class UIHoverEffect : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
             crumbleParticle.Play();
         }
 
-        // Tarik semua UI lain ke kiri layar (kecuali tombol ini)
         if (menuSlider != null)
         {
             menuSlider.SlideOutAllExcept(rectTransform);
         }
 
-        // Jalankan aksi tambahan (buka panel Settings / Credits / Start Game)
         onCrumbleComplete?.Invoke();
     }
 
-    // Dipanggil otomatis oleh MenuSlider saat SlideInAll()
     public void ResetButton()
     {
         isCrumbling = false;

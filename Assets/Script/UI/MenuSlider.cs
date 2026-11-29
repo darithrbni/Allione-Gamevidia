@@ -80,6 +80,20 @@ public class MenuSlider : MonoBehaviour
         }
     }
 
+    public void LockAllInteractions()
+    {
+        for (int i = 0; i < uiElements.Count; i++)
+        {
+            if (uiElements[i] == null) continue;
+
+            UIHoverEffect btnEffect = uiElements[i].GetComponent<UIHoverEffect>();
+            if (btnEffect != null)
+            {
+                btnEffect.SetSlidingState(true);
+            }
+        }
+    }
+
     public void SlideInAll()
     {
         SlideInAllWithCallback(null);
@@ -89,15 +103,23 @@ public class MenuSlider : MonoBehaviour
     {
         if (!isInitialized) InitializePositions();
 
+        // Buka kunci global untuk layar baru yang akan masuk
+        UIHoverEffect.IsGlobalUIActionLocked = false;
+
         for (int i = 0; i < uiElements.Count; i++)
         {
             if (uiElements[i] == null) continue;
 
             UIHoverEffect btnEffect = uiElements[i].GetComponent<UIHoverEffect>();
-            if (btnEffect != null && btnEffect.IsCrumpled)
+            if (btnEffect != null)
             {
-                btnEffect.ResetButton();
-                uiElements[i].anchoredPosition = hiddenPositions[i];
+                btnEffect.SetSlidingState(true);
+
+                if (btnEffect.IsCrumpled)
+                {
+                    btnEffect.ResetButton();
+                    uiElements[i].anchoredPosition = hiddenPositions[i];
+                }
             }
         }
 
@@ -113,6 +135,8 @@ public class MenuSlider : MonoBehaviour
     public void SlideOutAllExcept(RectTransform excludedElement, UnityAction onComplete = null)
     {
         if (!isInitialized) InitializePositions();
+
+        LockAllInteractions();
 
         if (activeSequence != null) StopCoroutine(activeSequence);
         activeSequence = StartCoroutine(AnimateSequence(false, excludedElement, onComplete));
@@ -141,16 +165,15 @@ public class MenuSlider : MonoBehaviour
                 SoundManager.Instance.PlaySFX(SfxID.UI_PaperSlide);
             }
 
-            StartCoroutine(MoveSingleElement(item, targetPos, duration));
+            StartCoroutine(MoveSingleElement(item, targetPos, duration, isSlidingIn));
             yield return new WaitForSeconds(delay);
         }
 
-        // Tunggu elemen terakhir benar-benar tiba di posisi tujuan
         yield return new WaitForSeconds(duration);
         onComplete?.Invoke();
     }
 
-    private IEnumerator MoveSingleElement(RectTransform item, Vector2 targetPos, float duration)
+    private IEnumerator MoveSingleElement(RectTransform item, Vector2 targetPos, float duration, bool unlockHoverOnFinish)
     {
         Vector2 startPos = item.anchoredPosition;
         float elapsed = 0f;
@@ -166,5 +189,14 @@ public class MenuSlider : MonoBehaviour
         }
 
         item.anchoredPosition = targetPos;
+
+        if (unlockHoverOnFinish)
+        {
+            UIHoverEffect btnEffect = item.GetComponent<UIHoverEffect>();
+            if (btnEffect != null)
+            {
+                btnEffect.SetSlidingState(false);
+            }
+        }
     }
 }

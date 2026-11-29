@@ -11,35 +11,41 @@ public class MenuFlow : MonoBehaviour
     [Header("Jeda Transisi Antar Layar")]
     public float transitionDelay = 0.3f;
 
-    // 1. Dipanggil setelah tombol New Game remuk
+    private Coroutine activeTransition;
+    private bool isTransitioning = false;
+
     public void GoToGameMode()
     {
-        StartCoroutine(DelayedSlideIn(gameModeAnimator, transitionDelay));
+        if (isTransitioning) return;
+        activeTransition = StartCoroutine(DelayedSlideIn(gameModeAnimator, transitionDelay));
     }
 
-    // 2. Dipanggil setelah tombol Story Mode atau Endless Mode remuk
     public void GoToInputName()
     {
-        StartCoroutine(DelayedSlideIn(inputNameAnimator, transitionDelay));
+        if (isTransitioning) return;
+        activeTransition = StartCoroutine(DelayedSlideIn(inputNameAnimator, transitionDelay));
     }
 
-    // (Bonus) Jika nanti ada tombol Back dari Input Name ke Game Mode:
     public void BackToGameMode()
     {
-        inputNameAnimator.SlideOutAll();
-        StartCoroutine(DelayedSlideIn(gameModeAnimator, transitionDelay));
+        if (isTransitioning) return;
+        if (inputNameAnimator != null) inputNameAnimator.SlideOutAll();
+        activeTransition = StartCoroutine(DelayedSlideIn(gameModeAnimator, transitionDelay));
     }
 
-    // (Bonus) Jika nanti ada tombol Back dari Game Mode ke Main Menu:
     public void BackToMainMenu()
     {
-        gameModeAnimator.SlideOutAll();
-        StartCoroutine(DelayedSlideIn(mainMenuAnimator, transitionDelay));
+        if (isTransitioning) return;
+        if (gameModeAnimator != null) gameModeAnimator.SlideOutAll();
+        activeTransition = StartCoroutine(DelayedSlideIn(mainMenuAnimator, transitionDelay));
     }
 
     private IEnumerator DelayedSlideIn(MenuSlider targetController, float delay)
     {
+        isTransitioning = true;
         yield return new WaitForSeconds(delay);
+        isTransitioning = false;
+
         if (targetController != null)
         {
             targetController.SlideInAll();

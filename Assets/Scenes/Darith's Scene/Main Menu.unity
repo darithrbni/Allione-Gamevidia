@@ -334,6 +334,7 @@ MonoBehaviour:
   noteSprite: {fileID: 0}
   skalaHover: 1.12
   kecepatanTransisi: 12
+  isSliding: 0
 --- !u!114 &41301879
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5449,11 +5450,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a269e7c0b00c6c14082380d9acc63182, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  daftarSudut:
-  - -3
-  - 0
-  - 3
-  - 0
+  modeRotasi: 0
+  sudutMaksimal: 2
   durasiPerLangkah: 1.25
   acakWaktuMulai: 1
   jedaAwalManual: 0
@@ -5491,6 +5489,7 @@ MonoBehaviour:
   noteSprite: {fileID: 21300000, guid: 4a60a02496ab00b4baefde4277084926, type: 3}
   skalaHover: 1.12
   kecepatanTransisi: 12
+  isSliding: 0
 --- !u!1 &264670922
 GameObject:
   m_ObjectHideFlags: 0
@@ -6296,7 +6295,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4696f5099a8783647a6e289780b92fca, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  hideOffsetY: -450
+  hideOffsetY: -400
   slideSpeed: 12
 --- !u!114 &673320808
 MonoBehaviour:
@@ -6352,7 +6351,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 1, y: 0}
   m_AnchorMax: {x: 1, y: 0}
-  m_AnchoredPosition: {x: -960, y: 50}
+  m_AnchoredPosition: {x: -960, y: 40}
   m_SizeDelta: {x: 1130, y: 880}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &690483621
@@ -6440,6 +6439,7 @@ MonoBehaviour:
   noteSprite: {fileID: 21300000, guid: 5d6e774e18222314e9f5101091cb45d8, type: 3}
   skalaHover: 1.12
   kecepatanTransisi: 12
+  isSliding: 0
 --- !u!114 &690483624
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -6452,11 +6452,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a269e7c0b00c6c14082380d9acc63182, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  daftarSudut:
-  - -2
-  - 0
-  - 2
-  - 0
+  modeRotasi: 1
+  sudutMaksimal: 2
   durasiPerLangkah: 1.25
   acakWaktuMulai: 1
   jedaAwalManual: 0
@@ -6783,11 +6780,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a269e7c0b00c6c14082380d9acc63182, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  daftarSudut:
-  - -3
-  - 0
-  - 3
-  - 0
+  modeRotasi: 0
+  sudutMaksimal: 2
   durasiPerLangkah: 1.25
   acakWaktuMulai: 1
   jedaAwalManual: 0
@@ -6837,6 +6831,7 @@ MonoBehaviour:
   noteSprite: {fileID: 21300000, guid: e964c8754b3a7514f97ff9cb4e8affb1, type: 3}
   skalaHover: 1.12
   kecepatanTransisi: 12
+  isSliding: 0
 --- !u!1 &1173548810
 GameObject:
   m_ObjectHideFlags: 0
@@ -6971,11 +6966,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a269e7c0b00c6c14082380d9acc63182, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  daftarSudut:
-  - -3
-  - 0
-  - 3
-  - 0
+  modeRotasi: 0
+  sudutMaksimal: 2
   durasiPerLangkah: 1.25
   acakWaktuMulai: 1
   jedaAwalManual: 0
@@ -7013,6 +7005,7 @@ MonoBehaviour:
   noteSprite: {fileID: 21300000, guid: bc5c63c26a995284493df56634d34c95, type: 3}
   skalaHover: 1.12
   kecepatanTransisi: 12
+  isSliding: 0
 --- !u!1 &1272150365
 GameObject:
   m_ObjectHideFlags: 0
@@ -7219,6 +7212,7 @@ MonoBehaviour:
   noteSprite: {fileID: 0}
   skalaHover: 1.12
   kecepatanTransisi: 12
+  isSliding: 0
 --- !u!114 &1312790336
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -7748,7 +7742,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 1, y: 0}
   m_AnchorMax: {x: 1, y: 0}
-  m_AnchoredPosition: {x: -400, y: 50}
+  m_AnchoredPosition: {x: -400, y: 125}
   m_SizeDelta: {x: 860, y: 1110}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1886422596
@@ -7763,8 +7757,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4696f5099a8783647a6e289780b92fca, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  hideOffsetY: -450
-  slideSpeed: 12
+  hideOffsetY: -550
+  slideSpeed: 8
 --- !u!114 &1886422597
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -7966,6 +7960,7 @@ MonoBehaviour:
   noteSprite: {fileID: 21300000, guid: 31f237feb46e0894e90f21d7a16fc641, type: 3}
   skalaHover: 1.12
   kecepatanTransisi: 12
+  isSliding: 0
 --- !u!114 &1932015264
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -7978,11 +7973,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a269e7c0b00c6c14082380d9acc63182, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  daftarSudut:
-  - -2
-  - 0
-  - 2
-  - 0
+  modeRotasi: 1
+  sudutMaksimal: 2
   durasiPerLangkah: 1.25
   acakWaktuMulai: 1
   jedaAwalManual: 0.5
@@ -8203,11 +8195,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a269e7c0b00c6c14082380d9acc63182, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  daftarSudut:
-  - -3
-  - 0
-  - 3
-  - 0
+  modeRotasi: 0
+  sudutMaksimal: 2
   durasiPerLangkah: 1.25
   acakWaktuMulai: 1
   jedaAwalManual: 0
@@ -8245,6 +8234,7 @@ MonoBehaviour:
   noteSprite: {fileID: 21300000, guid: 5811f041a6fb32149a331d548c3800da, type: 3}
   skalaHover: 1.12
   kecepatanTransisi: 12
+  isSliding: 0
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

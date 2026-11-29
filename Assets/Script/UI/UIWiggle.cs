@@ -1,9 +1,16 @@
 using UnityEngine;
 
+public enum WiggleMode
+{
+    ThreeStep, // -2, 0, 2, 0 (3 posisi rotasi bolak-balik lewat tengah)
+    TwoStep    // -2, 2       (2 posisi rotasi langsung kiri-kanan)
+}
+
 public class UIWiggle : MonoBehaviour
 {
-    [Header("Urutan Sudut Rotasi")]
-    public float[] daftarSudut = new float[] { -10f, 0f, 10f, 0f };
+    [Header("Mode & Sudut Rotasi")]
+    public WiggleMode modeRotasi = WiggleMode.ThreeStep;
+    public float sudutMaksimal = 2f;
     public float durasiPerLangkah = 1f;
 
     [Header("Pengaturan Waktu Acak / Tidak Barengan")]
@@ -14,14 +21,41 @@ public class UIWiggle : MonoBehaviour
     public bool sedangHover = false; // Dikontrol otomatis oleh script hover
 
     private RectTransform rectTransform;
+    private float[] daftarSudut;
     private float timer;
     private int indexSudut = 0;
+
+    void Awake()
+    {
+        BangunDaftarSudut();
+    }
+
+    // Supaya saat nilai diubah di Inspector langsung sinkron
+    void OnValidate()
+    {
+        BangunDaftarSudut();
+    }
+
+    private void BangunDaftarSudut()
+    {
+        float sudut = Mathf.Abs(sudutMaksimal);
+
+        if (modeRotasi == WiggleMode.TwoStep)
+        {
+            daftarSudut = new float[] { -sudut, sudut };
+        }
+        else
+        {
+            daftarSudut = new float[] { -sudut, 0f, sudut, 0f };
+        }
+    }
 
     void Start()
     {
         rectTransform = GetComponent<RectTransform>();
 
-        if (daftarSudut.Length == 0) return;
+        if (daftarSudut == null || daftarSudut.Length == 0)
+            BangunDaftarSudut();
 
         if (acakWaktuMulai)
         {
@@ -38,7 +72,7 @@ public class UIWiggle : MonoBehaviour
 
     void Update()
     {
-        if (daftarSudut.Length == 0) return;
+        if (daftarSudut == null || daftarSudut.Length == 0) return;
 
         // Jika tombol sedang di-hover, paksa rotasi lurus ke 0 derajat
         if (sedangHover)
