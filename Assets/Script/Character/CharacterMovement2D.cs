@@ -2,9 +2,10 @@ using UnityEngine;
 
 /// <summary>
 /// "Mesin gerak" karakter 2D dengan sudut pandang samping-atas (2.5D).
-/// Komponen ini TIDAK membaca input sendiri; ia hanya menerima arah lewat <see cref="Move"/>.
-/// Arah bisa berasal dari PlayerMovementInput (pemain) atau script AI (NPC/musuh),
-/// sehingga satu script yang sama dipakai oleh semua karakter.
+/// Komponen ini TIDAK membaca input sendiri; ia hanya menerima perintah:
+/// - <see cref="Move"/>            : jalan biasa (dari input pemain atau AI).
+/// - <see cref="StartForcedMove"/> : gerak paksa yang mengabaikan Move(), mis. dash atau knockback.
+/// Dengan begitu satu script yang sama bisa dipakai oleh Player, NPC, maupun Musuh.
 /// </summary>
 [RequireComponent(typeof(Rigidbody2D))]
 [DisallowMultipleComponent]
@@ -13,10 +14,10 @@ public class CharacterMovement2D : MonoBehaviour
     private const float FacingDeadZone = 0.01f;
 
     [Header("Kecepatan")]
-    [Tooltip("Kecepatan gerak (unit/detik) saat skala karakter = 1.")]
+    [Tooltip("Kecepatan jalan (unit/detik) saat skala karakter = 1.")]
     [SerializeField, Min(0f)] private float moveSpeed = 4f;
 
-    [Tooltip("Pengali kecepatan untuk gerak atas/bawah. Nilai < 1 membuat gerak menjauh/mendekat kamera terasa lebih natural.")]
+    [Tooltip("Pengali kecepatan untuk gerak atas/bawah (termasuk dash). Nilai < 1 membuat gerak menjauh/mendekat kamera terasa lebih natural.")]
     [SerializeField, Range(0.1f, 1f)] private float verticalSpeedMultiplier = 0.75f;
 
     [Header("Perspektif (butuh komponen DepthScaler)")]
@@ -36,10 +37,20 @@ public class CharacterMovement2D : MonoBehaviour
     private Rigidbody2D body;
     private DepthScaler depthScaler;
     private Vector2 moveDirection;
+    private Vector2 forcedDirection;
+    private float forcedSpeed;
 
     public Vector2 MoveDirection => moveDirection;
+
+    /// <summary>Arah terakhir karakter berjalan (panjang 1). Tetap tersimpan saat karakter diam.</summary>
+    public Vector2 LastMoveDirection { get; private set; } = Vector2.right;
+
     public Vector2 Velocity => body.velocity;
-    public bool IsMoving => moveDirection.sqrMagnitude > 0f;
+    public bool IsMoving => moveDirection != Vector2.zero;
+
+    /// <summary>True selama gerak paksa (dash, knockback, dll.) berlangsung.</summary>
+    public bool IsForcedMoving { get; private set; }
+
     public bool IsFacingRight { get; private set; } = true;
 
     public float MoveSpeed
@@ -49,18 +60,40 @@ public class CharacterMovement2D : MonoBehaviour
     }
 
     // ------------------------------------------------------------------
-    // API publik: dipanggil oleh Player Input / AI
+    // API publik: dipanggil oleh Player Input / AI / kemampuan (dash, dll.)
     // ------------------------------------------------------------------
 
-    /// <summary>Gerakkan karakter ke suatu arah. Panjang vektor dibatasi maks 1 (input analog tetap didukung).</summary>
+    /// <summary>Jalan ke suatu arah. Panjang vektor dibatasi maks 1 (input analog tetap didukung).</summary>
     public void Move(Vector2 direction)
     {
         moveDirection = Vector2.ClampMagnitude(direction, 1f);
-        UpdateFacing(moveDirection.x);
+
+        if (moveDirection == Vector2.zero)
+            return;
+
+        LastMoveDirection = moveDirection.normalized;
+
+        // Selama gerak paksa, arah hadap dikunci agar sprite tidak berbalik di tengah dash.
+        if (!IsForcedMoving)
+            UpdateFacing(moveDirection.x);
     }
 
-    /// <summary>Hentikan gerakan.</summary>
+    /// <summary>Berhenti berjalan.</summary>
     public void Stop() => moveDirection = Vector2.zero;
+
+    /// <summary>
+    /// Gerakkan karakter secara paksa ke suatu arah dengan kecepatan tertentu, mengabaikan Move().
+    /// Dipakai untuk dash, knockback, dll. Akhiri dengan <see cref="StopForcedMove"/>.
+    /// </summary>
+    public void StartForcedMove(Vector2 direction, float speed)
+    {
+        forcedDirection = direction.normalized;
+        forcedSpeed = Mathf.Max(0f, speed);
+        IsForcedMoving = true;
+    }
+
+    /// <summary>Akhiri gerak paksa; karakter kembali mengikuti Move().</summary>
+    public void StopForcedMove() => IsForcedMoving = false;
 
     /// <summary>Hadapkan karakter ke suatu titik (mis. NPC menoleh ke pemain saat diajak bicara).</summary>
     public void FaceTowards(Vector2 worldPoint) => UpdateFacing(worldPoint.x - body.position.x);
@@ -95,6 +128,7 @@ public class CharacterMovement2D : MonoBehaviour
     private void OnDisable()
     {
         Stop();
+        StopForcedMove();
 
         if (body != null)
             body.velocity = Vector2.zero;
@@ -106,16 +140,25 @@ public class CharacterMovement2D : MonoBehaviour
 
     private Vector2 CalculateVelocity()
     {
-        Vector2 direction = new Vector2(moveDirection.x, moveDirection.y * verticalSpeedMultiplier);
-        Vector2 velocity = direction * GetCurrentSpeed();
+        Vector2 velocity = IsForcedMoving
+            ? forcedDirection * forcedSpeed
+            : moveDirection * moveSpeed;
 
+        velocity = ApplyPerspective(velocity);
         return stayInsideArea ? LimitToArea(velocity) : velocity;
     }
 
-    private float GetCurrentSpeed()
+    /// <summary>Gerak vertikal diperlambat, dan kecepatan disesuaikan dengan ukuran karakter.</summary>
+    private Vector2 ApplyPerspective(Vector2 velocity)
+    {
+        velocity.y *= verticalSpeedMultiplier;
+        return velocity * GetDepthSpeedFactor();
+    }
+
+    private float GetDepthSpeedFactor()
     {
         bool useDepth = scaleSpeedWithDepth && depthScaler != null;
-        return useDepth ? moveSpeed * depthScaler.CurrentScaleFactor : moveSpeed;
+        return useDepth ? depthScaler.CurrentScaleFactor : 1f;
     }
 
     /// <summary>Potong kecepatan agar posisi berikutnya tidak keluar dari DepthArea.</summary>
@@ -144,8 +187,9 @@ public class CharacterMovement2D : MonoBehaviour
 
     private static void ConfigureRigidbody(Rigidbody2D targetBody)
     {
-        targetBody.gravityScale = 0f;                                    // Tidak ada gravitasi (lantai dilihat dari samping-atas).
-        targetBody.freezeRotation = true;                                // Karakter tidak berputar saat bertabrakan.
-        targetBody.interpolation = RigidbodyInterpolation2D.Interpolate; // Gerak tampak halus.
+        targetBody.gravityScale = 0f;                                            // Tidak ada gravitasi (lantai dilihat dari samping-atas).
+        targetBody.freezeRotation = true;                                        // Karakter tidak berputar saat bertabrakan.
+        targetBody.interpolation = RigidbodyInterpolation2D.Interpolate;         // Gerak tampak halus.
+        targetBody.collisionDetectionMode = CollisionDetectionMode2D.Continuous; // Tidak tembus collider saat bergerak cepat (dash).
     }
 }
