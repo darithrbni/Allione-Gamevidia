@@ -5859,7 +5859,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 170}
+  m_AnchoredPosition: {x: 0, y: 200}
   m_SizeDelta: {x: 100, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &442368587
@@ -6265,6 +6265,96 @@ MonoBehaviour:
   kecepatanMaksimal: 80
   batasRotasiMaksimal: 45
   kecepatanPutarMaksimal: 5
+--- !u!1 &673320806
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 673320810}
+  - component: {fileID: 673320809}
+  - component: {fileID: 673320808}
+  - component: {fileID: 673320807}
+  m_Layer: 5
+  m_Name: Note Paper - Game Mode
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &673320807
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 673320806}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4696f5099a8783647a6e289780b92fca, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  hideOffsetY: -450
+  slideSpeed: 12
+--- !u!114 &673320808
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 673320806}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 0
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 21300000, guid: 5d6e774e18222314e9f5101091cb45d8, type: 3}
+  m_Type: 0
+  m_PreserveAspect: 0
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
+--- !u!222 &673320809
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 673320806}
+  m_CullTransparentMesh: 1
+--- !u!224 &673320810
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 673320806}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 0.75, y: 0.75, z: 0.75}
+  m_ConstrainProportionsScale: 1
+  m_Children: []
+  m_Father: {fileID: 1683180296}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 1, y: 0}
+  m_AnchorMax: {x: 1, y: 0}
+  m_AnchoredPosition: {x: -960, y: 50}
+  m_SizeDelta: {x: 1130, y: 880}
+  m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &690483621
 GameObject:
   m_ObjectHideFlags: 0
@@ -6295,14 +6385,14 @@ RectTransform:
   m_GameObject: {fileID: 690483621}
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 0.8, y: 0.8, z: 0.8}
+  m_LocalScale: {x: 0.75, y: 0.75, z: 0.75}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 442368588}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: -371, y: -152.23}
+  m_AnchoredPosition: {x: -350, y: -110}
   m_SizeDelta: {x: 972, y: 256}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &690483623
@@ -6346,8 +6436,8 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
-  noteSlider: {fileID: 1886422596}
-  noteSprite: {fileID: 21300000, guid: e964c8754b3a7514f97ff9cb4e8affb1, type: 3}
+  noteSlider: {fileID: 673320807}
+  noteSprite: {fileID: 21300000, guid: 5d6e774e18222314e9f5101091cb45d8, type: 3}
   skalaHover: 1.12
   kecepatanTransisi: 12
 --- !u!114 &690483624
@@ -7613,6 +7703,7 @@ RectTransform:
   - {fileID: 442368588}
   - {fileID: 941739183}
   - {fileID: 1886422595}
+  - {fileID: 673320810}
   - {fileID: 153229321}
   - {fileID: 1499173668}
   m_Father: {fileID: 0}
@@ -7635,7 +7726,7 @@ GameObject:
   - component: {fileID: 1886422597}
   - component: {fileID: 1886422596}
   m_Layer: 5
-  m_Name: Note Paper
+  m_Name: Note Paper - Main Menu
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7820,14 +7911,14 @@ RectTransform:
   m_GameObject: {fileID: 1932015261}
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 0.8, y: 0.8, z: 0.8}
+  m_LocalScale: {x: 0.75, y: 0.75, z: 0.75}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 442368588}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 482, y: -152.23}
+  m_AnchoredPosition: {x: 460, y: -110}
   m_SizeDelta: {x: 999, y: 181}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1932015263
@@ -7871,8 +7962,8 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
-  noteSlider: {fileID: 1886422596}
-  noteSprite: {fileID: 21300000, guid: e964c8754b3a7514f97ff9cb4e8affb1, type: 3}
+  noteSlider: {fileID: 673320807}
+  noteSprite: {fileID: 21300000, guid: 31f237feb46e0894e90f21d7a16fc641, type: 3}
   skalaHover: 1.12
   kecepatanTransisi: 12
 --- !u!114 &1932015264
