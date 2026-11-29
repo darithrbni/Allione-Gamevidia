@@ -20,6 +20,14 @@ Entri lama tidak dihapus, dan entri baru ditambahkan di bagian paling atas supay
 - File baru `Assets/Document/GAME.md`, isinya penjelasan game, aturan main, dan aturan teknis untuk AI agent.
 - Sebelumnya aturan-aturan itu hanya ada di percakapan, jadi tidak bisa dibaca ulang oleh orang lain di tim.
 
+### Kamera dan block disepakati
+
+- Istilah Room diganti jadi Block di seluruh `ARCHITECTURE.md`, termasuk `RoomTrigger` menjadi `BlockTrigger` dan `LevelDataSO` menjadi `BlockSO` plus `LevelSO`.
+- Kamera diputuskan bergerak di sumbu X saja dengan dead zone 35 persen kiri dan 35 persen kanan, `smoothTime` 0.2 detik, dan clamp per block. Sumbu Y dikunci karena kedalaman player diurus lewat scale oleh programmer lain.
+- Optimasi block memakai jendela aktivasi `SetActive(false)`, bukan `Destroy`. Additive scene dicatat sebagai jalur upgrade kalau memori masih berat.
+- Alat uji kamera ditambahkan ke rencana: placeholder kotak gerak X, tiga block, dan tombol kill untuk mencoba lock tanpa combat.
+- Alasan: kamera dan block menentukan batas gerak, jadi keduanya harus disepakati sebelum kode kamera ditulis.
+
 ### Keputusan yang diganti
 
 | Keputusan | Lama | Sekarang | Alasan |
@@ -35,6 +43,48 @@ Entri lama tidak dihapus, dan entri baru ditambahkan di bagian paling atas supay
 | Kamera | Cinemachine | Orthographic manual | Cinemachine belum terpasang di project |
 | Dash | Belum ada angka | 0.2 detik, kecepatan 15, immune selama dash | GDD tidak menyebut durasi maupun jarak dash |
 
+### Perilaku kamera diperbaiki setelah skenario block dijelaskan
+
+- Dead zone berubah dari "kamera bergeser sebesar kelebihan player" menjadi "kamera membawa player balik ke tengah lalu berhenti". Alasannya, player memang harus berakhir di tengah setelah keluar field, bukan menempel di garis batas.
+- Saat lock, player ditahan di dalam kotak pandang kamera, jadi tidak bisa keluar layar. Sebelumnya player bebas berjalan dan hanya kamera yang diam.
+- Batas kiri setelah block clear sekarang memakai tepi kiri kamera saat lock dilepas, bukan batas kiri block. Jadi kamera dan player sama-sama tidak bisa balik ke area yang sudah lewat.
+- Ukuran block ditetapkan dua layar (sekitar 36 unit pada camera size 5 dan rasio 16:9), dan musuh ditaruh di ujung block dengan `anchorX` di ujung kanan.
+- Alasan: skenario asli menunjukkan player berhenti di tengah layar setelah melewati field, dan musuh muncul di akhir block.
+
+### Musuh dipindah dari scene ke spawn runtime
+
+- Sebelumnya enam musuh diletakkan langsung di scene oleh builder, lalu hanya dinyalakan dan dimatikan bersama block.
+- Sekarang `BlockSO` menyimpan prefab musuh dan titik spawn, dan `BlockRunner` membuat instance saat block masuk jendela aktivasi, lalu menghapusnya saat block ditinggalkan.
+- Alasan: objek yang tidak dipakai tidak perlu ada di scene sejak awal, dan jumlah serta posisi musuh jadi bisa diubah lewat data tanpa buka scene.
+
+### Block ditata otomatis dari prefab
+
+- `BlockSO` tidak lagi menyimpan `minX`, `maxX`, dan `anchorX`. Ketiganya sekarang dihitung saat runtime dari prefab block.
+- Field baru `blockPrefab` berisi isi block, dan `anchorOffset` menggeser titik kamera saat lock kalau perlu.
+- `BlockRunner` meng-instance prefab berurutan mulai x 0, mengukur lebar dari bounds renderer, lalu menempelkan tepi kiri block berikutnya ke ujung block sebelumnya.
+- Array `blockRoots` di `BlockRunner` dihapus, karena root block dibuat sendiri oleh runner. Ini menghilangkan satu sumber bug, yaitu urutan array yang tidak cocok dengan `LevelSO`.
+- Alasan: bikin block seharusnya cukup satu prefab dengan ukuran bebas, lalu dimasukkan ke daftar. Tidak perlu menghitung batas dan menata posisi manual.
+
+### Kondisi menang kalah dan jeda matikan block
+
+- Menang dan kalah ditambahkan sebagai `Debug.Log` dulu: `[Game] WIN` saat player menyentuh ujung block terakhir, `[Game] LOSE` saat HP player habis. Tombol H dipakai untuk mengurangi HP player 500 selama tahap uji.
+- Block yang keluar dari jendela aktivasi sekarang menunggu `deactivateDelay` sebelum dimatikan, default 0.5 detik dan bisa diubah di Inspector. Musuh di block itu ikut dihapus saat jeda habis, bukan sebelumnya.
+- Alasan: block yang hilang seketika terlihat jelas di layar, dan kondisi menang kalah perlu dibuktikan lebih dulu sebelum masuk UI.
+
+### Spawn musuh jadi array per entri
+
+- Sebelumnya satu `BlockSO` hanya punya satu `enemyPrefab` dan satu daftar `spawnPoints`, jadi semua musuh di block itu tipenya sama.
+- Sekarang `BlockSO.spawns` berisi `EnemySpawn`, dan tiap entri punya prefab serta posisi sendiri.
+- Alasan: satu block perlu bisa mencampur Guru, Satpam, dan Osis. Dengan satu prefab per block, tipe musuh tidak bisa divariasikan tanpa memecah block.
+
+### Posisi musuh pindah dari SO ke marker di prefab block
+
+- Sebelumnya posisi musuh diisi sebagai `Vector2` di `BlockSO`, dihitung dari tepi kiri block.
+- Sekarang posisinya berupa `EnemySpawnPoint` di dalam prefab block. Tiap marker menyimpan prefab musuhnya sendiri.
+- `BlockSO` tidak lagi punya daftar spawn, dan `EnemySpawn` dihapus.
+- Alasan: menentukan posisi lewat angka di SO tidak praktis, karena tidak terlihat di layar. Dengan marker, posisi digeser langsung di Scene view, dan campuran tipe musuh dalam satu block tetap bisa.
+
 ### Catatan terbuka
 
-- 16 file script skeleton sudah ditulis sebelum arahan "arsitektur dulu". Statusnya masih menunggu keputusan, disimpan atau dihapus. Kalau dihapus, catat di sini juga.
+- 16 file script skeleton dari percobaan pertama sudah dihapus dari `Assets/Script/`. Yang tersisa hanya bagian kamera dan alat ujinya, dan statusnya sudah diperbarui di `ARCHITECTURE.md` bagian 10.
+- Alat uji memakai `TestTarget` sebagai pengganti `HealthComponent` sementara, supaya alat ujinya tidak bergantung pada file yang sudah dihapus. Komponen ini dibuang begitu combat asli masuk.
