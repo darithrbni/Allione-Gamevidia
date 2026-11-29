@@ -1,20 +1,34 @@
 using UnityEngine;
+using UnityEngine.Events;
 using System.Collections;
 using System.Collections.Generic;
+
+public enum SlideOrderMode
+{
+    FIFO, // Masuk: 0 -> Akhir | Keluar: 0 -> Akhir (Queue)
+    LIFO  // Masuk: 0 -> Akhir | Keluar: Akhir -> 0 (Stack)
+}
 
 public class MenuSlider : MonoBehaviour
 {
     [Header("Urutan Elemen UI (Atas ke Bawah = Urutan Muncul)")]
-    [Tooltip("Masukkan berurutan: New Game -> Settings -> Credits -> Exit -> Judul Game")]
     public List<RectTransform> uiElements = new List<RectTransform>();
 
-    [Header("Pengaturan Posisi & Kecepatan")]
-    [Tooltip("Jarak geser ke luar kiri layar (negatif)")]
-    public float offscreenOffsetX = -800f;
-    [Tooltip("Durasi meluncur per satu elemen (detik)")]
-    public float slideDuration = 0.35f;
-    [Tooltip("Jeda waktu antar elemen berikutnya (detik)")]
-    public float delayBetweenItems = 0.08f;
+    [Header("Mode Urutan Slide Out")]
+    [Tooltip("FIFO: Keluar dari urutan pertama | LIFO: Keluar terbalik dari urutan terakhir")]
+    public SlideOrderMode slideOutOrder = SlideOrderMode.FIFO;
+
+    [Header("Pengaturan Posisi Offscreen")]
+    [Tooltip("Main Menu (kiri): X = -800, Y = 0 | Sub-Menu (atas): X = 0, Y = 800")]
+    public Vector2 offscreenOffset = new Vector2(-800f, 0f);
+
+    [Header("Kecepatan Masuk (Slide In)")]
+    public float slideInDuration = 0.35f;
+    public float slideInDelay = 0.08f;
+
+    [Header("Kecepatan Keluar (Slide Out)")]
+    public float slideOutDuration = 0.22f;
+    public float slideOutDelay = 0.04f;
 
     [Header("Opsi Otomatis")]
     public bool playSlideInOnStart = true;
@@ -22,9 +36,17 @@ public class MenuSlider : MonoBehaviour
     private List<Vector2> shownPositions = new List<Vector2>();
     private List<Vector2> hiddenPositions = new List<Vector2>();
     private Coroutine activeSequence;
+    private bool isInitialized = false;
 
     void Awake()
     {
+        InitializePositions();
+    }
+
+    private void InitializePositions()
+    {
+        if (isInitialized) return;
+
         shownPositions.Clear();
         hiddenPositions.Clear();
 
@@ -35,7 +57,7 @@ public class MenuSlider : MonoBehaviour
                 Vector2 originalPos = item.anchoredPosition;
                 shownPositions.Add(originalPos);
 
-                Vector2 hiddenPos = new Vector2(originalPos.x + offscreenOffsetX, originalPos.y);
+                Vector2 hiddenPos = originalPos + offscreenOffset;
                 hiddenPositions.Add(hiddenPos);
 
                 item.anchoredPosition = hiddenPos;
@@ -46,6 +68,8 @@ public class MenuSlider : MonoBehaviour
                 hiddenPositions.Add(Vector2.zero);
             }
         }
+
+        isInitialized = true;
     }
 
     void Start()
@@ -56,10 +80,15 @@ public class MenuSlider : MonoBehaviour
         }
     }
 
-    // Panggil fungsi ini untuk memunculkan semua UI dari kiri layar
     public void SlideInAll()
     {
-        // Pulihkan tombol yang sempat diremukkan sebelum masuk kembali
+        SlideInAllWithCallback(null);
+    }
+
+    public void SlideInAllWithCallback(UnityAction onComplete)
+    {
+        if (!isInitialized) InitializePositions();
+
         for (int i = 0; i < uiElements.Count; i++)
         {
             if (uiElements[i] == null) continue;
@@ -73,30 +102,36 @@ public class MenuSlider : MonoBehaviour
         }
 
         if (activeSequence != null) StopCoroutine(activeSequence);
-        activeSequence = StartCoroutine(AnimateSequence(true, null));
+        activeSequence = StartCoroutine(AnimateSequence(true, null, onComplete));
     }
 
-    // Panggil fungsi ini untuk menarik semua UI tanpa pengecualian
     public void SlideOutAll()
     {
-        SlideOutAllExcept(null);
+        SlideOutAllExcept(null, null);
     }
 
-    // Dipanggil oleh tombol yang baru saja diremukkan agar dirinya dilewati
-    public void SlideOutAllExcept(RectTransform excludedElement)
+    public void SlideOutAllExcept(RectTransform excludedElement, UnityAction onComplete = null)
     {
+        if (!isInitialized) InitializePositions();
+
         if (activeSequence != null) StopCoroutine(activeSequence);
-        activeSequence = StartCoroutine(AnimateSequence(false, excludedElement));
+        activeSequence = StartCoroutine(AnimateSequence(false, excludedElement, onComplete));
     }
 
-    private IEnumerator AnimateSequence(bool isSlidingIn, RectTransform excludedElement)
+    private IEnumerator AnimateSequence(bool isSlidingIn, RectTransform excludedElement, UnityAction onComplete)
     {
-        for (int i = 0; i < uiElements.Count; i++)
+        float duration = isSlidingIn ? slideInDuration : slideOutDuration;
+        float delay = isSlidingIn ? slideInDelay : slideOutDelay;
+
+        bool reverseOrder = !isSlidingIn && slideOutOrder == SlideOrderMode.LIFO;
+
+        for (int step = 0; step < uiElements.Count; step++)
         {
+            int i = reverseOrder ? (uiElements.Count - 1 - step) : step;
+
             RectTransform item = uiElements[i];
             if (item == null) continue;
 
-            // Lewati tombol yang sudah hancur diremukkan
             if (!isSlidingIn && item == excludedElement) continue;
 
             Vector2 targetPos = isSlidingIn ? shownPositions[i] : hiddenPositions[i];
@@ -106,10 +141,13 @@ public class MenuSlider : MonoBehaviour
                 SoundManager.Instance.PlaySFX(SfxID.UI_PaperSlide);
             }
 
-            StartCoroutine(MoveSingleElement(item, targetPos, slideDuration));
-
-            yield return new WaitForSeconds(delayBetweenItems);
+            StartCoroutine(MoveSingleElement(item, targetPos, duration));
+            yield return new WaitForSeconds(delay);
         }
+
+        // Tunggu elemen terakhir benar-benar tiba di posisi tujuan
+        yield return new WaitForSeconds(duration);
+        onComplete?.Invoke();
     }
 
     private IEnumerator MoveSingleElement(RectTransform item, Vector2 targetPos, float duration)

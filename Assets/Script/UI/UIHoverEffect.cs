@@ -11,7 +11,8 @@ public class UIHoverEffect : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
     public Sprite spriteHover;
     public Sprite spriteClick;
 
-    [Header("Animasi Kertas Diremukkan (6 Frame)")]
+    [Header("Animasi Kertas Diremukkan")]
+    public bool useCrumbleAnimation = true; // <-- TAMBAHKAN BARIS INI
     [Tooltip("Masukkan 6 frame sprite animasi remuk secara berurutan")]
     public Sprite[] crumbleFrames = new Sprite[6];
     [Tooltip("Durasi jeda per frame (0.045 detik x 6 frame = 0.27 detik total)")]
@@ -119,7 +120,24 @@ public class UIHoverEffect : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
 
         if (isHovering)
         {
-            StartCoroutine(PlayCrumbleSequence());
+            if (useCrumbleAnimation)
+            {
+                StartCoroutine(PlayCrumbleSequence());
+            }
+            else
+            {
+                // <-- TAMBAHAN: Langsung eksekusi tanpa remuk & tanpa partikel
+                if (spriteHover != null) imageTombol.sprite = spriteHover;
+                skalaTarget = skalaAwal * skalaHover;
+
+                if (noteSlider != null) noteSlider.HideNote();
+                if (SoundManager.Instance != null)
+                {
+                    SoundManager.Instance.PlaySFX(SfxID.UI_PaperCrumbleClick);
+                }
+
+                onCrumbleComplete?.Invoke();
+            }
         }
         else
         {
