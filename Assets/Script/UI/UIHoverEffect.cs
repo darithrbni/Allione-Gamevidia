@@ -41,6 +41,7 @@ public class UIHoverEffect : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
     private Image imageTombol;
     private RectTransform rectTransform;
     private UIWiggle wiggleScript;
+    private UILoop uiLoopScript;
 
     private Vector3 skalaAwal;
     private Vector3 skalaTarget;
@@ -55,6 +56,7 @@ public class UIHoverEffect : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
         imageTombol = GetComponent<Image>();
         rectTransform = GetComponent<RectTransform>();
         wiggleScript = GetComponent<UIWiggle>();
+        uiLoopScript = GetComponent<UILoop>();
 
         skalaAwal = rectTransform.localScale;
         skalaTarget = skalaAwal;
@@ -89,6 +91,7 @@ public class UIHoverEffect : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
                 imageTombol.sprite = spriteIdle;
             }
             if (wiggleScript != null) wiggleScript.sedangHover = false;
+            if (uiLoopScript != null) uiLoopScript.ResumeCurrentFrame();
             if (noteSlider != null) noteSlider.HideNote();
         }
         else
@@ -112,6 +115,7 @@ public class UIHoverEffect : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
         isHovering = true;
         skalaTarget = skalaAwal * skalaHover;
 
+        if (uiLoopScript != null) uiLoopScript.isPaused = true;
         if (spriteHover != null) imageTombol.sprite = spriteHover;
         if (wiggleScript != null) wiggleScript.sedangHover = true;
 
@@ -135,6 +139,7 @@ public class UIHoverEffect : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
 
         if (spriteIdle != null) imageTombol.sprite = spriteIdle;
         if (wiggleScript != null) wiggleScript.sedangHover = false;
+        if (uiLoopScript != null) uiLoopScript.ResumeCurrentFrame();
 
         if (noteSlider != null)
         {
@@ -173,6 +178,7 @@ public class UIHoverEffect : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
                 skalaTarget = skalaAwal;
                 isHovering = false;
                 if (wiggleScript != null) wiggleScript.sedangHover = false;
+                if (uiLoopScript != null) uiLoopScript.ResumeCurrentFrame();
 
                 if (noteSlider != null) noteSlider.HideNote();
                 if (SoundManager.Instance != null)
@@ -187,6 +193,7 @@ public class UIHoverEffect : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
         {
             if (spriteIdle != null) imageTombol.sprite = spriteIdle;
             skalaTarget = skalaAwal;
+            if (uiLoopScript != null) uiLoopScript.ResumeCurrentFrame();
         }
     }
 
@@ -195,6 +202,7 @@ public class UIHoverEffect : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
         isCrumbling = true;
 
         if (wiggleScript != null) wiggleScript.sedangHover = true;
+        if (uiLoopScript != null) uiLoopScript.isPaused = true;
         rectTransform.localScale = skalaAwal;
 
         if (noteSlider != null) noteSlider.HideNote();
@@ -247,5 +255,6 @@ public class UIHoverEffect : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
         skalaTarget = skalaAwal;
 
         if (wiggleScript != null) wiggleScript.sedangHover = false;
+        if (uiLoopScript != null) uiLoopScript.ResumeCurrentFrame();
     }
 }
