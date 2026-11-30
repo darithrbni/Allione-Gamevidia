@@ -38,6 +38,10 @@ public class UIHoverEffect : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
     public SfxID hoverSfx = SfxID.UI_PaperHover;
     public SfxID clickSfx = SfxID.UI_PaperCrumbleClick;
 
+    [Header("Opsi Popup / Overlay")]
+    [Tooltip("Centang untuk tombol di dalam popup (misal: Nvm & Yes) agar tetap bisa ditekan saat layar belakang terkunci")]
+    public bool bypassGlobalLock = false;
+
     // Kunci global agar tidak ada dua tombol yang bisa memicu aksi bersamaan
     public static bool IsGlobalUIActionLocked { get; set; } = false;
 
@@ -103,8 +107,9 @@ public class UIHoverEffect : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
         }
         else
         {
-            if (!IsGlobalUIActionLocked && !isCrumbling && !IsCrumpled &&
-                RectTransformUtility.RectangleContainsScreenPoint(rectTransform, Input.mousePosition, Camera.main))
+            if ((!bypassGlobalLock && IsGlobalUIActionLocked) || isCrumbling || IsCrumpled) return;
+
+            if (RectTransformUtility.RectangleContainsScreenPoint(rectTransform, Input.mousePosition, Camera.main))
             {
                 TriggerHoverEnter();
             }
@@ -113,7 +118,7 @@ public class UIHoverEffect : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
 
     public void OnPointerEnter(PointerEventData eventData)
     {
-        if (IsGlobalUIActionLocked || isSliding || isCrumbling || IsCrumpled) return;
+        if ((!bypassGlobalLock && IsGlobalUIActionLocked) || isSliding || isCrumbling || IsCrumpled) return;
         TriggerHoverEnter();
     }
 
@@ -156,7 +161,7 @@ public class UIHoverEffect : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
 
     public void OnPointerDown(PointerEventData eventData)
     {
-        if (IsGlobalUIActionLocked || isSliding || isCrumbling || IsCrumpled) return;
+        if ((!bypassGlobalLock && IsGlobalUIActionLocked) || isSliding || isCrumbling || IsCrumpled) return;
 
         if (spriteClick != null) imageTombol.sprite = spriteClick;
         skalaTarget = skalaAwal * (skalaHover * 0.95f);
@@ -164,7 +169,7 @@ public class UIHoverEffect : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
 
     public void OnPointerUp(PointerEventData eventData)
     {
-        if (IsGlobalUIActionLocked || isSliding || isCrumbling || IsCrumpled) return;
+        if ((!bypassGlobalLock && IsGlobalUIActionLocked) || isSliding || isCrumbling || IsCrumpled) return;
 
         if (isHovering)
         {

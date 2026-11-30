@@ -94,6 +94,20 @@ public class MenuSlider : MonoBehaviour
         }
     }
 
+    public void UnlockAllInteractions()
+    {
+        for (int i = 0; i < uiElements.Count; i++)
+        {
+            if (uiElements[i] == null) continue;
+
+            UIHoverEffect btnEffect = uiElements[i].GetComponent<UIHoverEffect>();
+            if (btnEffect != null)
+            {
+                btnEffect.SetSlidingState(false);
+            }
+        }
+    }
+
     public void SlideInAll()
     {
         SlideInAllWithCallback(null);
