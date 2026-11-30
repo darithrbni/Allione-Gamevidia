@@ -8,7 +8,7 @@ namespace SchoolTheTeach.Encounter
         [SerializeField] Transform target;
         [Range(0f, 0.5f)] [SerializeField] float deadZoneLeft = 0.35f;
         [Range(0f, 0.5f)] [SerializeField] float deadZoneRight = 0.35f;
-        [SerializeField] float smoothTime = 0.2f;
+        [SerializeField] float smoothTime = 0.4f;
         [SerializeField] float anchorY;
         [SerializeField] bool drawGizmos = true;
         [SerializeField] float settleSpeed = 0.05f;

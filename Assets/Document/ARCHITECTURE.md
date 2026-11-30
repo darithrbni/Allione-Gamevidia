@@ -126,15 +126,38 @@ Belum ada, dan sengaja ditunda sampai kamera beres:
 
 ## 11. Detail: Enemy
 
-Tiga tipe musuh memakai satu kerangka, dan yang berbeda hanya brain serta isi datanya. Aturan bersama ditaruh di `EnemyBrain`. Semua musuh wander random ke 4 arah tapi tidak pernah keluar border map, karena border dipegang `ActorMotor2D` lewat boundsMin dan boundsMax sehingga brain cukup memberi arah. Gerakan vertikal dibuat lebih sering dengan memilih sumbu Y berdasarkan peluang `verticalBias` (default 0.7) setiap interval, dan sisanya jatuh ke sumbu X. Angka seperti HP, kecepatan, dan damage dibaca dari `EnemyDataSO` saat spawn, bukan dari field prefab, sehingga prefab hanya menyimpan bentuk dan sprite. Serangan memakai `CombatStats.Damage` karena Osis bisa menambah damage musuh di tengah pertarungan.
+Tiga tipe musuh disusun dari komponen yang sama. Yang berbeda hanya kombinasi behaviour di prefab dan isi `EnemyDataSO`, jadi menambah musuh baru tidak menuntut kelas baru.
 
-Guru memakai `ChalkThrowerBrain`. HP-nya 400 dengan damage 100 dan menyerang dari jarak jauh. Tiap cooldown ia melempar kapur dengan peluang 50 persen ke arah kiri dan 50 persen ke arah player, dan arah kiri itu dihitung relatif terhadap hadap Guru. Kapur memakai class `Projectile` yang sama dengan paper airplane, bedanya hanya prefab, sprite, dan layer target. Guru tidak mengejar player, jadi ia hanya wander sambil melempar.
+`EnemyBrain` tidak tahu cara menyerang. Tugasnya menyiapkan data, menyimpan target dan batas block, meneruskan tick ke semua behaviour, lalu mengirim gerakan pemenang ke `ActorMotor2D`. Gerakan diambil dari behaviour dengan `Priority` tertinggi yang mengembalikan arah, sehingga musuh yang sedang mundur tidak ditarik lagi oleh perilaku mengejar.
 
-Satpam memakai `GuardBrain`. HP-nya 500 dengan damage 150, melee, dan speed-nya lebih tinggi dari dua musuh lain. Alurnya berulang: kejar player, lalu kalau sudah masuk jarak serang lakukan pukulan area 1/4 lingkaran, lalu mundur menjauh selama `retreatDuration`, lalu ulangi. Area 1/4 lingkaran dihitung dengan `Physics2D.OverlapCircleAll`, lalu hasilnya dibuang kalau sudutnya di luar 45 derajat ke kiri atau ke kanan dari arah hadap.
+Behaviour yang tersedia:
 
-Osis memakai `OsisBrain`. HP-nya 600 dengan heal 100 dan buff damage +50, dan ia tidak punya damage sendiri. Tiap 4 detik ia mencari musuh hidup terdekat selain dirinya, memanggil `HealthComponent.Heal(100)`, lalu `CombatStats.AddDamageBuff(50, durasi)`. Kalau tidak ada musuh lain yang hidup, ia diam dan wander.
+- `WanderBehaviour` (prioritas 10): arah random 4 arah, vertikal lebih sering lewat `verticalBias` 0.7, dan berbalik kalau menyentuh tepi area roaming.
+- `ChaseBehaviour` (20): berjalan ke player sampai masuk jarak serang.
+- `RetreatBehaviour` (30): mundur selama `duration` setelah `LastAttackTime`.
+- `ChalkThrowBehaviour`: melempar kapur, 50 persen ke kiri dan 50 persen ke arah player, damage dari `CombatStats`.
+- `ArcMeleeBehaviour`: pukulan area 1/4 lingkaran, 45 derajat ke kiri dan ke kanan, dan tidak melukai sesama musuh.
+- `SupportBehaviour`: tiap cooldown menyembuhkan dan memberi buff ke musuh terdekat, sekaligus menyimpan `HasAlly` yang dipakai behaviour lain.
 
-Beberapa komponen lama perlu ditambah supaya angka-angka itu benar-benar datang dari data. `HealthComponent` butuh `Heal(amount)` dan `SetMax(value)`. `CombatStats` menyimpan base damage plus bonus sementara, dan `Damage` menjadi satu-satunya angka yang dibaca saat menyerang. `ActorMotor2D` butuh `SetMoveSpeed(value)` supaya Satpam bisa lebih cepat tanpa prefab baru, dan `Projectile.Launch` perlu menerima damage dari pemanggil supaya kapur memakai damage Guru dan bukan angka yang tertulis di prefab.
+Area roaming diatur di `EnemySpawnPoint`, jadi kotaknya bisa disetel sebelum musuhnya dipasang, dan tiap penempatan boleh punya ukuran sendiri. Kotak itu dipotong kalau melewati batas block, dan digambar di Scene view sebagai garis kuning dengan isian tipis.
+
+Gerak musuh punya dua fase. Sebelum terlihat player, musuh hanya berkeliaran di dalam kotak roaming dan berbalik di tepinya. Begitu musuh masuk layar, `BlockRunner` menyalakan `Aware`, dan batas geraknya berubah jadi selebar block. Musuh masih memakai `WanderBehaviour` yang sama, jadi gerakan vertikal tetap lebih sering daripada horizontal sesuai GDD, hanya areanya yang lebih luas.
+
+Saat menyerang, musuh berhenti di tempat selama `holdDuration`: 0.4 detik untuk lemparan kapur dan 0.5 detik untuk pukulan. Angka itu sementara, pengganti durasi animasi yang belum ada, dan bisa diubah di Inspector tiap behaviour.
+
+Serangan juga menunggu `Aware`. Guru baru melempar kapur, Satpam baru mengejar dan memukul, dan Osis baru menyerang kalau tidak ada musuh untuk di-buff, semuanya setelah musuh terlihat. Sebelum itu mereka cuma berkeliaran.
+
+Susunan prefab:
+
+- Guru: Brain, Wander, ChalkThrow. HP 400, damage 100, jarak serang 6, cooldown 2 detik.
+- Satpam: Brain, Chase, ArcMelee, Retreat. HP 500, damage 150, speed 3.2, cooldown 1.2 detik, mundur 0.8 detik.
+- Osis: Brain, Wander, Support, ArcMelee. HP 600, heal 100, buff +50 selama 6 detik, cooldown 4 detik. `ArcMelee` memakai `suppressedBy` ke `SupportBehaviour`, jadi Osis hanya menyerang saat tidak ada musuh lain yang bisa di-buff.
+
+Angka yang tidak ada di GDD diisi default: speed Guru 2, Satpam 3.2, Osis 1.8, cooldown kapur 2 detik, jarak serang Satpam 1.3, dan durasi buff 6 detik. Semuanya ada di `EnemyDataSO` dan bisa diubah tanpa buka prefab.
+
+Damage mengalir lewat satu jalur untuk semua: `DamageInfo` ke `HealthComponent.TakeDamage`. Buff Osis mengubah `CombatStats.Damage`, dan setiap serangan membaca angka itu.
+
+Satu kekurangan sementara: `Projectile` membedakan kawan dan lawan dengan mengecek `EnemyBrain`, bukan layer. Itu cukup untuk tiga musuh, tapi perlu diganti ke layer kalau jumlah musuh bertambah.
 
 ## 12. Narrative, menu, dan menang kalah
 
@@ -226,7 +249,7 @@ Sebelum art dan combat masuk, kamera diuji dengan rangkaian kecil:
 - Tiga block berurutan, masing-masing dengan dua musuh di ujung block.
 - Satu tombol di layar untuk membunuh semua musuh di block aktif, supaya lock dan unlock bisa dicoba tanpa menunggu combat jadi.
 - Latar bergaris zebra di belakang semua objek, supaya pergeseran kamera langsung kelihatan tanpa harus menebak dari posisi player.
-- Menang dan kalah sementara hanya menulis `Debug.Log`, yaitu `[Game] WIN` saat player menyentuh ujung block terakhir dan `[Game] LOSE` saat HP player habis.
+- Menang dan kalah masih sementara, tapi sudah bisa dilihat: `[Game] WIN` dan `[Game] LOSE` masuk Console, panel HUD berubah jadi `WIN` atau `LOSE`, dan player berhenti bisa bergerak supaya hasilnya jelas. `BlockRunner` menyimpan `HasWon` dan `HasLost` yang nanti dipakai layar hasil.
 - Tombol H mengurangi HP player 500, dipakai untuk mencoba kondisi kalah tanpa menunggu combat jadi.
 - Tombol itu hanya untuk uji dan dihapus sebelum build.
 

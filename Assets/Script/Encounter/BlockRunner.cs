@@ -1,4 +1,6 @@
 using System.Collections.Generic;
+using SchoolTheTeach.Actor;
+using SchoolTheTeach.Enemy;
 using SchoolTheTeach.Test;
 using UnityEngine;
 
@@ -23,7 +25,7 @@ namespace SchoolTheTeach.Encounter
             public float minX;
             public float maxX;
             public float anchorX;
-            public readonly List<TestTarget> enemies = new List<TestTarget>();
+            public readonly List<HealthComponent> enemies = new List<HealthComponent>();
             public bool spawned;
             public bool cleared;
         }
@@ -33,8 +35,8 @@ namespace SchoolTheTeach.Encounter
         float[] forceDeactivateAt;
         float floorX;
         bool locked;
-        bool winLogged;
-        bool loseLogged;
+        public bool HasWon { get; private set; }
+        public bool HasLost { get; private set; }
 
         public int CurrentIndex { get; private set; } = -1;
         public int BlockCount => blocks != null ? blocks.Length : 0;
@@ -195,22 +197,33 @@ namespace SchoolTheTeach.Encounter
 
         void CheckOutcome()
         {
-            var playerTarget = player != null ? player.GetComponent<TestTarget>() : null;
+            if (HasWon || HasLost) return;
 
-            if (!loseLogged && playerTarget != null && !playerTarget.IsAlive)
+            var playerTarget = player != null ? player.GetComponent<HealthComponent>() : null;
+
+            if (playerTarget != null && !playerTarget.IsAlive)
             {
-                loseLogged = true;
+                HasLost = true;
+                FreezePlayer();
                 Debug.Log("[Game] LOSE");
+                return;
             }
 
-            if (winLogged || blocks.Length == 0) return;
+            if (blocks == null || blocks.Length == 0) return;
 
             var last = blocks[blocks.Length - 1];
             if (player.position.x >= last.maxX - 0.1f)
             {
-                winLogged = true;
+                HasWon = true;
+                FreezePlayer();
                 Debug.Log("[Game] WIN");
             }
+        }
+
+        void FreezePlayer()
+        {
+            var walker = player != null ? player.GetComponent<PlaceholderWalker>() : null;
+            if (walker != null) walker.SetFrozen(true);
         }
 
         void SpawnBlock(int index)
@@ -228,8 +241,19 @@ namespace SchoolTheTeach.Encounter
                 if (marker == null || marker.EnemyPrefab == null) continue;
 
                 var go = Instantiate(marker.EnemyPrefab, marker.transform.position, Quaternion.identity, runtime.root.transform);
-                var target = go.GetComponent<TestTarget>();
-                if (target != null) runtime.enemies.Add(target);
+
+                var target = go.GetComponent<HealthComponent>();
+                if (target == null) continue;
+
+                runtime.enemies.Add(target);
+
+                var brain = go.GetComponent<EnemyBrain>();
+                if (brain != null)
+                {
+                    brain.SetTarget(player);
+                    brain.SetRoamSize(marker.RoamSize);
+                    brain.SetBlockBounds(runtime.minX, runtime.maxX);
+                }
             }
         }
 
@@ -275,13 +299,20 @@ namespace SchoolTheTeach.Encounter
         {
             if (blocks == null || CurrentIndex < 0) return false;
 
+            bool anyVisible = false;
+
             foreach (var enemy in blocks[CurrentIndex].enemies)
             {
                 if (enemy == null || !enemy.IsAlive) continue;
-                if (IsOnScreen(enemy.transform.position.x)) return true;
+
+                bool visible = IsOnScreen(enemy.transform.position.x);
+                var brain = enemy.GetComponent<EnemyBrain>();
+                if (brain != null) brain.SetAware(visible);
+
+                if (visible) anyVisible = true;
             }
 
-            return false;
+            return anyVisible;
         }
 
         bool IsOnScreen(float worldX)

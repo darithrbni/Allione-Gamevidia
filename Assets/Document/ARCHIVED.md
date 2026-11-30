@@ -85,6 +85,44 @@ Entri lama tidak dihapus, dan entri baru ditambahkan di bagian paling atas supay
 - `BlockSO` tidak lagi punya daftar spawn, dan `EnemySpawn` dihapus.
 - Alasan: menentukan posisi lewat angka di SO tidak praktis, karena tidak terlihat di layar. Dengan marker, posisi digeser langsung di Scene view, dan campuran tipe musuh dalam satu block tetap bisa.
 
+### Sistem musuh dibangun ulang dengan komposisi behaviour
+
+- Percobaan pertama memakai inheritance: `EnemyBrain` plus tiga turunan per tipe. Itu dibatalkan sebelum dipakai.
+- Sekarang `EnemyBrain` hanya mengurus data, target, batas block, dan memilih gerakan. Serangan dan gerak spesifik ada di behaviour terpisah yang ditempel di prefab.
+- Guru: Wander dan ChalkThrow. Satpam: Chase, ArcMelee, Retreat. Osis: Wander, Support, dan ArcMelee yang dimatikan selama masih ada musuh untuk di-buff.
+- Alasan: menambah musuh keempat cukup menyusun ulang behaviour di prefab, tanpa mengubah brain dan tanpa menduplikasi kode wander atau HP.
+
+### Area roaming musuh dibatasi kotak
+
+- Sebelumnya musuh bisa berjalan sepanjang block, jadi geraknya terasa terlalu acak dan sering keluar dari area yang masuk akal.
+- Sekarang `EnemyBrain` punya `roamSize`, kotak di sekitar titik spawn yang jadi batas gerak musuh. Kotak itu dipotong kalau melewati batas block, dan digambar di Scene view sebagai gizmo kuning.
+- Alasan: batas gerak perlu terlihat saat menata level, bukan angka tersembunyi.
+
+### Kotak roaming jadi area lembut, bukan pagar keras
+
+- Sebelumnya batas motor memakai kotak roaming, jadi musuh berhenti di tepi kotak saat mengejar player. Itu membuat musuh terasa pasif.
+- Sekarang kotak roaming hanya mengatur gerak berkeliaran: musuh berbalik di tepi, dan kembali ke tengah kalau keluar. Batas motor saat mengejar memakai batas block.
+- `roamSize` juga pindah dari `EnemyBrain` ke `EnemySpawnPoint`, supaya area bisa diatur di prefab block walau musuhnya belum dipasang, dan tiap penempatan bisa beda ukuran.
+
+### Gerak musuh dibagi dua fase
+
+- Sebelumnya musuh hanya punya satu batas, sehingga tidak ada beda antara berkeliaran dan setelah melihat player.
+- Sekarang `EnemyBrain.Aware` diisi `BlockRunner` saat musuh masuk layar. Sebelum aware, musuh terkurung di kotak roaming. Setelah aware, batas geraknya selebar block, tapi tetap memakai `WanderBehaviour` dengan bias vertikal 0.7.
+- Serangan juga menunggu aware, jadi musuh tidak menembak atau mengejar dari luar layar.
+
+### Musuh berhenti saat menyerang, dan prefab lama diperbaiki
+
+- `ChalkThrowBehaviour` dan `ArcMeleeBehaviour` sekarang punya `holdDuration`. Selama waktu itu `EnemyBrain` memaksa gerak jadi nol, jadi musuh diam di tempat saat menyerang.
+- `BlockRunner` sebelumnya berhenti menghitung begitu menemukan satu musuh yang terlihat, sehingga musuh lain tidak pernah diperbarui status `Aware`-nya. Sekarang semua musuh di block dihitung.
+- Builder sekarang memeriksa prefab yang sudah ada: kalau tidak punya `EnemyBrain` atau behaviour yang diperlukan, prefab itu dibuat ulang. Sebelumnya prefab lama dipakai apa adanya, dan musuh tanpa behaviour akan diam.
+- Alasan: satu musuh terlihat diam karena prefab lamanya belum punya behaviour.
+
+### Kondisi menang dan kalah diberi status yang bisa dibaca
+
+- `BlockRunner` sekarang menyimpan `HasWon` dan `HasLost`, bukan cuma menulis log.
+- Saat salah satunya terjadi, player dibekukan lewat `PlaceholderWalker.SetFrozen`, dan panel HUD menampilkan `WIN` atau `LOSE`.
+- Alasan: log saja tidak cukup untuk memastikan kondisi bekerja saat playtest, dan status ini nanti dipakai layar hasil.
+
 ### Catatan terbuka
 
 - 16 file script skeleton dari percobaan pertama sudah dihapus dari `Assets/Script/`. Yang tersisa hanya bagian kamera dan alat ujinya, dan statusnya sudah diperbarui di `ARCHITECTURE.md` bagian 10.

@@ -13,5 +13,5 @@ MonoBehaviour:
   m_Name: Block_2
   m_EditorClassIdentifier: 
   id: Block_2
-  blockPrefab: {fileID: 1512294908815621022, guid: f1bd820929131a642aa289a52c35fdd6, type: 3}
+  blockPrefab: {fileID: 137215033346491620, guid: f1bd820929131a642aa289a52c35fdd6, type: 3}
   anchorOffset: 0

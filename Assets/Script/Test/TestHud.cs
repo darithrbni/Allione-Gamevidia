@@ -1,3 +1,5 @@
+using SchoolTheTeach.Actor;
+using SchoolTheTeach.Combat;
 using SchoolTheTeach.Encounter;
 using UnityEngine;
 using UnityEngine.UI;
@@ -10,7 +12,7 @@ namespace SchoolTheTeach.Test
         [SerializeField] Text blockLabel;
         [SerializeField] Text enemyLabel;
         [SerializeField] Button killButton;
-        [SerializeField] TestTarget playerTarget;
+        [SerializeField] HealthComponent playerTarget;
         [SerializeField] float debugDamage = 500f;
 
         void Awake()
@@ -23,9 +25,15 @@ namespace SchoolTheTeach.Test
         {
             if (runner == null || runner.CurrentBlock == null) return;
 
-            if (playerTarget != null && Input.GetKeyDown(KeyCode.H)) playerTarget.TakeDamage(debugDamage);
+            if (playerTarget != null && Input.GetKeyDown(KeyCode.H))
+                playerTarget.TakeDamage(new DamageInfo(debugDamage, gameObject, playerTarget.transform.position, Vector2.zero));
 
-            if (blockLabel != null) blockLabel.text = $"Block {runner.CurrentIndex + 1}/{runner.BlockCount}";
+            if (blockLabel != null)
+            {
+                if (runner.HasWon) blockLabel.text = "WIN";
+                else if (runner.HasLost) blockLabel.text = "LOSE";
+                else blockLabel.text = $"Block {runner.CurrentIndex + 1}/{runner.BlockCount}";
+            }
 
             if (enemyLabel != null)
             {

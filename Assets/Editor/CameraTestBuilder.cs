@@ -1,5 +1,8 @@
 using System.IO;
+using SchoolTheTeach.Actor;
+using SchoolTheTeach.Combat;
 using SchoolTheTeach.Encounter;
+using SchoolTheTeach.Enemy;
 using SchoolTheTeach.Test;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -21,6 +24,37 @@ namespace SchoolTheTeach.EditorTools
         const float BlockGap = 0f;
         const float CameraSize = 5f;
 
+        [MenuItem("Tools/School the Teach/Reset Test Assets")]
+        public static void ResetAssets()
+        {
+            if (!EditorUtility.DisplayDialog("Reset Test Assets",
+                    "Hapus semua prefab dan SO hasil builder? Scene tidak ikut dihapus.", "Hapus", "Batal"))
+                return;
+
+            AssetDatabase.DeleteAsset(SpriteFolder);
+            AssetDatabase.DeleteAsset(DataFolder);
+            AssetDatabase.Refresh();
+        }
+
+        [MenuItem("Tools/School the Teach/Add Enemy Labels")]
+        public static void AddEnemyLabels()
+        {
+            foreach (var name in new[] { "Enemy_Guru", "Enemy_Satpam", "Enemy_Osis" })
+            {
+                string path = $"{SpriteFolder}/{name}.prefab";
+                if (AssetDatabase.LoadAssetAtPath<GameObject>(path) == null) continue;
+
+                var contents = PrefabUtility.LoadPrefabContents(path);
+                if (contents.GetComponent<EnemyLabel>() == null) contents.AddComponent<EnemyLabel>();
+
+                PrefabUtility.SaveAsPrefabAsset(contents, path);
+                PrefabUtility.UnloadPrefabContents(contents);
+            }
+
+            AssetDatabase.Refresh();
+            Debug.Log("[CameraTest] label musuh ditambahkan");
+        }
+
         [MenuItem("Tools/School the Teach/Build Camera Test")]
         public static void Build()
         {
@@ -30,7 +64,18 @@ namespace SchoolTheTeach.EditorTools
             EnsureFolder(DataFolder);
             Sprite sprite = EnsureWhiteSprite();
             Sprite zebra = EnsureZebraSprite();
-            GameObject enemyPrefab = EnsureEnemyPrefab(sprite);
+
+            Projectile chalk = EnsureChalkPrefab(sprite);
+            EnemyDataSO guruData = EnsureEnemyData("Guru", 400f, 2f, 100, 6f, 2f, 0f, 0);
+            EnemyDataSO satpamData = EnsureEnemyData("Satpam", 500f, 3.2f, 150, 1.3f, 1.2f, 0f, 0);
+            EnemyDataSO osisData = EnsureEnemyData("Osis", 600f, 1.8f, 100, 1.3f, 4f, 100f, 50);
+
+            GameObject guru = EnsureGuruPrefab(sprite, guruData, chalk);
+            GameObject satpam = EnsureSatpamPrefab(sprite, satpamData);
+            GameObject osis = EnsureOsisPrefab(sprite, osisData);
+
+            GameObject[] firstEnemy = { guru, satpam, guru };
+            GameObject[] secondEnemy = { satpam, osis, osis };
 
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
@@ -45,7 +90,7 @@ namespace SchoolTheTeach.EditorTools
 
             for (int i = 0; i < 3; i++)
             {
-                GameObject blockPrefab = EnsureBlockPrefab(i, sprite, enemyPrefab);
+                GameObject blockPrefab = EnsureBlockPrefab(i, sprite, firstEnemy[i], secondEnemy[i]);
                 blocks[i] = CreateBlockAsset(i, blockPrefab);
             }
 
@@ -60,7 +105,7 @@ namespace SchoolTheTeach.EditorTools
             SetRef(follow, "target", player.transform);
             camera.transform.position = new Vector3(CameraSize * 16f / 9f, 0f, -10f);
 
-            CreateHud(runner, player.GetComponent<TestTarget>());
+            CreateHud(runner, player.GetComponent<HealthComponent>());
 
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene, ScenePath);
@@ -97,8 +142,12 @@ namespace SchoolTheTeach.EditorTools
 
             go.AddComponent<PlaceholderWalker>();
 
-            var target = go.AddComponent<TestTarget>();
-            target.SetMaxHealth(1000f);
+            var target = go.AddComponent<HealthComponent>();
+            target.SetMax(1000f);
+
+            var collider = go.AddComponent<CircleCollider2D>();
+            collider.isTrigger = true;
+            collider.radius = 0.4f;
 
             var tag = new GameObject("Tag").transform;
             tag.SetParent(go.transform, false);
@@ -146,10 +195,12 @@ namespace SchoolTheTeach.EditorTools
             return level;
         }
 
-        static GameObject EnsureBlockPrefab(int index, Sprite sprite, GameObject enemyPrefab)
+        static GameObject EnsureBlockPrefab(int index, Sprite sprite, GameObject firstEnemy, GameObject secondEnemy)
         {
             string path = $"{SpriteFolder}/Block_{index + 1}.prefab";
-            AssetDatabase.DeleteAsset(path);
+            var existing = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+            if (existing != null && existing.GetComponentInChildren<EnemySpawnPoint>(true) != null) return existing;
+            if (existing != null) AssetDatabase.DeleteAsset(path);
 
             var root = new GameObject($"Block_{index + 1}");
 
@@ -163,15 +214,15 @@ namespace SchoolTheTeach.EditorTools
             groundSr.color = new Color(0.35f, 0.36f, 0.42f);
             groundSr.sortingOrder = 0;
 
-            CreateSpawnMarker(root.transform, new Vector3(9f, 0.8f, 0f), enemyPrefab);
-            CreateSpawnMarker(root.transform, new Vector3(13f, -0.8f, 0f), enemyPrefab);
+            CreateSpawnMarker(root.transform, new Vector3(9f, 0.8f, 0f), firstEnemy);
+            CreateSpawnMarker(root.transform, new Vector3(13f, -0.8f, 0f), secondEnemy);
 
             var prefab = PrefabUtility.SaveAsPrefabAsset(root, path);
             Object.DestroyImmediate(root);
             return prefab;
         }
 
-        static void CreateHud(BlockRunner runner, TestTarget playerTarget)
+        static void CreateHud(BlockRunner runner, HealthComponent playerTarget)
         {
             var canvasGo = new GameObject("TestHudCanvas");
             var canvas = canvasGo.AddComponent<Canvas>();
@@ -267,25 +318,151 @@ namespace SchoolTheTeach.EditorTools
             sr.sortingOrder = -10;
         }
 
-        static GameObject EnsureEnemyPrefab(Sprite sprite)
+        static EnemyDataSO EnsureEnemyData(string name, float health, float speed, int damage,
+            float range, float cooldown, float heal, int buff)
         {
-            string path = SpriteFolder + "/EnemyPlaceholder.prefab";
-            var existing = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+            string path = $"{DataFolder}/Enemy_{name}.asset";
+            var existing = AssetDatabase.LoadAssetAtPath<EnemyDataSO>(path);
             if (existing != null) return existing;
 
-            var go = new GameObject("EnemyPlaceholder");
+            var data = ScriptableObject.CreateInstance<EnemyDataSO>();
+            data.displayName = name;
+            data.maxHealth = health;
+            data.moveSpeed = speed;
+            data.damage = damage;
+            data.attackRange = range;
+            data.attackCooldown = cooldown;
+            data.healAmount = heal;
+            data.buffDamage = buff;
+            data.buffDuration = 6f;
+
+            AssetDatabase.CreateAsset(data, path);
+            return data;
+        }
+
+        static GameObject CreateEnemyBase(string name, Sprite sprite, Color color, EnemyDataSO data)
+        {
+            var go = new GameObject(name);
             go.transform.localScale = new Vector3(1f, 1.6f, 1f);
 
             var sr = go.AddComponent<SpriteRenderer>();
             sr.sprite = sprite;
-            sr.color = new Color(0.9f, 0.3f, 0.3f);
+            sr.color = color;
             sr.sortingOrder = 2;
 
-            go.AddComponent<TestTarget>();
+            var rb = go.AddComponent<Rigidbody2D>();
+            rb.bodyType = RigidbodyType2D.Kinematic;
+            rb.gravityScale = 0f;
+
+            var collider = go.AddComponent<CircleCollider2D>();
+            collider.isTrigger = true;
+            collider.radius = 0.4f;
+
+            go.AddComponent<ActorMotor2D>();
+            go.AddComponent<HealthComponent>();
+            go.AddComponent<CombatStats>();
+
+            var brain = go.AddComponent<EnemyBrain>();
+            SetRef(brain, "data", data);
+
+            go.AddComponent<EnemyLabel>();
+
+            return go;
+        }
+
+        static GameObject LoadEnemyPrefab(string fileName, System.Type requiredBehaviour)
+        {
+            string path = $"{SpriteFolder}/{fileName}.prefab";
+            var existing = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+            if (existing == null) return null;
+
+            bool valid = existing.GetComponent<EnemyBrain>() != null &&
+                         existing.GetComponent<EnemyBehaviour>() != null &&
+                         existing.GetComponent(requiredBehaviour) != null;
+
+            if (valid) return existing;
+
+            // prefab lama dari versi builder sebelumnya, dibuat ulang
+            AssetDatabase.DeleteAsset(path);
+            return null;
+        }
+
+        static GameObject SavePrefab(GameObject go, string fileName)
+        {
+            string path = $"{SpriteFolder}/{fileName}.prefab";
+            var existing = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+            if (existing != null)
+            {
+                Object.DestroyImmediate(go);
+                return existing;
+            }
 
             var prefab = PrefabUtility.SaveAsPrefabAsset(go, path);
             Object.DestroyImmediate(go);
             return prefab;
+        }
+
+        static GameObject EnsureGuruPrefab(Sprite sprite, EnemyDataSO data, Projectile chalk)
+        {
+            var existing = LoadEnemyPrefab("Enemy_Guru", typeof(ChalkThrowBehaviour));
+            if (existing != null) return existing;
+
+            var go = CreateEnemyBase("Enemy_Guru", sprite, new Color(0.9f, 0.35f, 0.35f), data);
+            go.AddComponent<WanderBehaviour>();
+
+            var thrower = go.AddComponent<ChalkThrowBehaviour>();
+            SetRef(thrower, "chalkPrefab", chalk);
+
+            return SavePrefab(go, "Enemy_Guru");
+        }
+
+        static GameObject EnsureSatpamPrefab(Sprite sprite, EnemyDataSO data)
+        {
+            var existing = LoadEnemyPrefab("Enemy_Satpam", typeof(ArcMeleeBehaviour));
+            if (existing != null) return existing;
+
+            var go = CreateEnemyBase("Enemy_Satpam", sprite, new Color(0.95f, 0.6f, 0.2f), data);
+            go.AddComponent<ChaseBehaviour>();
+            go.AddComponent<ArcMeleeBehaviour>();
+            go.AddComponent<RetreatBehaviour>();
+
+            return SavePrefab(go, "Enemy_Satpam");
+        }
+
+        static GameObject EnsureOsisPrefab(Sprite sprite, EnemyDataSO data)
+        {
+            var existing = LoadEnemyPrefab("Enemy_Osis", typeof(SupportBehaviour));
+            if (existing != null) return existing;
+
+            var go = CreateEnemyBase("Enemy_Osis", sprite, new Color(0.55f, 0.4f, 0.9f), data);
+            go.AddComponent<WanderBehaviour>();
+
+            var support = go.AddComponent<SupportBehaviour>();
+            var melee = go.AddComponent<ArcMeleeBehaviour>();
+            SetRef(melee, "suppressedBy", support);
+
+            return SavePrefab(go, "Enemy_Osis");
+        }
+
+        static Projectile EnsureChalkPrefab(Sprite sprite)
+        {
+            string chalkPath = $"{SpriteFolder}/Chalk.prefab";
+            var existing = AssetDatabase.LoadAssetAtPath<GameObject>(chalkPath);
+            if (existing != null && existing.GetComponent<Projectile>() != null) return existing.GetComponent<Projectile>();
+            if (existing != null) AssetDatabase.DeleteAsset(chalkPath);
+
+            var go = new GameObject("Chalk");
+            go.transform.localScale = new Vector3(0.25f, 0.25f, 1f);
+
+            var sr = go.AddComponent<SpriteRenderer>();
+            sr.sprite = sprite;
+            sr.color = new Color(1f, 0.95f, 0.6f);
+            sr.sortingOrder = 3;
+
+            go.AddComponent<Projectile>();
+
+            var prefab = SavePrefab(go, "Chalk");
+            return prefab.GetComponent<Projectile>();
         }
 
         static Sprite EnsureWhiteSprite()
