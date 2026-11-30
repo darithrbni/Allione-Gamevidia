@@ -11,8 +11,11 @@ namespace SchoolTheTeach.Encounter
         [SerializeField] CameraFollow cameraFollow;
         [SerializeField] int activeWindow = 1;
         [SerializeField] float viewMargin = 0.8f;
-        [Tooltip("Jeda sebelum block di belakang dimatikan dan musuhnya dihapus. Default 0.5 detik.")]
+        [Tooltip("Jeda minimum sebelum block dimatikan. Default 0.5 detik.")]
         [Min(0f)] [SerializeField] float deactivateDelay = 0.5f;
+
+        [Tooltip("Batas maksimum menunggu kamera berhenti. Kalau kamera masih bergerak sampai waktu ini, block tetap dimatikan. Default 2 detik.")]
+        [Min(0f)] [SerializeField] float deactivateTimeout = 2f;
 
         class BlockRuntime
         {
@@ -27,6 +30,7 @@ namespace SchoolTheTeach.Encounter
 
         BlockRuntime[] blocks;
         float[] deactivateAt;
+        float[] forceDeactivateAt;
         float floorX;
         bool locked;
         bool winLogged;
@@ -69,7 +73,12 @@ namespace SchoolTheTeach.Encounter
             var defs = level != null ? level.blocks : null;
             blocks = new BlockRuntime[defs != null ? defs.Length : 0];
             deactivateAt = new float[blocks.Length];
-            for (int i = 0; i < deactivateAt.Length; i++) deactivateAt[i] = -1f;
+            forceDeactivateAt = new float[blocks.Length];
+            for (int i = 0; i < deactivateAt.Length; i++)
+            {
+                deactivateAt[i] = -1f;
+                forceDeactivateAt[i] = -1f;
+            }
             if (blocks.Length == 0) return;
 
             var container = new GameObject("Blocks").transform;
@@ -144,6 +153,7 @@ namespace SchoolTheTeach.Encounter
                 else if (blocks[i].root.activeSelf && deactivateAt[i] < 0f)
                 {
                     deactivateAt[i] = Time.time + deactivateDelay;
+                    forceDeactivateAt[i] = Time.time + deactivateTimeout;
                 }
             }
 
@@ -166,11 +176,17 @@ namespace SchoolTheTeach.Encounter
         {
             if (deactivateAt == null) return;
 
+            bool cameraSettled = cameraFollow == null || cameraFollow.IsSettled;
+
             for (int i = 0; i < deactivateAt.Length; i++)
             {
                 if (deactivateAt[i] < 0f || Time.time < deactivateAt[i]) continue;
 
+                // tunggu kamera benar-benar berhenti, tapi jangan sampai menunggu selamanya
+                if (!cameraSettled && Time.time < forceDeactivateAt[i]) continue;
+
                 deactivateAt[i] = -1f;
+                forceDeactivateAt[i] = -1f;
 
                 if (blocks[i].spawned) DespawnBlock(i);
                 if (blocks[i].root != null) blocks[i].root.SetActive(false);

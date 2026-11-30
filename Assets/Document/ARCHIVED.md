@@ -68,7 +68,8 @@ Entri lama tidak dihapus, dan entri baru ditambahkan di bagian paling atas supay
 ### Kondisi menang kalah dan jeda matikan block
 
 - Menang dan kalah ditambahkan sebagai `Debug.Log` dulu: `[Game] WIN` saat player menyentuh ujung block terakhir, `[Game] LOSE` saat HP player habis. Tombol H dipakai untuk mengurangi HP player 500 selama tahap uji.
-- Block yang keluar dari jendela aktivasi sekarang menunggu `deactivateDelay` sebelum dimatikan, default 0.5 detik dan bisa diubah di Inspector. Musuh di block itu ikut dihapus saat jeda habis, bukan sebelumnya.
+- Block yang keluar dari jendela aktivasi menunggu dua syarat sebelum dimatikan: jeda minimum `deactivateDelay` 0.5 detik, dan kamera sudah berhenti menurut `CameraFollow.IsSettled`. Ada `deactivateTimeout` 2 detik sebagai batas kalau kamera tidak pernah berhenti.
+- Awalnya hanya memakai timer tetap, dan hasilnya block kadang hilang saat kamera masih bergeser. Musuh di block itu ikut dihapus saat block dimatikan, bukan sebelumnya.
 - Alasan: block yang hilang seketika terlihat jelas di layar, dan kondisi menang kalah perlu dibuktikan lebih dulu sebelum masuk UI.
 
 ### Spawn musuh jadi array per entri

@@ -11,6 +11,8 @@ namespace SchoolTheTeach.Encounter
         [SerializeField] float smoothTime = 0.2f;
         [SerializeField] float anchorY;
         [SerializeField] bool drawGizmos = true;
+        [SerializeField] float settleSpeed = 0.05f;
+        [SerializeField] float settleDistance = 0.01f;
         [SerializeField] Color deadZoneColor = new Color(1f, 0.22f, 0.22f, 1f);
 
         UnityEngine.Camera cam;
@@ -19,8 +21,12 @@ namespace SchoolTheTeach.Encounter
         float blockMaxX = float.PositiveInfinity;
         bool locked;
         float lockedX;
+        float targetX;
 
         void Awake() => cam = GetComponent<UnityEngine.Camera>();
+
+        public bool IsSettled =>
+            Mathf.Abs(velocityX) <= settleSpeed && Mathf.Abs(transform.position.x - targetX) <= settleDistance;
 
         public void SetBlockBounds(float minX, float maxX) { blockMinX = minX; blockMaxX = maxX; }
         public void LockAt(float x) { lockedX = x; locked = true; }
@@ -30,8 +36,8 @@ namespace SchoolTheTeach.Encounter
         {
             if (target == null) return;
 
-            float desiredX = ClampToBlock(locked ? lockedX : FollowX());
-            float x = Mathf.SmoothDamp(transform.position.x, desiredX, ref velocityX, smoothTime);
+            targetX = ClampToBlock(locked ? lockedX : FollowX());
+            float x = Mathf.SmoothDamp(transform.position.x, targetX, ref velocityX, smoothTime);
             transform.position = new Vector3(x, anchorY, transform.position.z);
         }
 
