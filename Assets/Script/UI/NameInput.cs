@@ -190,4 +190,12 @@ public class NameInput : MonoBehaviour
         if (warningText == null) return;
         warningText.gameObject.SetActive(false);
     }
+
+    public void ConfirmAndLoadScene(string targetSceneName)
+    {
+        if (SceneTransitionManager.Instance != null)
+        {
+            SceneTransitionManager.Instance.LoadSceneWithTransition(targetSceneName);
+        }
+    }
 }

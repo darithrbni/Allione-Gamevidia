@@ -11,16 +11,18 @@ public class SceneTransitionManager : MonoBehaviour
     [Header("Tirai Diagonal (Kanan Atas & Kiri Bawah)")]
     public RectTransform curtainTopRight;
     public RectTransform curtainBottomLeft;
-    public Vector2 topRightOpenPos = new Vector2(1600f, 1100f);
-    public Vector2 bottomLeftOpenPos = new Vector2(-1600f, -1100f);
     public float wipeDuration = 0.45f;
 
     [Header("UI Loading Screen (Di Atas Tirai)")]
     public GameObject loadingContentGroup;
     public TMP_Text loadingText;
-    public Slider loadingBar; // Opsional: kosongkan jika tidak pakai progress bar
-    public float minLoadingTime = 0.8f;
+    public RectTransform spinnerIcon;
+    public float dotInterval = 0.35f;      // Kecepatan perubahan titik (Loading -> Loading...)
+    public float spinSpeed = 300f;         // Kecepatan putar lingkaran (derajat per detik)
+    public float minLoadingTime = 1.0f;
 
+    private Vector2 topRightOpenPos;
+    private Vector2 bottomLeftOpenPos;
     private bool isTransitioning = false;
 
     void Awake()
@@ -34,9 +36,8 @@ public class SceneTransitionManager : MonoBehaviour
         Instance = this;
         DontDestroyOnLoad(gameObject);
 
-        // Pastikan tirai terbuka & loading tersembunyi saat awal game
-        if (curtainTopRight != null) curtainTopRight.anchoredPosition = topRightOpenPos;
-        if (curtainBottomLeft != null) curtainBottomLeft.anchoredPosition = bottomLeftOpenPos;
+        if (curtainTopRight != null) topRightOpenPos = curtainTopRight.anchoredPosition;
+        if (curtainBottomLeft != null) bottomLeftOpenPos = curtainBottomLeft.anchoredPosition;
         if (loadingContentGroup != null) loadingContentGroup.SetActive(false);
     }
 
@@ -50,39 +51,48 @@ public class SceneTransitionManager : MonoBehaviour
     {
         isTransitioning = true;
 
-        // 1. Tutup layar dengan tirai dari kanan atas & kiri bawah
+        // 1. Tutup layar dengan tirai diagonal
         yield return StartCoroutine(AnimateCurtains(
             topRightOpenPos, Vector2.zero,
             bottomLeftOpenPos, Vector2.zero,
             wipeDuration
         ));
 
-        // 2. Tampilkan elemen Loading Screen
-        if (loadingContentGroup != null) loadingContentGroup.SetActive(true);
-        if (loadingBar != null) loadingBar.value = 0f;
+        AudioListener.pause = true;
 
-        // 3. Mulai muat scene tujuan di latar belakang secara Asynchronous
+        // 2. Tampilkan Loading Screen & mulai animasi titik + putaran
+        if (loadingContentGroup != null) loadingContentGroup.SetActive(true);
+        if (spinnerIcon != null) spinnerIcon.localRotation = Quaternion.identity;
+
         AsyncOperation asyncLoad = SceneManager.LoadSceneAsync(sceneName);
         asyncLoad.allowSceneActivation = false;
 
         float elapsedLoading = 0f;
+        float dotTimer = 0f;
+        int dotCount = 0;
+
+        if (loadingText != null) loadingText.text = "LOADING";
 
         while (!asyncLoad.isDone)
         {
-            elapsedLoading += Time.unscaledDeltaTime;
+            float dt = Time.unscaledDeltaTime;
+            elapsedLoading += dt;
+            dotTimer += dt;
 
-            // Unity berhenti di 0.9f sampai allowSceneActivation = true
-            float rawProgress = Mathf.Clamp01(asyncLoad.progress / 0.9f);
-            float timeProgress = Mathf.Clamp01(elapsedLoading / minLoadingTime);
-            float displayProgress = Mathf.Min(rawProgress, timeProgress);
-
-            if (loadingBar != null) loadingBar.value = displayProgress;
-            if (loadingText != null)
+            // Putar lingkaran searah jarum jam (-Z)
+            if (spinnerIcon != null)
             {
-                loadingText.text = $"Loading... {Mathf.RoundToInt(displayProgress * 100f)}%";
+                spinnerIcon.Rotate(0f, 0f, -spinSpeed * dt);
             }
 
-            // Jika scene sudah 100% siap dimuat & durasi minimal terpenuhi
+            // Ganti teks: Loading -> Loading. -> Loading.. -> Loading...
+            if (loadingText != null && dotTimer >= dotInterval)
+            {
+                dotTimer = 0f;
+                dotCount = (dotCount + 1) % 5;
+                loadingText.text = "LOADING" + new string('.', dotCount);
+            }
+
             if (asyncLoad.progress >= 0.9f && elapsedLoading >= minLoadingTime)
             {
                 asyncLoad.allowSceneActivation = true;
@@ -91,7 +101,8 @@ public class SceneTransitionManager : MonoBehaviour
             yield return null;
         }
 
-        // 4. Scene baru sudah aktif! Sembunyikan UI Loading & buka kembali tirai
+        // 3. Scene baru siap -> hidupkan audio, sembunyikan loading, buka tirai
+        AudioListener.pause = false;
         if (loadingContentGroup != null) loadingContentGroup.SetActive(false);
         UIHoverEffect.IsGlobalUIActionLocked = false;
 
@@ -115,7 +126,6 @@ public class SceneTransitionManager : MonoBehaviour
         {
             elapsed += Time.unscaledDeltaTime;
             float t = Mathf.Clamp01(elapsed / duration);
-            // Smooth cubic ease-in-out
             float easedT = t < 0.5f ? 4f * t * t * t : 1f - Mathf.Pow(-2f * t + 2f, 3f) / 2f;
 
             if (curtainTopRight != null)

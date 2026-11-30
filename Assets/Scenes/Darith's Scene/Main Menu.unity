@@ -155,7 +155,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0, y: 0.000015258789}
   m_SizeDelta: {x: 100, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &14799794
@@ -171,14 +171,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   uiElements:
+  - {fileID: 60129486}
   - {fileID: 1240086979}
   - {fileID: 1789292744}
-  - {fileID: 60129486}
   slideOutOrder: 1
-  offscreenOffset: {x: 0, y: 1000}
-  slideInDuration: 1.25
+  offscreenOffset: {x: 0, y: 800}
+  slideInDuration: 1
   slideInDelay: 0.25
-  slideOutDuration: 1.25
+  slideOutDuration: 1
   slideOutDelay: 0.25
   playSlideInOnStart: 0
 --- !u!1 &41301876
@@ -235,6 +235,7 @@ MonoBehaviour:
   spriteIdle: {fileID: 21300000, guid: a6920d7ebc37c4f45a8e63ad90a6fa1d, type: 3}
   spriteHover: {fileID: 21300000, guid: 731cb295ff264c9469b626dd54906a4b, type: 3}
   spriteClick: {fileID: 0}
+  spriteConfirmed: {fileID: 0}
   useCrumbleAnimation: 0
   crumbleFrames: []
   crumbleFrameDelay: 0.045
@@ -259,6 +260,8 @@ MonoBehaviour:
   noteSprite: {fileID: 0}
   skalaHover: 1.12
   kecepatanTransisi: 12
+  hoverSfx: 0
+  clickSfx: 3
   isSliding: 0
 --- !u!114 &41301879
 MonoBehaviour:
@@ -596,7 +599,7 @@ ParticleSystem:
     startSpeed:
       serializedVersion: 2
       minMaxState: 0
-      scalar: 4
+      scalar: 8
       minScalar: 5
       maxCurve:
         serializedVersion: 2
@@ -5396,6 +5399,7 @@ MonoBehaviour:
   spriteIdle: {fileID: 21300000, guid: 2b2f602814cc18f44b10c82373581683, type: 3}
   spriteHover: {fileID: 21300000, guid: e567c74ac0a63f948b6cb758814dfa4f, type: 3}
   spriteClick: {fileID: 0}
+  spriteConfirmed: {fileID: 0}
   useCrumbleAnimation: 1
   crumbleFrames:
   - {fileID: 21300000, guid: cca7bb83fa90a9244afdc1ae17498e7f, type: 3}
@@ -5414,6 +5418,8 @@ MonoBehaviour:
   noteSprite: {fileID: 21300000, guid: 4a60a02496ab00b4baefde4277084926, type: 3}
   skalaHover: 1.12
   kecepatanTransisi: 12
+  hoverSfx: 0
+  clickSfx: 1
   isSliding: 0
 --- !u!1 &179012206
 GameObject:
@@ -5549,250 +5555,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 179012206}
   m_CullTransparentMesh: 1
---- !u!1 &264670922
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 264670926}
-  - component: {fileID: 264670929}
-  - component: {fileID: 264670928}
-  - component: {fileID: 264670927}
-  m_Layer: 0
-  m_Name: Sound Manager
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &264670926
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 264670922}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 781.53687, y: 544.69867, z: -1.6989181}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 1681600748}
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!82 &264670927
-AudioSource:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 264670922}
-  m_Enabled: 1
-  serializedVersion: 4
-  OutputAudioMixerGroup: {fileID: 0}
-  m_audioClip: {fileID: 0}
-  m_PlayOnAwake: 0
-  m_Volume: 1
-  m_Pitch: 1
-  Loop: 0
-  Mute: 0
-  Spatialize: 0
-  SpatializePostEffects: 0
-  Priority: 128
-  DopplerLevel: 1
-  MinDistance: 1
-  MaxDistance: 500
-  Pan2D: 0
-  rolloffMode: 0
-  BypassEffects: 0
-  BypassListenerEffects: 0
-  BypassReverbZones: 0
-  rolloffCustomCurve:
-    serializedVersion: 2
-    m_Curve:
-    - serializedVersion: 3
-      time: 0
-      value: 1
-      inSlope: 0
-      outSlope: 0
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0.33333334
-      outWeight: 0.33333334
-    - serializedVersion: 3
-      time: 1
-      value: 0
-      inSlope: 0
-      outSlope: 0
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0.33333334
-      outWeight: 0.33333334
-    m_PreInfinity: 2
-    m_PostInfinity: 2
-    m_RotationOrder: 4
-  panLevelCustomCurve:
-    serializedVersion: 2
-    m_Curve:
-    - serializedVersion: 3
-      time: 0
-      value: 0
-      inSlope: 0
-      outSlope: 0
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0.33333334
-      outWeight: 0.33333334
-    m_PreInfinity: 2
-    m_PostInfinity: 2
-    m_RotationOrder: 4
-  spreadCustomCurve:
-    serializedVersion: 2
-    m_Curve:
-    - serializedVersion: 3
-      time: 0
-      value: 0
-      inSlope: 0
-      outSlope: 0
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0.33333334
-      outWeight: 0.33333334
-    m_PreInfinity: 2
-    m_PostInfinity: 2
-    m_RotationOrder: 4
-  reverbZoneMixCustomCurve:
-    serializedVersion: 2
-    m_Curve:
-    - serializedVersion: 3
-      time: 0
-      value: 1
-      inSlope: 0
-      outSlope: 0
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0.33333334
-      outWeight: 0.33333334
-    m_PreInfinity: 2
-    m_PostInfinity: 2
-    m_RotationOrder: 4
---- !u!82 &264670928
-AudioSource:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 264670922}
-  m_Enabled: 1
-  serializedVersion: 4
-  OutputAudioMixerGroup: {fileID: 0}
-  m_audioClip: {fileID: 0}
-  m_PlayOnAwake: 1
-  m_Volume: 1
-  m_Pitch: 1
-  Loop: 1
-  Mute: 0
-  Spatialize: 0
-  SpatializePostEffects: 0
-  Priority: 128
-  DopplerLevel: 1
-  MinDistance: 1
-  MaxDistance: 500
-  Pan2D: 0
-  rolloffMode: 0
-  BypassEffects: 0
-  BypassListenerEffects: 0
-  BypassReverbZones: 0
-  rolloffCustomCurve:
-    serializedVersion: 2
-    m_Curve:
-    - serializedVersion: 3
-      time: 0
-      value: 1
-      inSlope: 0
-      outSlope: 0
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0.33333334
-      outWeight: 0.33333334
-    - serializedVersion: 3
-      time: 1
-      value: 0
-      inSlope: 0
-      outSlope: 0
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0.33333334
-      outWeight: 0.33333334
-    m_PreInfinity: 2
-    m_PostInfinity: 2
-    m_RotationOrder: 4
-  panLevelCustomCurve:
-    serializedVersion: 2
-    m_Curve:
-    - serializedVersion: 3
-      time: 0
-      value: 0
-      inSlope: 0
-      outSlope: 0
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0.33333334
-      outWeight: 0.33333334
-    m_PreInfinity: 2
-    m_PostInfinity: 2
-    m_RotationOrder: 4
-  spreadCustomCurve:
-    serializedVersion: 2
-    m_Curve:
-    - serializedVersion: 3
-      time: 0
-      value: 0
-      inSlope: 0
-      outSlope: 0
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0.33333334
-      outWeight: 0.33333334
-    m_PreInfinity: 2
-    m_PostInfinity: 2
-    m_RotationOrder: 4
-  reverbZoneMixCustomCurve:
-    serializedVersion: 2
-    m_Curve:
-    - serializedVersion: 3
-      time: 0
-      value: 1
-      inSlope: 0
-      outSlope: 0
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0.33333334
-      outWeight: 0.33333334
-    m_PreInfinity: 2
-    m_PostInfinity: 2
-    m_RotationOrder: 4
---- !u!114 &264670929
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 264670922}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 21295fb94cc15d24199170bdc9980bcd, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  soundLibrary: {fileID: 11400000, guid: a916f4746eb43e54da2a96675cd5f0ab, type: 2}
-  bgmSource: {fileID: 264670928}
-  sfxSource: {fileID: 264670927}
-  bgmVolume: 0.6
-  sfxVolume: 1
 --- !u!1 &354853128
 GameObject:
   m_ObjectHideFlags: 0
@@ -5937,7 +5699,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   spriteIdle: {fileID: 21300000, guid: 1f1ac8911f35b244b83e53f7e933c7e9, type: 3}
   spriteHover: {fileID: 21300000, guid: bd80a2e6ba184054d99cbcdf60e269d0, type: 3}
-  spriteClick: {fileID: 0}
+  spriteClick: {fileID: 21300000, guid: bd80a2e6ba184054d99cbcdf60e269d0, type: 3}
+  spriteConfirmed: {fileID: 21300000, guid: da1a87dcd78d3ad41995ffe15ae37ba2, type: 3}
   useCrumbleAnimation: 0
   crumbleFrames: []
   crumbleFrameDelay: 0.045
@@ -5946,9 +5709,9 @@ MonoBehaviour:
   onCrumbleComplete:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 1499173669}
-        m_TargetAssemblyTypeName: MenuFlow, Assembly-CSharp
-        m_MethodName: BackToGameMode
+      - m_Target: {fileID: 436909246}
+        m_TargetAssemblyTypeName: NameInput, Assembly-CSharp
+        m_MethodName: SubmitName
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -5962,6 +5725,8 @@ MonoBehaviour:
   noteSprite: {fileID: 0}
   skalaHover: 1.12
   kecepatanTransisi: 12
+  hoverSfx: 0
+  clickSfx: 4
   isSliding: 0
 --- !u!114 &433339984
 MonoBehaviour:
@@ -6076,7 +5841,19 @@ MonoBehaviour:
   warningInvalidChar: '*No punctuation or symbols allowed!'
   onNameConfirmed:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 436909246}
+        m_TargetAssemblyTypeName: NameInput, Assembly-CSharp
+        m_MethodName: ConfirmAndLoadScene
+        m_Mode: 5
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: Narrative Prologue
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!1 &439910533
 GameObject:
   m_ObjectHideFlags: 0
@@ -6643,7 +6420,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: -350, y: -80}
+  m_AnchoredPosition: {x: -350, y: -90}
   m_SizeDelta: {x: 972, y: 256}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &690483623
@@ -6661,6 +6438,7 @@ MonoBehaviour:
   spriteIdle: {fileID: 21300000, guid: aef34bc468d93ff4dbbd97259bfb30b2, type: 3}
   spriteHover: {fileID: 21300000, guid: 8a69cdae6be061d41b100276b7521c45, type: 3}
   spriteClick: {fileID: 0}
+  spriteConfirmed: {fileID: 0}
   useCrumbleAnimation: 1
   crumbleFrames:
   - {fileID: 21300000, guid: b7f8ecde9b3ecf44cb7f50cc21f903cb, type: 3}
@@ -6691,6 +6469,8 @@ MonoBehaviour:
   noteSprite: {fileID: 21300000, guid: 5d6e774e18222314e9f5101091cb45d8, type: 3}
   skalaHover: 1.12
   kecepatanTransisi: 12
+  hoverSfx: 0
+  clickSfx: 1
   isSliding: 0
 --- !u!114 &690483624
 MonoBehaviour:
@@ -6706,7 +6486,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   modeRotasi: 1
   sudutMaksimal: 2
-  durasiPerLangkah: 1.25
+  durasiPerLangkah: 1
   acakWaktuMulai: 1
   jedaAwalManual: 0
   sedangHover: 0
@@ -7236,10 +7016,10 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 14799793}
   - {fileID: 60129486}
   - {fileID: 1789292744}
   - {fileID: 1240086979}
+  - {fileID: 14799793}
   - {fileID: 436909245}
   m_Father: {fileID: 1683180296}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -7403,6 +7183,7 @@ MonoBehaviour:
   spriteIdle: {fileID: 21300000, guid: f94054b33c0ef084da10e30898cdc053, type: 3}
   spriteHover: {fileID: 21300000, guid: 0f57e0909a7e7d64ca3c6d97c3d571a3, type: 3}
   spriteClick: {fileID: 0}
+  spriteConfirmed: {fileID: 0}
   useCrumbleAnimation: 1
   crumbleFrames:
   - {fileID: 21300000, guid: f863cb89569457c4b8e5ebcbb225742b, type: 3}
@@ -7433,6 +7214,8 @@ MonoBehaviour:
   noteSprite: {fileID: 21300000, guid: e964c8754b3a7514f97ff9cb4e8affb1, type: 3}
   skalaHover: 1.12
   kecepatanTransisi: 12
+  hoverSfx: 0
+  clickSfx: 1
   isSliding: 0
 --- !u!1 &1009970076
 GameObject:
@@ -7641,6 +7424,7 @@ MonoBehaviour:
   spriteIdle: {fileID: 21300000, guid: 383b5fe1647b8f04caa365294aac2fa3, type: 3}
   spriteHover: {fileID: 21300000, guid: d6a9c7c65d3213e4b93b0b547b596928, type: 3}
   spriteClick: {fileID: 0}
+  spriteConfirmed: {fileID: 0}
   useCrumbleAnimation: 1
   crumbleFrames:
   - {fileID: 21300000, guid: 7ed20006332e52d44b7965fdf5b488a1, type: 3}
@@ -7659,6 +7443,8 @@ MonoBehaviour:
   noteSprite: {fileID: 21300000, guid: bc5c63c26a995284493df56634d34c95, type: 3}
   skalaHover: 1.12
   kecepatanTransisi: 12
+  hoverSfx: 0
+  clickSfx: 1
   isSliding: 0
 --- !u!1 &1240086978
 GameObject:
@@ -7878,6 +7664,7 @@ MonoBehaviour:
   spriteIdle: {fileID: 21300000, guid: a6920d7ebc37c4f45a8e63ad90a6fa1d, type: 3}
   spriteHover: {fileID: 21300000, guid: 731cb295ff264c9469b626dd54906a4b, type: 3}
   spriteClick: {fileID: 0}
+  spriteConfirmed: {fileID: 0}
   useCrumbleAnimation: 0
   crumbleFrames: []
   crumbleFrameDelay: 0.045
@@ -7902,6 +7689,8 @@ MonoBehaviour:
   noteSprite: {fileID: 0}
   skalaHover: 1.12
   kecepatanTransisi: 12
+  hoverSfx: 0
+  clickSfx: 3
   isSliding: 0
 --- !u!114 &1312790336
 MonoBehaviour:
@@ -8396,12 +8185,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   uiElements:
+  - {fileID: 529378040}
   - {fileID: 690483622}
   - {fileID: 1932015262}
   - {fileID: 439910534}
-  - {fileID: 529378040}
   slideOutOrder: 1
-  offscreenOffset: {x: 0, y: 800}
+  offscreenOffset: {x: 0, y: 700}
   slideInDuration: 0.75
   slideInDelay: 0.25
   slideOutDuration: 0.75
@@ -8582,51 +8371,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1680043791}
   m_CullTransparentMesh: 1
---- !u!1 &1681600747
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1681600748}
-  - component: {fileID: 1681600749}
-  m_Layer: 0
-  m_Name: Scene BGM
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1681600748
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1681600747}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -177.64703, y: -184.38263, z: -0.8635032}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 264670926}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1681600749
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1681600747}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 406010d094e14384f8492de03222f59d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  sceneBGM: 0
 --- !u!1 &1683180292
 GameObject:
   m_ObjectHideFlags: 0
@@ -8977,7 +8721,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 460, y: -80}
+  m_AnchoredPosition: {x: 460, y: -90}
   m_SizeDelta: {x: 999, y: 181}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1932015263
@@ -8995,6 +8739,7 @@ MonoBehaviour:
   spriteIdle: {fileID: 21300000, guid: 10b0f9f2b5140b94fbff4f450ab677cd, type: 3}
   spriteHover: {fileID: 21300000, guid: 9ea06ae73a9393341894e2362a41fb9a, type: 3}
   spriteClick: {fileID: 0}
+  spriteConfirmed: {fileID: 0}
   useCrumbleAnimation: 1
   crumbleFrames:
   - {fileID: 21300000, guid: 75b6726c50f37904ab900c34893809f2, type: 3}
@@ -9025,6 +8770,8 @@ MonoBehaviour:
   noteSprite: {fileID: 21300000, guid: 31f237feb46e0894e90f21d7a16fc641, type: 3}
   skalaHover: 1.12
   kecepatanTransisi: 12
+  hoverSfx: 0
+  clickSfx: 1
   isSliding: 0
 --- !u!114 &1932015264
 MonoBehaviour:
@@ -9040,7 +8787,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   modeRotasi: 1
   sudutMaksimal: 2
-  durasiPerLangkah: 1.25
+  durasiPerLangkah: 1
   acakWaktuMulai: 1
   jedaAwalManual: 0.5
   sedangHover: 0
@@ -9281,6 +9028,7 @@ MonoBehaviour:
   spriteIdle: {fileID: 21300000, guid: ac43cc11d509be34a9b5c4865ff1d443, type: 3}
   spriteHover: {fileID: 21300000, guid: d728800ad4ae0614b9072418203370c1, type: 3}
   spriteClick: {fileID: 0}
+  spriteConfirmed: {fileID: 0}
   useCrumbleAnimation: 1
   crumbleFrames:
   - {fileID: 21300000, guid: f452f5caeea5a064b9baf4ca0f169fcc, type: 3}
@@ -9299,6 +9047,8 @@ MonoBehaviour:
   noteSprite: {fileID: 21300000, guid: 5811f041a6fb32149a331d548c3800da, type: 3}
   skalaHover: 1.12
   kecepatanTransisi: 12
+  hoverSfx: 0
+  clickSfx: 1
   isSliding: 0
 --- !u!1 &2025965638
 GameObject:
@@ -9341,6 +9091,5 @@ SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
   - {fileID: 1286367323}
-  - {fileID: 1683180296}
   - {fileID: 853524269}
-  - {fileID: 264670926}
+  - {fileID: 1683180296}

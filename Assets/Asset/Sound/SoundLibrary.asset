@@ -30,6 +30,16 @@ MonoBehaviour:
     - {fileID: 8300000, guid: 876769fc604ce724ea8e93b09f58f4fa, type: 3}
     volumeScale: 1
     randomizePitch: 0
+  - id: 3
+    clips:
+    - {fileID: 8300000, guid: b03fcb2e8bde3e24796d0d775c0593de, type: 3}
+    volumeScale: 1
+    randomizePitch: 0
+  - id: 4
+    clips:
+    - {fileID: 8300000, guid: 8ca86dbbb27b92a4aa4bc024cc13bba3, type: 3}
+    volumeScale: 1
+    randomizePitch: 0
   bgmList:
   - id: 0
     clip: {fileID: 8300000, guid: 13abd4609d890c849a59f180d542490f, type: 3}

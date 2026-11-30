@@ -10,6 +10,8 @@ public class UIHoverEffect : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
     public Sprite spriteIdle;
     public Sprite spriteHover;
     public Sprite spriteClick;
+    [Tooltip("Opsional: Jika Use Crumble Animation dimatikan, tombol akan berubah ke gambar ini setelah diklik dan tetap terlihat")]
+    public Sprite spriteConfirmed;
 
     [Header("Animasi Kertas Diremukkan")]
     public bool useCrumbleAnimation = true;
@@ -32,6 +34,10 @@ public class UIHoverEffect : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
     public float skalaHover = 1.12f;
     public float kecepatanTransisi = 12f;
 
+    [Header("Audio Tombol")]
+    public SfxID hoverSfx = SfxID.UI_PaperHover;
+    public SfxID clickSfx = SfxID.UI_PaperCrumbleClick;
+
     // Kunci global agar tidak ada dua tombol yang bisa memicu aksi bersamaan
     public static bool IsGlobalUIActionLocked { get; set; } = false;
 
@@ -47,6 +53,7 @@ public class UIHoverEffect : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
     private Vector3 skalaTarget;
     private bool isHovering = false;
     private bool isCrumbling = false;
+    private bool isConfirmed = false;
 
     void Awake()
     {
@@ -86,7 +93,7 @@ public class UIHoverEffect : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
         {
             isHovering = false;
             skalaTarget = skalaAwal;
-            if (!isCrumbling && !IsCrumpled && spriteIdle != null)
+            if (!isCrumbling && !IsCrumpled && !isConfirmed && spriteIdle != null)
             {
                 imageTombol.sprite = spriteIdle;
             }
@@ -121,7 +128,7 @@ public class UIHoverEffect : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
 
         if (SoundManager.Instance != null)
         {
-            SoundManager.Instance.PlaySFX(SfxID.UI_PaperHover);
+            SoundManager.Instance.PlaySFX(hoverSfx);
         }
 
         if (noteSlider != null && noteSprite != null)
@@ -132,7 +139,7 @@ public class UIHoverEffect : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
 
     public void OnPointerExit(PointerEventData eventData)
     {
-        if (isSliding || isCrumbling || IsCrumpled) return;
+        if (isSliding || isCrumbling || IsCrumpled || isConfirmed) return;
 
         isHovering = false;
         skalaTarget = skalaAwal;
@@ -174,16 +181,26 @@ public class UIHoverEffect : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
             }
             else
             {
-                if (spriteIdle != null) imageTombol.sprite = spriteIdle;
                 skalaTarget = skalaAwal;
                 isHovering = false;
                 if (wiggleScript != null) wiggleScript.sedangHover = false;
-                if (uiLoopScript != null) uiLoopScript.ResumeCurrentFrame();
+
+                if (spriteConfirmed != null)
+                {
+                    isConfirmed = true;
+                    imageTombol.sprite = spriteConfirmed;
+                    if (uiLoopScript != null) uiLoopScript.isPaused = true;
+                }
+                else
+                {
+                    if (spriteIdle != null) imageTombol.sprite = spriteIdle;
+                    if (uiLoopScript != null) uiLoopScript.ResumeCurrentFrame();
+                }
 
                 if (noteSlider != null) noteSlider.HideNote();
                 if (SoundManager.Instance != null)
                 {
-                    SoundManager.Instance.PlaySFX(SfxID.UI_PaperCrumbleClick);
+                    SoundManager.Instance.PlaySFX(clickSfx);
                 }
 
                 onCrumbleComplete?.Invoke();
@@ -209,7 +226,7 @@ public class UIHoverEffect : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
 
         if (SoundManager.Instance != null)
         {
-            SoundManager.Instance.PlaySFX(SfxID.UI_PaperCrumbleClick);
+            SoundManager.Instance.PlaySFX(clickSfx);
         }
 
         if (crumbleFrames != null && crumbleFrames.Length > 0)
@@ -247,6 +264,7 @@ public class UIHoverEffect : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
     {
         isCrumbling = false;
         IsCrumpled = false;
+        isConfirmed = false;
         isHovering = false;
 
         imageTombol.enabled = true;
