@@ -5,7 +5,8 @@ namespace SchoolTheTeach.Enemy
 {
     public class ChalkThrowBehaviour : EnemyBehaviour
     {
-        [SerializeField] Projectile chalkPrefab;
+        // ditulis "Combat." karena tanpa itu nama Projectile tertimpa class Projectile milik player di global namespace
+        [SerializeField] Combat.Projectile chalkPrefab;
         [SerializeField] float spawnOffset = 0.4f;
         [Tooltip("Lama musuh diam setelah melempar. Ganti ke durasi animasi kalau animasinya sudah ada.")]
         [SerializeField] float holdDuration = 0.4f;
