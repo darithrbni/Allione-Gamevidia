@@ -29,13 +29,13 @@ Dokumen ini acuan kerja tim programmer. Isinya keputusan yang sudah diambil, pem
 ```
 Assets/Script/
   Core/        EventBus, GameFlow, ResourceWallet, AudioService, ObjectPool, SceneFlow
-  Data/        EnemyDataSO, AbilitySO, WaveDataSO, LevelDataSO, QuestionBankSO
+  Data/        EnemyDataSO, AbilitySO, WaveDataSO, LevelSO, QuestionBankSO
   Actor/       ActorMotor2D, HealthComponent, CombatStats, ActorAnimator
   Combat/      DamageInfo, IDamageable, Hitbox, HitStop
     Abilities/ AbilitySO, MeleeAbilitySO, ProjectileAbilitySO, AbilitySlot, AbilityRunner, AbilityContext
   Player/      PlayerInput, PlayerBrain, AimIndicator
   Enemy/       EnemyBrain, ChalkThrowerBrain, GuardBrain, OsisBrain, EnemySpawner
-  Encounter/   RoomTrigger, GateBlocker, EncounterRunner, CameraFollow
+  Encounter/   BlockTrigger, GateBlocker, EncounterRunner, CameraFollow
   UI/          HUD, HealthBarView, OrbCounterView, TriviaPanel, NarrativePanel, MainMenuController, ResultPanel
   Narrative/   NarrativeSO, NarrativeRunner
 Assets/Script/SOScript/   file .asset hasil SO
@@ -56,9 +56,9 @@ Ability adalah lapisan yang paling sering kita sentuh untuk menambah konten baru
 
 Player menyambung semuanya, tapi tidak berisi logika damage. `PlayerInput` membaca key dan mengeluarkan `OnMove` serta `OnAbilityPressed(index)`, dan hanya file ini yang tahu nama tombol. `PlayerBrain` merangkai motor, animator, dan ability runner, sekaligus menghitung aim dari posisi cursor. `AimIndicator` menggambar garis panah ke cursor, dan hanya muncul saat slot serangan siap.
 
-Enemy memakai satu kerangka dengan tiga perilaku, dan detailnya ada di bagian 11. `EnemyBrain` (abstract) memegang wander random, cooldown serang, target player, dan pembacaan semua angka dari `EnemyDataSO`, sedangkan `ChalkThrowerBrain`, `GuardBrain`, dan `OsisBrain` masing-masing mengisi satu perilaku. `EnemySpawner` melakukan spawn dari `WaveDataSO` di titik spawn milik room, sekaligus menyuntik data ke brain yang baru muncul.
+Enemy memakai satu kerangka dengan tiga perilaku, dan detailnya ada di bagian 11. `EnemyBrain` (abstract) memegang wander random, cooldown serang, target player, dan pembacaan semua angka dari `EnemyDataSO`, sedangkan `ChalkThrowerBrain`, `GuardBrain`, dan `OsisBrain` masing-masing mengisi satu perilaku. `EnemySpawner` melakukan spawn dari `WaveDataSO` di titik spawn milik block, sekaligus menyuntik data ke brain yang baru muncul.
 
-Encounter mengatur satu ruangan. `RoomTrigger` mendeteksi player masuk, mengunci gate, lalu memulai encounter, dan `GateBlocker` hanya menutup atau membuka jalan tanpa tahu alasannya. `EncounterRunner` melakukan spawn wave, menunggu semua musuh mati, membuka gate, dan mengabari EventBus, sementara `CameraFollow` mengikuti player dengan clamp sesuai batas room.
+Encounter mengatur satu block. Batas block dihitung `BlockRunner` dari prefab, bukan dari collider, jadi `BlockTrigger` cukup menandai player sudah masuk block dan `GateBlocker` hanya menutup atau membuka jalan tanpa tahu alasannya. `EncounterRunner` melakukan spawn wave, menunggu semua musuh mati, membuka gate, dan mengabari EventBus, sementara `CameraFollow` mengikuti player dengan clamp sesuai batas block.
 
 UI hanya mendengar event dan tidak pernah melakukan polling. `HUD` menjadi panel utama, `TriviaPanel` menjalankan minigame Scientia selama 10 detik dengan unscaled time, `NarrativePanel` menggambar dialog dari `NarrativeRunner`, `MainMenuController` memanggil `SceneFlow` saat tombol mulai ditekan, dan `ResultPanel` tampil setelah `RunController` memutuskan menang atau kalah.
 
@@ -67,12 +67,13 @@ UI hanya mendengar event dan tidak pernah melakukan polling. `HUD` menjadi panel
 - `AbilitySO`: nama, ikon, cooldown, cost, animTrigger, tipe eksekusi.
 - `EnemyDataSO`: nama, prefab, max HP, kecepatan, damage, cooldown serang, jarak serang, heal, buff damage, durasi buff, orb drop.
 - `WaveDataSO`: daftar grup berisi prefab, jumlah, dan titik spawn, ditambah jeda antar grup.
-- `LevelDataSO`: daftar room beserta urutannya dan scene tujuan berikutnya.
+- `BlockSO`: id block, prefab isi block, dan `anchorOffset` kamera. Musuh tidak disimpan di sini, karena posisinya diatur lewat `EnemySpawnPoint` di dalam prefab block.
+- `LevelSO`: array `BlockSO` berurutan untuk satu level.
 - `QuestionBankSO`: daftar soal pengetahuan umum. Tiap soal berisi teks, 4 pilihan, dan indeks jawaban benar.
 
 ## 6. Alur runtime
 
-1. Player masuk `RoomTrigger`.
+1. Player masuk `BlockTrigger`.
 2. `EncounterRunner` spawn wave dari `WaveDataSO`, lalu `GateBlocker` menutup jalan.
 3. Player menekan tombol, `PlayerInput` mengirim indeks slot ke `AbilityRunner`.
 4. `AbilityRunner` memeriksa cooldown dan cost, lalu memanggil `AbilitySO.Execute`.
@@ -80,7 +81,7 @@ UI hanya mendengar event dan tidak pernah melakukan polling. `HUD` menjadi panel
 6. `HealthComponent` mengurangi HP dan mengirim `EventBus.OnDamaged`, yang dipakai HUD dan hit stop.
 7. Kalau HP habis, `EventBus.OnDied` jalan dan orb jatuh ke `PlayerWallet`.
 8. Setelah semua musuh mati, `EventBus.OnWaveCleared` membuka gate dan kamera boleh lanjut.
-9. Room terakhir selesai, `SceneFlow` pindah ke scene berikutnya.
+9. Block terakhir selesai, `SceneFlow` pindah ke scene berikutnya.
 
 ## 7. Konvensi
 
@@ -95,14 +96,14 @@ Nama file sama dengan nama class, dan satu MonoBehaviour menempati satu file. Me
 3. Ability layer: AbilitySO, satu ability melee, AbilityRunner, satu slot.
 4. Player: input, brain, animasi, lalu tempel ability pertama.
 5. Enemy: satu tipe dulu, lengkap dengan data dan spawner.
-6. Encounter: room, gate, kamera, wave clear.
+6. Encounter: block, gate, kamera, wave clear.
 7. Projectile ability (pesawat kertas), pool, dan wallet Wonder Orb.
 8. HUD, hit stop, dan juice.
 9. Scene kedua dan ketiga, lalu isi datanya.
 
 ## 9. Yang belum diputuskan
 
-- Struktur level final masih menunggu designer. Sementara dipakai satu scene panjang berisi room. Kalau nanti pilihannya per area, yang berubah hanya `SceneFlow` dan isi `LevelDataSO`, sedangkan room tetap sama.
+- Struktur level final masih menunggu designer. Sementara dipakai satu scene panjang berisi block. Kalau nanti pilihannya per area, yang berubah hanya `SceneFlow` dan isi `LevelSO`, sedangkan block tetap sama.
 - Kapan Wonder Orb ditembakkan: tiap jawaban benar, atau dikumpulkan lalu ditembakkan saat timer habis. Sementara diasumsikan dikumpulkan dulu, lalu beruntun di akhir.
 - Durasi dan jarak dash belum ada di GDD, jadi dipakai 0.2 detik dengan kecepatan 15.
 - Cooldown Scientia 8 detik lebih pendek dari durasi 10 detik, jadi timer cooldown mulai setelah minigame selesai.
@@ -111,36 +112,56 @@ Nama file sama dengan nama class, dan satu MonoBehaviour menempati satu file. Me
 
 ## 10. Status implementasi
 
-Catatan: 16 file di bawah sudah ditulis sebelum arahan "arsitektur dulu". Tinggal dihapus kalau mau mulai dari dokumen saja.
+16 file skeleton dari percobaan pertama sudah dihapus dari `Assets/Script/`, jadi yang ada sekarang hanya kamera dan alat ujinya.
 
-Sudah ada, dan compile bersih:
-- Core: EventBus, GameFlow, ResourceWallet
-- Combat: DamageInfo, IDamageable, Projectile
-- Actor: ActorMotor2D, HealthComponent
-- Abilities: AbilityContext, AbilitySO, AbilityRunner (plus AbilitySlot), DashAbilitySO, ProjectileAbilitySO
-- Player: PlayerInput, PlayerBrain, AimIndicator
+Sudah ada:
+- Encounter: CameraFollow, BlockSO, LevelSO, BlockRunner
+- Test: PlaceholderWalker, TestTarget, TestHud
+- Editor: CameraTestBuilder, menunya di `Tools > School the Teach > Build Camera Test`
 
-Belum ada:
-- Scientia, karena butuh TriviaPanel, QuestionBankSO, dan TimeDirector. Logikanya menyusul setelah UI ada.
-- WonderOrbAbilitySO, menunggu keputusan kapan orb ditembakkan.
-- Hitbox, belum perlu karena belum ada serangan melee.
-- Prefab, SO asset, scene, dan HUD, semuanya kerja Editor.
+Belum ada, dan sengaja ditunda sampai kamera beres:
+- Core, Actor, Combat, dan Abilities. `TestTarget` dipakai sementara sebagai pengganti `HealthComponent`, dan diganti begitu combat asli masuk.
+- Player, Enemy, UI, dan Narrative.
+- Scientia, WonderOrbAbilitySO, dan Hitbox.
 
 ## 11. Detail: Enemy
 
-Tiga tipe musuh memakai satu kerangka, dan yang berbeda hanya brain serta isi datanya. Aturan bersama ditaruh di `EnemyBrain`. Semua musuh wander random ke 4 arah tapi tidak pernah keluar border map, karena border dipegang `ActorMotor2D` lewat boundsMin dan boundsMax sehingga brain cukup memberi arah. Gerakan vertikal dibuat lebih sering dengan memilih sumbu Y berdasarkan peluang `verticalBias` (default 0.7) setiap interval, dan sisanya jatuh ke sumbu X. Angka seperti HP, kecepatan, dan damage dibaca dari `EnemyDataSO` saat spawn, bukan dari field prefab, sehingga prefab hanya menyimpan bentuk dan sprite. Serangan memakai `CombatStats.Damage` karena Osis bisa menambah damage musuh di tengah pertarungan.
+Tiga tipe musuh disusun dari komponen yang sama. Yang berbeda hanya kombinasi behaviour di prefab dan isi `EnemyDataSO`, jadi menambah musuh baru tidak menuntut kelas baru.
 
-Guru memakai `ChalkThrowerBrain`. HP-nya 400 dengan damage 100 dan menyerang dari jarak jauh. Tiap cooldown ia melempar kapur dengan peluang 50 persen ke arah kiri dan 50 persen ke arah player, dan arah kiri itu dihitung relatif terhadap hadap Guru. Kapur memakai class `Projectile` yang sama dengan paper airplane, bedanya hanya prefab, sprite, dan layer target. Guru tidak mengejar player, jadi ia hanya wander sambil melempar.
+`EnemyBrain` tidak tahu cara menyerang. Tugasnya menyiapkan data, menyimpan target dan batas block, meneruskan tick ke semua behaviour, lalu mengirim gerakan pemenang ke `ActorMotor2D`. Gerakan diambil dari behaviour dengan `Priority` tertinggi yang mengembalikan arah, sehingga musuh yang sedang mundur tidak ditarik lagi oleh perilaku mengejar.
 
-Satpam memakai `GuardBrain`. HP-nya 500 dengan damage 150, melee, dan speed-nya lebih tinggi dari dua musuh lain. Alurnya berulang: kejar player, lalu kalau sudah masuk jarak serang lakukan pukulan area 1/4 lingkaran, lalu mundur menjauh selama `retreatDuration`, lalu ulangi. Area 1/4 lingkaran dihitung dengan `Physics2D.OverlapCircleAll`, lalu hasilnya dibuang kalau sudutnya di luar 45 derajat ke kiri atau ke kanan dari arah hadap.
+Behaviour yang tersedia:
 
-Osis memakai `OsisBrain`. HP-nya 600 dengan heal 100 dan buff damage +50, dan ia tidak punya damage sendiri. Tiap 4 detik ia mencari musuh hidup terdekat selain dirinya, memanggil `HealthComponent.Heal(100)`, lalu `CombatStats.AddDamageBuff(50, durasi)`. Kalau tidak ada musuh lain yang hidup, ia diam dan wander.
+- `WanderBehaviour` (prioritas 10): arah random 4 arah, vertikal lebih sering lewat `verticalBias` 0.7, dan berbalik kalau menyentuh tepi area roaming.
+- `ChaseBehaviour` (20): berjalan ke player sampai masuk jarak serang.
+- `RetreatBehaviour` (30): mundur selama `duration` setelah `LastAttackTime`.
+- `ChalkThrowBehaviour`: melempar kapur, 50 persen ke kiri dan 50 persen ke arah player, damage dari `CombatStats`.
+- `ArcMeleeBehaviour`: pukulan area 1/4 lingkaran, 45 derajat ke kiri dan ke kanan, dan tidak melukai sesama musuh.
+- `SupportBehaviour`: tiap cooldown menyembuhkan dan memberi buff ke musuh terdekat, sekaligus menyimpan `HasAlly` yang dipakai behaviour lain.
 
-Beberapa komponen lama perlu ditambah supaya angka-angka itu benar-benar datang dari data. `HealthComponent` butuh `Heal(amount)` dan `SetMax(value)`. `CombatStats` menyimpan base damage plus bonus sementara, dan `Damage` menjadi satu-satunya angka yang dibaca saat menyerang. `ActorMotor2D` butuh `SetMoveSpeed(value)` supaya Satpam bisa lebih cepat tanpa prefab baru, dan `Projectile.Launch` perlu menerima damage dari pemanggil supaya kapur memakai damage Guru dan bukan angka yang tertulis di prefab.
+Area roaming diatur di `EnemySpawnPoint`, jadi kotaknya bisa disetel sebelum musuhnya dipasang, dan tiap penempatan boleh punya ukuran sendiri. Kotak itu dipotong kalau melewati batas block, dan digambar di Scene view sebagai garis kuning dengan isian tipis.
+
+Gerak musuh punya dua fase. Sebelum terlihat player, musuh hanya berkeliaran di dalam kotak roaming dan berbalik di tepinya. Begitu musuh masuk layar, `BlockRunner` menyalakan `Aware`, dan batas geraknya berubah jadi selebar block. Musuh masih memakai `WanderBehaviour` yang sama, jadi gerakan vertikal tetap lebih sering daripada horizontal sesuai GDD, hanya areanya yang lebih luas.
+
+Saat menyerang, musuh berhenti di tempat selama `holdDuration`: 0.4 detik untuk lemparan kapur dan 0.5 detik untuk pukulan. Angka itu sementara, pengganti durasi animasi yang belum ada, dan bisa diubah di Inspector tiap behaviour.
+
+Serangan juga menunggu `Aware`. Guru baru melempar kapur, Satpam baru mengejar dan memukul, dan Osis baru menyerang kalau tidak ada musuh untuk di-buff, semuanya setelah musuh terlihat. Sebelum itu mereka cuma berkeliaran.
+
+Susunan prefab:
+
+- Guru: Brain, Wander, ChalkThrow. HP 400, damage 100, jarak serang 6, cooldown 2 detik.
+- Satpam: Brain, Chase, ArcMelee, Retreat. HP 500, damage 150, speed 3.2, cooldown 1.2 detik, mundur 0.8 detik.
+- Osis: Brain, Wander, Support, ArcMelee. HP 600, heal 100, buff +50 selama 6 detik, cooldown 4 detik. `ArcMelee` memakai `suppressedBy` ke `SupportBehaviour`, jadi Osis hanya menyerang saat tidak ada musuh lain yang bisa di-buff.
+
+Angka yang tidak ada di GDD diisi default: speed Guru 2, Satpam 3.2, Osis 1.8, cooldown kapur 2 detik, jarak serang Satpam 1.3, dan durasi buff 6 detik. Semuanya ada di `EnemyDataSO` dan bisa diubah tanpa buka prefab.
+
+Damage mengalir lewat satu jalur untuk semua: `DamageInfo` ke `HealthComponent.TakeDamage`. Buff Osis mengubah `CombatStats.Damage`, dan setiap serangan membaca angka itu.
+
+Satu kekurangan sementara: `Projectile` membedakan kawan dan lawan dengan mengecek `EnemyBrain`, bukan layer. Itu cukup untuk tiga musuh, tapi perlu diganti ke layer kalau jumlah musuh bertambah.
 
 ## 12. Narrative, menu, dan menang kalah
 
-Kartu Kanban menyebut main menu flow, narrative system, dan win lose conditions, dan ketiganya bertemu di alur scene. Scene yang dipakai ada dua, yaitu `MainMenu` dan `Game` yang berisi room panjang, sementara `Result` dibuat sebagai panel di scene yang sama dan bukan scene baru.
+Kartu Kanban menyebut main menu flow, narrative system, dan win lose conditions, dan ketiganya bertemu di alur scene. Scene yang dipakai ada dua, yaitu `MainMenu` dan `Game` yang berisi block panjang, sementara `Result` dibuat sebagai panel di scene yang sama dan bukan scene baru.
 
 `NarrativeSO` menyimpan daftar baris, dan tiap baris berisi speaker, teks, id portrait, serta aksi opsional untuk memulai encounter atau membuka gate. `NarrativeRunner` memainkan baris berurutan, memanggil `GameFlow.SetState(Cutscene)` selama jalan, lalu mengembalikan state ke Playing. `NarrativePanel` menjadi satu-satunya yang menggambar dialog, dan ia hanya mendengar event dari runner.
 
@@ -179,7 +200,57 @@ Urutan kerja yang mengikuti pembagian itu:
 
 1. Hari ini: dokumen arsitektur ini disetujui, dan kontrak animasi dikirim ke Adit.
 2. Hari 2 sampai 3: mekanik inti (movement, dash, paper airplane, satu musuh) memakai sprite placeholder.
-3. Hari 4 sampai 6: Scientia, Osis, room dan gate, UI, narrative, dan audio. Sprite asli masuk bertahap.
+3. Hari 4 sampai 6: Scientia, Osis, block dan gate, UI, narrative, dan audio. Sprite asli masuk bertahap.
 4. Hari 7 sampai 8: balancing, playtest, build WebGL, dan perbaikan.
 
 Placeholder dipakai sampai art jadi, dan placeholder harus jelas terlihat placeholder (kotak putih, bukan art tiruan), supaya tidak ada yang mengira itu versi final.
+
+## 16. Camera dan Block
+
+Bagian ini belum diimplementasi. Isinya kesepakatan sebelum kode kamera ditulis, karena kamera yang salah bikin semua tuning gameplay di atasnya ikut salah.
+
+### Kamera satu sumbu
+
+Kamera hanya bergerak di sumbu X. Kedalaman player di sumbu Y sudah diurus programmer lain lewat scale, jadi kamera tidak perlu ikut naik turun dan `anchorY` dikunci ke satu nilai.
+
+`CameraFollow` punya tiga keadaan:
+
+1. **Follow dengan dead zone.** Dead zone dihitung sebagai persentase lebar layar, default 35 persen dari kiri dan 35 persen dari kanan, sehingga 30 persen di tengah adalah area bebas. Selama player di area itu kamera diam. Begitu player keluar dari field, kamera bergeser sampai player kembali ke tengah, lalu berhenti lagi. Jadi player tidak selalu menempel di tengah, hanya setelah keluar dari batas.
+2. **Lock.** Saat encounter aktif, kamera berhenti di `anchorX` block dan mengabaikan dead zone. Player tetap bisa berjalan, tapi geraknya ditahan di dalam kotak pandang kamera supaya tidak keluar layar.
+3. **Clamp.** Kamera tidak boleh melewati ujung block. Kalau block lebih sempit dari layar, kamera ditaruh di tengah block.
+
+Perpindahan memakai `SmoothDamp` dengan `smoothTime` default 0.2 detik, jadi lock, unlock, dan follow memakai satu pengaturan yang sama.
+
+### Block dan aktivasi
+
+Level disusun dari block berurutan yang disimpan di `BlockSO` dan `LevelSO`, dan ukuran block bebas. Tiap `BlockSO` menunjuk satu prefab isi block, lalu `BlockRunner` menata semuanya mulai dari x 0: prefab di-instance, lebarnya diukur dari bounds renderer, dan tepi kirinya ditempel ke ujung block sebelumnya. Dari situ `minX`, `maxX`, dan `anchorX` dihitung sendiri, jadi tidak ada angka batas yang perlu diisi manual dan tidak ada array root yang harus diurutkan.
+
+`anchorX` dihitung dari `maxX` dikurangi setengah lebar layar, ditambah `anchorOffset`. Dengan `anchorOffset` 0, kamera berhenti di ujung kanan block, tepat di area musuh muncul. Satu block di scene uji lebarnya dua layar, sekitar 36 unit pada camera size 5 dan rasio 16:9.
+
+Musuh tidak ditaruh langsung di scene dan tidak juga diisi sebagai angka di SO. Posisinya ditaruh di dalam prefab block sebagai `EnemySpawnPoint`, satu marker untuk satu musuh, dan tiap marker menyimpan prefab musuh yang akan muncul di titik itu. Dengan begitu posisi diatur dengan menggeser marker di Scene view, bukan dengan menebak koordinat, dan satu block bisa berisi campuran Guru, Satpam, dan Osis.
+
+`BlockRunner` membaca semua marker di dalam block saat block aktif, membuat instance musuhnya, lalu menghapusnya saat block ditinggalkan. Marker tidak digambar saat Play karena tidak punya renderer, tapi di Scene view muncul sebagai bulatan oranye, dan berubah merah kalau prefab musuhnya belum diisi. Block yang sudah clear ditandai dan tidak pernah spawn lagi. Di scene hanya tersisa ground, latar, dan player. `BlockRunner` memegang indeks block aktif, menyalakan block di jendela satu langkah ke depan dan ke belakang, lalu mematikan sisanya. Block yang sudah clear di belakang tetap mati dan tidak pernah dinyalakan lagi. Block yang keluar dari jendela aktivasi tidak langsung dimatikan. Ada dua syarat yang harus terpenuhi: jeda minimum `deactivateDelay` 0.5 detik, dan kamera sudah benar-benar berhenti. Status berhenti itu datang dari `CameraFollow.IsSettled`, yang mengecek kecepatan geser di bawah 0.05 dan posisi sudah sampai tujuan. Kalau kamera masih bergerak, block menunggu, dengan batas `deactivateTimeout` 2 detik supaya block tidak menggantung selamanya saat player terus berjalan. Musuh di block itu ikut dihapus saat block benar-benar dimatikan, jadi tidak ada yang hilang lebih dulu.
+
+Yang dimatikan itu `SetActive(false)`, bukan `Destroy`. Hasil optimasinya sama untuk gameplay karena Update, physics, dan Animator berhenti, tapi objeknya masih bisa dipakai lagi saat debug atau restart. Kalau nanti memori masih berat karena texture dan audio, jalur berikutnya adalah additive scene per block dengan `UnloadSceneAsync`. Jalur itu tidak dipakai sekarang karena menambah kerumitan loading dan di WebGL rawan jeda.
+
+### Musuh terlihat
+
+Lock dipicu oleh dua hal: player sudah masuk block, dan ada musuh hidup di dalam kotak pandang kamera. Kotak pandang diambil dengan mengubah viewport kamera ke koordinat world, jadi patokannya benar-benar layar. Pengecekan tidak dilakukan tiap frame, cukup saat player masuk block baru dan saat jumlah musuh berubah.
+
+### Player tidak bisa balik
+
+Setelah block clear, batas kiri ikut naik ke tepi kiri kamera saat lock dilepas, dan batas itu tidak pernah turun lagi. Player jadi tidak bisa balik ke area yang sudah dilewati, dan kamera juga tidak bisa ke kiri dari titik itu, jadi tidak ada layar kosong yang perlu digambar.
+
+### Alat uji kamera
+
+Sebelum art dan combat masuk, kamera diuji dengan rangkaian kecil:
+
+- Placeholder player berupa kotak, hanya bergerak di sumbu X, tanpa animasi.
+- Tiga block berurutan, masing-masing dengan dua musuh di ujung block.
+- Satu tombol di layar untuk membunuh semua musuh di block aktif, supaya lock dan unlock bisa dicoba tanpa menunggu combat jadi.
+- Latar bergaris zebra di belakang semua objek, supaya pergeseran kamera langsung kelihatan tanpa harus menebak dari posisi player.
+- Menang dan kalah masih sementara, tapi sudah bisa dilihat: `[Game] WIN` dan `[Game] LOSE` masuk Console, panel HUD berubah jadi `WIN` atau `LOSE`, dan player berhenti bisa bergerak supaya hasilnya jelas. `BlockRunner` menyimpan `HasWon` dan `HasLost` yang nanti dipakai layar hasil.
+- Tombol H mengurangi HP player 500, dipakai untuk mencoba kondisi kalah tanpa menunggu combat jadi.
+- Tombol itu hanya untuk uji dan dihapus sebelum build.
+
+`CameraFollow` menggambar dead zone langsung di Scene view lewat Gizmos: dua garis merah, area bebas di antaranya, dan dua panah ke dalam seperti ilustrasi. Warnanya bisa diubah, dan gambarannya bisa dimatikan lewat centang `drawGizmos` kalau Scene view mulai penuh.
