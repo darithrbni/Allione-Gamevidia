@@ -32,9 +32,16 @@ namespace SchoolTheTeach.Enemy
         EnemyContext ctx;
         Transform target;
         Vector2 roamCenter;
+        bool inited;
 
-        void Awake()
+        void Awake() => Init();
+
+        // Dipanggil juga dari Update kalau Awake tidak sempat jalan, supaya musuh tidak error tiap frame.
+        void Init()
         {
+            if (inited) return;
+            inited = true;
+
             Motor = GetComponent<ActorMotor2D>();
             Health = GetComponent<HealthComponent>();
             if (stats == null) stats = GetComponent<CombatStats>();
@@ -52,17 +59,20 @@ namespace SchoolTheTeach.Enemy
                 Motor = Motor
             };
 
-            if (data != null)
+            if (data != null && Health != null)
             {
                 Health.SetMax(data.maxHealth);
                 Motor.SetMoveSpeed(data.moveSpeed);
                 if (stats != null) stats.SetBaseDamage(data.damage);
             }
 
-            Health.Died += OnDied;
+            if (Health != null) Health.Died += OnDied;
         }
 
-        void OnDestroy() => Health.Died -= OnDied;
+        void OnDestroy()
+        {
+            if (Health != null) Health.Died -= OnDied;
+        }
 
         public void SetTarget(Transform value) => target = value;
 
@@ -108,7 +118,8 @@ namespace SchoolTheTeach.Enemy
 
         void Update()
         {
-            if (!Health.IsAlive) return;
+            if (!inited) Init();
+            if (Health == null || !Health.IsAlive) return;
 
             ctx.Target = target;
 

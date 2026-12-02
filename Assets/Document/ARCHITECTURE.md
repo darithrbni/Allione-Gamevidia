@@ -233,6 +233,12 @@ Musuh tidak ditaruh langsung di scene dan tidak juga diisi sebagai angka di SO. 
 
 Yang dimatikan itu `SetActive(false)`, bukan `Destroy`. Hasil optimasinya sama untuk gameplay karena Update, physics, dan Animator berhenti, tapi objeknya masih bisa dipakai lagi saat debug atau restart. Kalau nanti memori masih berat karena texture dan audio, jalur berikutnya adalah additive scene per block dengan `UnloadSceneAsync`. Jalur itu tidak dipakai sekarang karena menambah kerumitan loading dan di WebGL rawan jeda.
 
+### Blocker block
+
+Block baru tidak terbuka hanya karena player menyentuh ujung block. Syaratnya dua: player sudah di ujung block, dan tidak ada musuh hidup di block itu. Block yang masih punya musuh hidup juga tidak dimatikan, supaya musuhnya tidak ikut terhapus sebelum dibunuh.
+
+Batas gerak dipasang ke player lewat `PlayerBoundsGate`, satu komponen kecil yang menggeser `Rigidbody2D` kembali ke dalam batas di `FixedUpdate`. Ini perlu karena `PlaceholderWalker` punya batas sendiri, sedangkan player asli memakai `CharacterMovement2D` yang tidak tahu soal block. Saat encounter aktif, batasnya mengikuti kotak pandang kamera, jadi player tidak bisa keluar layar. Setelah musuh habis, batasnya kembali selebar block.
+
 ### Musuh terlihat
 
 Lock dipicu oleh dua hal: player sudah masuk block, dan ada musuh hidup di dalam kotak pandang kamera. Kotak pandang diambil dengan mengubah viewport kamera ke koordinat world, jadi patokannya benar-benar layar. Pengecekan tidak dilakukan tiap frame, cukup saat player masuk block baru dan saat jumlah musuh berubah.

@@ -126,6 +126,7 @@ namespace SchoolTheTeach.EditorTools
             cam.backgroundColor = new Color(0.11f, 0.12f, 0.15f);
             go.transform.position = new Vector3(0f, 0f, -10f);
             go.AddComponent<CameraFollow>();
+            go.AddComponent<AudioListener>();
             return go;
         }
 
