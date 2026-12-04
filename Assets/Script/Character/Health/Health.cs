@@ -1,4 +1,5 @@
 using System;
+using SchoolTheTeach.Combat;
 using UnityEngine;
 
 /// <summary>
@@ -8,7 +9,7 @@ using UnityEngine;
 /// - DestroyOnDeath : menghapus object saat darah habis.
 /// </summary>
 [DisallowMultipleComponent]
-public class Health : MonoBehaviour
+public class Health : MonoBehaviour, IDamageable
 {
     [SerializeField, Min(1)] private int maxHealth = 1000;
 
@@ -21,6 +22,7 @@ public class Health : MonoBehaviour
     public int MaxHealth => maxHealth;
     public int CurrentHealth { get; private set; }
     public bool IsDead => CurrentHealth <= 0;
+    public bool IsAlive => !IsDead;
 
     /// <summary>Perbandingan darah saat ini dengan darah maksimum: 1 = penuh, 0 = habis.</summary>
     public float Ratio => (float)CurrentHealth / maxHealth;
@@ -39,4 +41,7 @@ public class Health : MonoBehaviour
         if (IsDead)
             Died?.Invoke();
     }
+
+    /// <summary>Jalur damage bersama milik tim (IDamageable), dipakai Wonder Orb dan serangan musuh.</summary>
+    public void TakeDamage(DamageInfo info) => TakeDamage(Mathf.RoundToInt(info.amount));
 }
