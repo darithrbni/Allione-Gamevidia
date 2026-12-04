@@ -6,6 +6,15 @@ Ini gunanya untuk archive apa yang keubah/kereplaced ama updated documen. Ditaro
 
 Entri lama tidak dihapus, dan entri baru ditambahkan di bagian paling atas supaya yang terbaru langsung terbaca. Tiap entri menyebut apa yang berubah, isi lama, isi baru, dan alasannya. Kalau perubahannya besar, versi lama disimpan utuh di `Archive/` lalu dirujuk dari entri. Salah ketik dan perbaikan kalimat kecil tidak perlu masuk, karena yang dicatat adalah keputusan dan isi.
 
+## 2 Desember 2026
+
+### Block dikunci sampai musuh habis
+
+- Sebelum: block berikutnya terbuka begitu player menyentuh ujung block, lalu block lama dimatikan setelah jeda 0.5 detik. Musuh yang belum dibunuh ikut terhapus, jadi kelihatan mati sendiri.
+- Sesudah: block baru hanya terbuka kalau tidak ada musuh hidup di block aktif. Block juga tidak dimatikan selama masih ada musuh hidup di dalamnya.
+- Batas gerak player sekarang dipasang ke player asli lewat `PlayerBoundsGate`, bukan cuma ke `PlaceholderWalker`. Sebelumnya player hasil copy tidak punya batas sama sekali, jadi bisa jalan lewat encounter.
+- Alasan: musuh tidak boleh mati tanpa dibunuh, dan player tidak boleh melewati encounter yang belum selesai.
+
 ## 28 November 2026
 
 ### ARCHITECTURE.md dipindah lalu ditulis ulang

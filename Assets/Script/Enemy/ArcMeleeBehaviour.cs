@@ -31,8 +31,9 @@ namespace SchoolTheTeach.Enemy
             {
                 if (hit.GetComponentInParent<EnemyBrain>() != null) continue;
 
-                var targetHealth = hit.GetComponentInParent<HealthComponent>();
-                if (targetHealth == null || targetHealth == ctx.Health || !targetHealth.IsAlive) continue;
+                // pakai IDamageable supaya player yang memakai Health lewat HealthBridge ikut kena
+                var targetHealth = hit.GetComponentInParent<IDamageable>();
+                if (targetHealth == null || targetHealth == (IDamageable)ctx.Health || !targetHealth.IsAlive) continue;
 
                 Vector2 toHit = (Vector2)hit.transform.position - selfPos;
 

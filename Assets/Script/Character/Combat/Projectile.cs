@@ -65,11 +65,25 @@ public class Projectile : MonoBehaviour
             return;
 
         Health target = other.GetComponentInParent<Health>();
-        if (!CanDamage(target))
+        if (CanDamage(target))
+        {
+            hasHit = true;
+            target.TakeDamage(damage);
+            Destroy(gameObject);
+            return;
+        }
+
+        // Musuh memakai HealthComponent, bukan Health, jadi damage diteruskan lewat IDamageable.
+        var damageable = other.GetComponentInParent<SchoolTheTeach.Combat.IDamageable>();
+        if (damageable == null || !damageable.IsAlive)
+            return;
+
+        if (thrower != null && damageable is Component hit && hit.transform.root == thrower.transform.root)
             return;
 
         hasHit = true;
-        target.TakeDamage(damage);
+        damageable.TakeDamage(new SchoolTheTeach.Combat.DamageInfo(
+            damage, thrower != null ? thrower.gameObject : null, transform.position, Vector2.zero));
         Destroy(gameObject);
     }
 

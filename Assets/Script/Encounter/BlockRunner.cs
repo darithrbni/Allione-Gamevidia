@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using SchoolTheTeach.Actor;
+using SchoolTheTeach.Combat;
 using SchoolTheTeach.Enemy;
 using SchoolTheTeach.Test;
 using UnityEngine;
@@ -11,6 +12,8 @@ namespace SchoolTheTeach.Encounter
         [SerializeField] LevelSO level;
         [SerializeField] Transform player;
         [SerializeField] CameraFollow cameraFollow;
+        [Tooltip("Kosongkan untuk dicari otomatis di player. Dipakai menahan player di dalam block.")]
+        [SerializeField] PlayerBoundsGate playerGate;
         [SerializeField] int activeWindow = 1;
         [SerializeField] float viewMargin = 0.8f;
         [Tooltip("Jeda minimum sebelum block dimatikan. Default 0.5 detik.")]
@@ -66,6 +69,8 @@ namespace SchoolTheTeach.Encounter
                 if (walker != null) player = walker.transform;
             }
 
+            if (playerGate == null && player != null) playerGate = player.GetComponentInChildren<PlayerBoundsGate>(true);
+
             BuildBlocks();
             EnterBlock(0);
         }
@@ -120,8 +125,9 @@ namespace SchoolTheTeach.Encounter
 
             CheckOutcome();
 
+            // block baru dibuka setelah musuh di block ini habis, bukan begitu player menyentuh ujung block
             var current = blocks[CurrentIndex];
-            if (player.position.x >= current.maxX - 0.1f && CurrentIndex + 1 < blocks.Length)
+            if (player.position.x >= current.maxX - 0.1f && CurrentIndex + 1 < blocks.Length && AliveIn(CurrentIndex) == 0)
                 EnterBlock(CurrentIndex + 1);
 
             if (AnyEnemyOnScreen())
@@ -184,6 +190,9 @@ namespace SchoolTheTeach.Encounter
             {
                 if (deactivateAt[i] < 0f || Time.time < deactivateAt[i]) continue;
 
+                // block yang masih ada musuh jangan dimatikan, kalau tidak musuhnya ikut terhapus
+                if (blocks[i].spawned && AliveIn(i) > 0) continue;
+
                 // tunggu kamera benar-benar berhenti, tapi jangan sampai menunggu selamanya
                 if (!cameraSettled && Time.time < forceDeactivateAt[i]) continue;
 
@@ -199,7 +208,8 @@ namespace SchoolTheTeach.Encounter
         {
             if (HasWon || HasLost) return;
 
-            var playerTarget = player != null ? player.GetComponent<HealthComponent>() : null;
+            // player bisa memakai HealthComponent atau Health lewat HealthBridge, jadi cek lewat IDamageable.
+            var playerTarget = player != null ? player.GetComponent<IDamageable>() : null;
 
             if (playerTarget != null && !playerTarget.IsAlive)
             {
@@ -222,8 +232,18 @@ namespace SchoolTheTeach.Encounter
 
         void FreezePlayer()
         {
-            var walker = player != null ? player.GetComponent<PlaceholderWalker>() : null;
-            if (walker != null) walker.SetFrozen(true);
+            if (player == null) return;
+
+            var walker = player.GetComponent<PlaceholderWalker>();
+            if (walker != null)
+            {
+                walker.SetFrozen(true);
+                return;
+            }
+
+            // Player asli (prefab dari Dzakir) dibekukan dengan mematikan input-nya.
+            foreach (var input in player.GetComponentsInChildren<PlayerMovementInput>()) input.enabled = false;
+            foreach (var input in player.GetComponentsInChildren<PlayerAttackInput>()) input.enabled = false;
         }
 
         void SpawnBlock(int index)
@@ -329,6 +349,19 @@ namespace SchoolTheTeach.Encounter
         {
             var walker = player != null ? player.GetComponent<PlaceholderWalker>() : null;
             if (walker != null) walker.SetBounds(min, max);
+
+            if (playerGate != null) playerGate.SetBounds(min, max);
+        }
+
+        int AliveIn(int index)
+        {
+            if (blocks == null || index < 0 || index >= blocks.Length) return 0;
+
+            int alive = 0;
+            foreach (var enemy in blocks[index].enemies)
+                if (enemy != null && enemy.IsAlive) alive++;
+
+            return alive;
         }
 
         static bool TryGetBounds(GameObject go, out Bounds bounds)
