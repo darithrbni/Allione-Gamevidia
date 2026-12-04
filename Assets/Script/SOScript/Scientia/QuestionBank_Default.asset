@@ -1,0 +1,85 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 05869b0aa40c4d2482d641b2bd5d7dde, type: 3}
+  m_Name: QuestionBank_Default
+  m_EditorClassIdentifier:
+  questions:
+  - text: "5 × 6 ="
+    acceptedAnswers:
+    - "30"
+  - text: "7 × 8 ="
+    acceptedAnswers:
+    - "56"
+  - text: "9 × 9 ="
+    acceptedAnswers:
+    - "81"
+  - text: "15 × 4 ="
+    acceptedAnswers:
+    - "60"
+  - text: "12 + 19 ="
+    acceptedAnswers:
+    - "31"
+  - text: "45 - 18 ="
+    acceptedAnswers:
+    - "27"
+  - text: "100 - 37 ="
+    acceptedAnswers:
+    - "63"
+  - text: "81 ÷ 9 ="
+    acceptedAnswers:
+    - "9"
+  - text: "Ibu kota Indonesia?"
+    acceptedAnswers:
+    - "Jakarta"
+    - "DKI Jakarta"
+  - text: "Planet terbesar di tata surya?"
+    acceptedAnswers:
+    - "Jupiter"
+    - "Yupiter"
+  - text: "Presiden pertama Indonesia?"
+    acceptedAnswers:
+    - "Soekarno"
+    - "Sukarno"
+    - "Ir. Soekarno"
+    - "Ir Soekarno"
+    - "Bung Karno"
+  - text: "Rumus kimia air?"
+    acceptedAnswers:
+    - "H2O"
+  - text: "Benua terbesar di dunia?"
+    acceptedAnswers:
+    - "Asia"
+  - text: "Lagu kebangsaan Indonesia?"
+    acceptedAnswers:
+    - "Indonesia Raya"
+  - text: "Mata uang Jepang?"
+    acceptedAnswers:
+    - "Yen"
+  - text: "Planet terdekat dari Matahari?"
+    acceptedAnswers:
+    - "Merkurius"
+    - "Mercury"
+  - text: "Gas yang kita hirup saat bernapas?"
+    acceptedAnswers:
+    - "Oksigen"
+    - "O2"
+  - text: "Jumlah sila dalam Pancasila?"
+    acceptedAnswers:
+    - "5"
+    - "Lima"
+  - text: "Satuan kuat arus listrik?"
+    acceptedAnswers:
+    - "Ampere"
+  - text: "Hewan darat tercepat?"
+    acceptedAnswers:
+    - "Cheetah"
+    - "Citah"
