@@ -8,16 +8,23 @@ using TMPro;
 public class VisualNovel : MonoBehaviour
 {
     [System.Serializable]
-    public class ExpressionSprite
+    public class StudentExpressionSprite
     {
-        public CharacterExpression expression;
+        public StudentExpression expression;
+        public Sprite sprite;
+    }
+
+    [System.Serializable]
+    public class PrincipalExpressionSprite
+    {
+        public PrincipalExpression expression;
         public Sprite sprite;
     }
 
     [Header("Data Naskah Dialog")]
     public PrologueDialogueData dialogueData;
-    public string principalDisplayName = "Kepala Sekolah";
-    public string narratorDisplayName = "";
+    public string principalDisplayName = "Principal";
+    public string fallbackPlayerName = "{PLAYER_NAME}";
 
     [Header("Container & UI Dialog")]
     public CanvasGroup dialoguePhaseGroup;
@@ -28,13 +35,16 @@ public class VisualNovel : MonoBehaviour
     [Header("Potret Karakter")]
     public Image studentPortrait;
     public Image principalPortrait;
-    public List<ExpressionSprite> studentExpressions = new List<ExpressionSprite>();
-    public List<ExpressionSprite> principalExpressions = new List<ExpressionSprite>();
+    public List<StudentExpressionSprite> studentExpressions = new List<StudentExpressionSprite>();
+    public List<PrincipalExpressionSprite> principalExpressions = new List<PrincipalExpressionSprite>();
 
-    [Header("Visual Fokus Pembicara")]
+    [Header("Visual Fokus & Animasi Bicara")]
     public Color activeSpeakerColor = Color.white;
     public Color inactiveSpeakerColor = new Color(0.55f, 0.55f, 0.55f, 1f);
     public float activeScaleMultiplier = 1.03f;
+    public float bounceHeight = 14f;
+    public float bounceDuration = 0.22f;
+    public bool bounceOnlyOnSpeakerChange = true;
 
     [Header("Pengaturan Typewriter & Audio")]
     public float charactersPerSecond = 45f;
@@ -47,18 +57,38 @@ public class VisualNovel : MonoBehaviour
 
     private int currentLineIndex = 0;
     private bool isDialogueActive = false;
+    public bool IsDialogueBusy => isDialogueActive || (dialoguePhaseGroup != null && dialoguePhaseGroup.gameObject.activeInHierarchy);
     private bool isTyping = false;
     private Coroutine typingCoroutine;
 
     private Vector3 studentBaseScale;
     private Vector3 principalBaseScale;
+    private Vector2 studentBasePos;
+    private Vector2 principalBasePos;
+    private Coroutine studentBounceCoroutine;
+    private Coroutine principalBounceCoroutine;
+    private PrologueSpeaker? lastSpeaker = null;
+
+    public bool IsDialogueActive => isDialogueActive;
 
     void Awake()
     {
-        if (studentPortrait != null) studentBaseScale = studentPortrait.rectTransform.localScale;
-        if (principalPortrait != null) principalBaseScale = principalPortrait.rectTransform.localScale;
+        if (studentPortrait != null)
+        {
+            studentBaseScale = studentPortrait.rectTransform.localScale;
+            studentBasePos = studentPortrait.rectTransform.anchoredPosition;
+            Sprite defaultStudent = GetStudentExpressionSprite(StudentExpression.Flat);
+            if (defaultStudent != null) studentPortrait.sprite = defaultStudent;
+        }
 
-        // Sembunyikan saat awal scene (menunggu Fase 1 Komik selesai)
+        if (principalPortrait != null)
+        {
+            principalBaseScale = principalPortrait.rectTransform.localScale;
+            principalBasePos = principalPortrait.rectTransform.anchoredPosition;
+            Sprite defaultPrincipal = GetPrincipalExpressionSprite(PrincipalExpression.Smile);
+            if (defaultPrincipal != null) principalPortrait.sprite = defaultPrincipal;
+        }
+
         if (dialoguePhaseGroup != null)
         {
             dialoguePhaseGroup.alpha = 0f;
@@ -68,17 +98,17 @@ public class VisualNovel : MonoBehaviour
         if (nextIndicator != null) nextIndicator.SetActive(false);
     }
 
-    // Hubungkan fungsi ini ke event On Comic Finished () milik ComicStripController
     public void StartDialoguePhase()
     {
         if (dialogueData == null || dialogueData.lines == null || dialogueData.lines.Count == 0)
         {
-            Debug.LogWarning("[PrologueDialogueController] Data dialog masih kosong!");
+            Debug.LogWarning("[VisualNovel] Data dialog masih kosong!");
             onDialogueFinished?.Invoke();
             return;
         }
 
         currentLineIndex = 0;
+        lastSpeaker = null;
         StartCoroutine(BeginDialogueRoutine());
     }
 
@@ -89,7 +119,6 @@ public class VisualNovel : MonoBehaviour
             dialoguePhaseGroup.gameObject.SetActive(true);
             dialoguePhaseGroup.alpha = 0f;
 
-            // Tampilkan baris pertama lebih dulu sebelum fade-in
             DisplayLine(currentLineIndex);
 
             float elapsed = 0f;
@@ -114,7 +143,7 @@ public class VisualNovel : MonoBehaviour
         if (!isDialogueActive) return;
         if (UIHoverEffect.IsGlobalUIActionLocked) return;
 
-        if (Input.GetMouseButtonDown(0) || Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.Return))
+        if (Input.GetMouseButtonDown(0) || Input.GetKeyDown(KeyCode.Return))
         {
             HandleAdvanceInput();
         }
@@ -124,14 +153,12 @@ public class VisualNovel : MonoBehaviour
     {
         if (!isDialogueActive) return;
 
-        // 1. Jika teks masih diketik -> langsung tampilkan semua teksnya
         if (isTyping)
         {
             CompleteCurrentTyping();
             return;
         }
 
-        // 2. Jika teks sudah penuh -> lanjut ke dialog berikutnya
         currentLineIndex++;
         if (currentLineIndex < dialogueData.lines.Count)
         {
@@ -145,14 +172,36 @@ public class VisualNovel : MonoBehaviour
         }
     }
 
+    public void SkipDialogue()
+    {
+        if (!isDialogueActive) return;
+
+        if (typingCoroutine != null) StopCoroutine(typingCoroutine);
+        if (studentBounceCoroutine != null) StopCoroutine(studentBounceCoroutine);
+        if (principalBounceCoroutine != null) StopCoroutine(principalBounceCoroutine);
+
+        isTyping = false;
+        isDialogueActive = false;
+
+        if (nextIndicator != null) nextIndicator.SetActive(false);
+
+        onDialogueFinished?.Invoke();
+    }
+
+    private string GetResolvedPlayerName()
+    {
+        return string.IsNullOrWhiteSpace(GameSessionData.PlayerName)
+            ? fallbackPlayerName
+            : GameSessionData.PlayerName;
+    }
+
     private void DisplayLine(int index)
     {
         DialogueLine line = dialogueData.lines[index];
 
-        UpdateSpeakerVisuals(line.speaker, line.expression);
+        UpdateSpeakerVisuals(line);
 
-        // Ganti {PLAYER_NAME} dengan nama yang diinput pemain di Main Menu
-        string processedSentence = line.sentence.Replace("{PLAYER_NAME}", GameSessionData.PlayerName);
+        string processedSentence = line.sentence.Replace("{PLAYER_NAME}", GetResolvedPlayerName());
 
         if (typingCoroutine != null) StopCoroutine(typingCoroutine);
         typingCoroutine = StartCoroutine(TypeTextRoutine(processedSentence));
@@ -209,33 +258,64 @@ public class VisualNovel : MonoBehaviour
         if (nextIndicator != null) nextIndicator.SetActive(true);
     }
 
-    private void UpdateSpeakerVisuals(PrologueSpeaker speaker, CharacterExpression expression)
+    private void UpdateSpeakerVisuals(DialogueLine line)
     {
-        if (speaker == PrologueSpeaker.Student)
+        bool isStudentSpeaking = (line.speaker == PrologueSpeaker.Student);
+        bool speakerChanged = !lastSpeaker.HasValue || lastSpeaker.Value != line.speaker;
+        lastSpeaker = line.speaker;
+
+        if (speakerNameText != null)
         {
-            if (speakerNameText != null) speakerNameText.text = GameSessionData.PlayerName;
-            SetPortraitState(studentPortrait, true, GetExpressionSprite(studentExpressions, expression), studentBaseScale);
-            SetPortraitState(principalPortrait, false, null, principalBaseScale);
+            speakerNameText.text = isStudentSpeaking ? GetResolvedPlayerName() : principalDisplayName;
         }
-        else if (speaker == PrologueSpeaker.Principal)
+
+        Sprite nextStudentSprite = isStudentSpeaking ? GetStudentExpressionSprite(line.studentExpression) : null;
+        Sprite nextPrincipalSprite = !isStudentSpeaking ? GetPrincipalExpressionSprite(line.principalExpression) : null;
+
+        SetPortraitState(studentPortrait, isStudentSpeaking, nextStudentSprite, studentBaseScale);
+        SetPortraitState(principalPortrait, !isStudentSpeaking, nextPrincipalSprite, principalBaseScale);
+
+        if (!bounceOnlyOnSpeakerChange || speakerChanged)
         {
-            if (speakerNameText != null) speakerNameText.text = principalDisplayName;
-            SetPortraitState(principalPortrait, true, GetExpressionSprite(principalExpressions, expression), principalBaseScale);
-            SetPortraitState(studentPortrait, false, null, studentBaseScale);
+            if (isStudentSpeaking && studentPortrait != null)
+            {
+                if (studentBounceCoroutine != null) StopCoroutine(studentBounceCoroutine);
+                studentBounceCoroutine = StartCoroutine(BouncePortraitRoutine(studentPortrait.rectTransform, studentBasePos));
+            }
+            else if (!isStudentSpeaking && principalPortrait != null)
+            {
+                if (principalBounceCoroutine != null) StopCoroutine(principalBounceCoroutine);
+                principalBounceCoroutine = StartCoroutine(BouncePortraitRoutine(principalPortrait.rectTransform, principalBasePos));
+            }
         }
-        else
+    }
+
+    private IEnumerator BouncePortraitRoutine(RectTransform target, Vector2 basePos)
+    {
+        if (bounceDuration <= 0f || Mathf.Approximately(bounceHeight, 0f))
         {
-            if (speakerNameText != null) speakerNameText.text = narratorDisplayName;
-            SetPortraitState(studentPortrait, false, null, studentBaseScale);
-            SetPortraitState(principalPortrait, false, null, principalBaseScale);
+            target.anchoredPosition = basePos;
+            yield break;
         }
+
+        float elapsed = 0f;
+        while (elapsed < bounceDuration)
+        {
+            elapsed += Time.deltaTime;
+            float t = Mathf.Clamp01(elapsed / bounceDuration);
+            float offset = Mathf.Sin(t * Mathf.PI) * bounceHeight;
+            target.anchoredPosition = basePos + new Vector2(0f, offset);
+            yield return null;
+        }
+
+        target.anchoredPosition = basePos;
     }
 
     private void SetPortraitState(Image portrait, bool isActive, Sprite newSprite, Vector3 baseScale)
     {
         if (portrait == null) return;
 
-        if (isActive && newSprite != null)
+        if (newSprite != null)
         {
             portrait.sprite = newSprite;
         }
@@ -244,17 +324,32 @@ public class VisualNovel : MonoBehaviour
         portrait.rectTransform.localScale = isActive ? baseScale * activeScaleMultiplier : baseScale;
     }
 
-    private Sprite GetExpressionSprite(List<ExpressionSprite> list, CharacterExpression target)
+    private Sprite GetStudentExpressionSprite(StudentExpression target)
     {
-        for (int i = 0; i < list.Count; i++)
+        if (target == StudentExpression.NoChange) return null;
+
+        for (int i = 0; i < studentExpressions.Count; i++)
         {
-            if (list[i].expression == target && list[i].sprite != null)
+            if (studentExpressions[i].expression == target && studentExpressions[i].sprite != null)
             {
-                return list[i].sprite;
+                return studentExpressions[i].sprite;
             }
         }
-        // Fallback ke sprite pertama jika ekspresi spesifik belum diisi
-        return (list.Count > 0) ? list[0].sprite : null;
+        return (studentExpressions.Count > 0) ? studentExpressions[0].sprite : null;
+    }
+
+    private Sprite GetPrincipalExpressionSprite(PrincipalExpression target)
+    {
+        if (target == PrincipalExpression.NoChange) return null;
+
+        for (int i = 0; i < principalExpressions.Count; i++)
+        {
+            if (principalExpressions[i].expression == target && principalExpressions[i].sprite != null)
+            {
+                return principalExpressions[i].sprite;
+            }
+        }
+        return (principalExpressions.Count > 0) ? principalExpressions[0].sprite : null;
     }
 
     public void LoadNextScene(string targetSceneName)
@@ -267,7 +362,7 @@ public class VisualNovel : MonoBehaviour
         }
         else
         {
-            Debug.LogWarning("[PrologueDialogueController] SceneTransitionManager tidak ditemukan! Memuat scene secara langsung.");
+            Debug.LogWarning("[VisualNovel] SceneTransitionManager tidak ditemukan! Memuat scene secara langsung.");
             UnityEngine.SceneManagement.SceneManager.LoadScene(targetSceneName);
         }
     }

@@ -1,0 +1,298 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c6fa01a1da921b848be077b49a7d4c6f, type: 3}
+  m_Name: NewPrologueDialogue
+  m_EditorClassIdentifier: 
+  csvSourceFile: {fileID: 4900000, guid: d7c41fe573fc00e4ca547c5c1f221394, type: 3}
+  lines:
+  - speaker: 0
+    studentExpression: 1
+    principalExpression: 0
+    sentence: Mr. Principal?! You startled the hell out of me!
+  - speaker: 1
+    studentExpression: 0
+    principalExpression: 2
+    sentence: Sigh...
+  - speaker: 1
+    studentExpression: 0
+    principalExpression: 3
+    sentence: "That\u2019s not how you talk to your teacher, {PLAYER_NAME}! If you
+      lack intelligence, at least don\u2019t lack manners."
+  - speaker: 0
+    studentExpression: 1
+    principalExpression: 0
+    sentence: Ehehe... Sorry, Your Highness.
+  - speaker: 1
+    studentExpression: 0
+    principalExpression: 2
+    sentence: "And just what are you doing here? You know full well that you\u2019re
+      not graduating with them, right?"
+  - speaker: 0
+    studentExpression: 3
+    principalExpression: 0
+    sentence: ...
+  - speaker: 1
+    studentExpression: 0
+    principalExpression: 2
+    sentence: You got straight F-minuses on your final exams, yet neither assignment
+      scores nor class attendance can save you.
+  - speaker: 1
+    studentExpression: 0
+    principalExpression: 2
+    sentence: You have to try again and do better next year.
+  - speaker: 0
+    studentExpression: 3
+    principalExpression: 0
+    sentence: Yeah... I know...
+  - speaker: 1
+    studentExpression: 0
+    principalExpression: 3
+    sentence: Then why are you still here? Get lost already! Go back to your studies!
+  - speaker: 0
+    studentExpression: 3
+    principalExpression: 0
+    sentence: "B-but... can\u2019t I just watch my friends graduate from here...?"
+  - speaker: 1
+    studentExpression: 0
+    principalExpression: 1
+    sentence: "For what? So you can take some photos of the graduation with your
+      phone and tell your parents that you\u2019re finally graduating? Not a chance!"
+  - speaker: 0
+    studentExpression: 1
+    principalExpression: 0
+    sentence: (How does he know...?)
+  - speaker: 1
+    studentExpression: 0
+    principalExpression: 3
+    sentence: Even if you fake your high school diploma, I will still tell your parents
+      otherwise.
+  - speaker: 0
+    studentExpression: 3
+    principalExpression: 0
+    sentence: "That\u2019s so cruel... You\u2019re so mean..."
+  - speaker: 1
+    studentExpression: 0
+    principalExpression: 3
+    sentence: "Me? Cruel? You\u2019re the one being cruel to yourself!"
+  - speaker: 1
+    studentExpression: 0
+    principalExpression: 3
+    sentence: "I already advised you hundreds\u2014no, THOUSANDS of times\u2014to
+      go study and prepare for your exams! Your future depends on it!"
+  - speaker: 1
+    studentExpression: 0
+    principalExpression: 2
+    sentence: "Yet you still didn\u2019t take it seriously. You failed. Again, again,
+      and again. Even getting F-minuses in a row!"
+  - speaker: 1
+    studentExpression: 0
+    principalExpression: 1
+    sentence: And now look at you, pathetically asking me to let you watch your friends
+      graduate without you.
+  - speaker: 0
+    studentExpression: 2
+    principalExpression: 0
+    sentence: "(Ugh... this old man\u2019s scolding is soo annoying.)"
+  - speaker: 1
+    studentExpression: 0
+    principalExpression: 2
+    sentence: Well, I shall go now. I have important matters to attend to.
+  - speaker: 0
+    studentExpression: 3
+    principalExpression: 0
+    sentence: W-wait! I really want to graduate, please!
+  - speaker: 1
+    studentExpression: 0
+    principalExpression: 2
+    sentence: Hm?
+  - speaker: 1
+    studentExpression: 0
+    principalExpression: 1
+    sentence: I thought you weren't interested in graduating? I thought you loved
+      this school so much that you wanted to stay longer.
+  - speaker: 0
+    studentExpression: 2
+    principalExpression: 0
+    sentence: Stop being sarcastic! It's serious!
+  - speaker: 0
+    studentExpression: 3
+    principalExpression: 0
+    sentence: It just hurts so bad seeing my friends graduate before me. I really
+      envy them.
+  - speaker: 0
+    studentExpression: 3
+    principalExpression: 0
+    sentence: Not to mention my parents will literally kill me for failing the final
+      exams.
+  - speaker: 1
+    studentExpression: 0
+    principalExpression: 2
+    sentence: It's your own fault. Every action has consequences. You didn't study
+      hard back then, so you failed.
+  - speaker: 0
+    studentExpression: 3
+    principalExpression: 0
+    sentence: Is there any other way to graduate?
+  - speaker: 1
+    studentExpression: 0
+    principalExpression: 2
+    sentence: Nope.
+  - speaker: 0
+    studentExpression: 3
+    principalExpression: 0
+    sentence: "Please! I\u2019ll do anything!"
+  - speaker: 1
+    studentExpression: 0
+    principalExpression: 2
+    sentence: No.
+  - speaker: 0
+    studentExpression: 3
+    principalExpression: 0
+    sentence: Please! With a cherry on top!
+  - speaker: 1
+    studentExpression: 0
+    principalExpression: 2
+    sentence: No-
+  - speaker: 1
+    studentExpression: 0
+    principalExpression: 1
+    sentence: Hmm... I might have a solution for you.
+  - speaker: 0
+    studentExpression: 1
+    principalExpression: 0
+    sentence: Wait, what? Really?
+  - speaker: 1
+    studentExpression: 0
+    principalExpression: 1
+    sentence: You want to graduate NOW, right?
+  - speaker: 1
+    studentExpression: 0
+    principalExpression: 1
+    sentence: There is a way...
+  - speaker: 0
+    studentExpression: 1
+    principalExpression: 0
+    sentence: "For real? What is it?! Tell me! Tell me! I\u2019ll do it!"
+  - speaker: 1
+    studentExpression: 0
+    principalExpression: 1
+    sentence: "The \u201CSpecial Test.\u201D"
+  - speaker: 0
+    studentExpression: 1
+    principalExpression: 0
+    sentence: The... what test?
+  - speaker: 1
+    studentExpression: 0
+    principalExpression: 2
+    sentence: "It's the \"Special Test.\" If you pass this test, you\u2019ll prove
+      to me that you\u2019re capable of graduating."
+  - speaker: 1
+    studentExpression: 0
+    principalExpression: 2
+    sentence: "But it's not an easy test. It\u2019s so dangerous that no one has
+      ever done it before, let alone dared to try it."
+  - speaker: 0
+    studentExpression: 1
+    principalExpression: 0
+    sentence: ...
+  - speaker: 1
+    studentExpression: 0
+    principalExpression: 2
+    sentence: In this "Special Test," all you have to do is force your way into the
+      Graduation Hall when the graduation starts.
+  - speaker: 0
+    studentExpression: 1
+    principalExpression: 0
+    sentence: "Huh? That\u2019s it? What\u2019s so dangerous about it?"
+  - speaker: 1
+    studentExpression: 0
+    principalExpression: 2
+    sentence: The Graduation Hall is heavily guarded. Killer Teachers, Security Guards,
+      Student Council members. They are roaming the school corridors to prevent anyone
+      from entering.
+  - speaker: 1
+    studentExpression: 0
+    principalExpression: 2
+    sentence: They will do anything to make sure the graduation runs smoothly without
+      interruption.
+  - speaker: 1
+    studentExpression: 0
+    principalExpression: 1
+    sentence: "If you manage to force your way in, you\u2019re worthy of my recognition,
+      and I will give you your diploma myself on the stage."
+  - speaker: 0
+    studentExpression: 3
+    principalExpression: 0
+    sentence: "T-That\u2019s impossible! I can\u2019t take on everyone solo! How
+      do I even manage to do that?"
+  - speaker: 1
+    studentExpression: 0
+    principalExpression: 1
+    sentence: By using the Power of Knowledge.
+  - speaker: 0
+    studentExpression: 1
+    principalExpression: 0
+    sentence: Power of Knowledge...?
+  - speaker: 1
+    studentExpression: 0
+    principalExpression: 2
+    sentence: Yes. Knowledge is a super powerful weapon that you can use to gain
+      an advantage against your enemies.
+  - speaker: 1
+    studentExpression: 0
+    principalExpression: 2
+    sentence: The more knowledge you have, the greater the advantage you get.
+  - speaker: 1
+    studentExpression: 0
+    principalExpression: 2
+    sentence: If you study enough and gather enough knowledge, you might have a chance
+      to beat all of them and pass this Special Test.
+  - speaker: 1
+    studentExpression: 0
+    principalExpression: 1
+    sentence: 'As they say: Scientia Potentia Est, which means: Knowledge is Power.'
+  - speaker: 0
+    studentExpression: 3
+    principalExpression: 0
+    sentence: But I have no knowledge! I'm literally the stupidest student in this
+      entire high school!
+  - speaker: 1
+    studentExpression: 0
+    principalExpression: 1
+    sentence: Heh, you surprisingly admitted it.
+  - speaker: 0
+    studentExpression: 3
+    principalExpression: 0
+    sentence: ...
+  - speaker: 1
+    studentExpression: 0
+    principalExpression: 2
+    sentence: "Don\u2019t worry, just some basic knowledge will do. You\u2019ll have
+      to go back to the basics, learn and memorize most of it, before heading onto
+      the battlefield, which are the school corridors."
+  - speaker: 1
+    studentExpression: 0
+    principalExpression: 2
+    sentence: "I\u2019ll wait for you in the Graduation Hall. Once you get there,
+      I will hand you the promised high school diploma."
+  - speaker: 1
+    studentExpression: 0
+    principalExpression: 1
+    sentence: "Hehe... if you\u2019re able, of course."
+  - speaker: 1
+    studentExpression: 0
+    principalExpression: 1
+    sentence: Best of luck to you!
+  - speaker: 0
+    studentExpression: 2
+    principalExpression: 0
+    sentence: Ugh... What a weird school and a weird test...

@@ -10,7 +10,7 @@ public enum PanelEntryDirection
     Bottom   // Slide dari bawah
 }
 
-public class ComicStripController : MonoBehaviour
+public class ComicStrip : MonoBehaviour
 {
     [System.Serializable]
     public class ComicPanelItem
@@ -51,6 +51,9 @@ public class ComicStripController : MonoBehaviour
     private int currentPanelIndex = -1;
     private bool isAnimating = false;
     private bool isComicActive = false;
+    public bool IsComicBusy => isComicActive || isAnimating;
+
+    public bool IsComicActive => isComicActive;
 
     void Awake()
     {
@@ -103,6 +106,24 @@ public class ComicStripController : MonoBehaviour
         AdvanceComic();
     }
 
+    public void SkipComic()
+    {
+        if (!isComicActive) return;
+
+        StopAllCoroutines();
+
+        isAnimating = false;
+        isComicActive = false;
+
+        if (comicPhaseGroup != null)
+        {
+            comicPhaseGroup.alpha = 0f;
+            comicPhaseGroup.gameObject.SetActive(false);
+        }
+
+        onComicFinished?.Invoke();
+    }
+
     private void ResetPanelHidden(ComicPanelItem item)
     {
         if (item == null || item.panelGroup == null) return;
@@ -133,7 +154,7 @@ public class ComicStripController : MonoBehaviour
         if (!isComicActive || isAnimating) return;
         if (UIHoverEffect.IsGlobalUIActionLocked) return;
 
-        if (Input.GetMouseButtonDown(0) || Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.Return))
+        if (Input.GetMouseButtonDown(0) || Input.GetKeyDown(KeyCode.Return))
         {
             AdvanceComic();
         }

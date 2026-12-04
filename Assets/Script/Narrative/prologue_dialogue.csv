@@ -1,0 +1,65 @@
+﻿Name,Expression,Dialogue
+{PLAYER_NAME},Angry,Mr. Principal?! You startled the hell out of me!
+Principal,Tired,Sigh...
+Principal,Angry,"That’s not how you talk to your teacher, {PLAYER_NAME}! If you lack intelligence, at least don’t lack manners."
+{PLAYER_NAME},Flat,"Ehehe... Sorry, Your Highness."
+Principal,Tired,"And just what are you doing here? You know full well that you’re not graduating with them, right?"
+{PLAYER_NAME},Sad,...
+Principal,Tired,"You got straight F-minuses on your final exams, yet neither assignment scores nor class attendance can save you."
+Principal,Tired,You have to try again and do better next year.
+{PLAYER_NAME},Sad,Yeah... I know...
+Principal,Angry,Then why are you still here? Get lost already! Go back to your studies!
+{PLAYER_NAME},Sad,B-but... can’t I just watch my friends graduate from here...?
+Principal,Smile,For what? So you can take some photos of the graduation with your phone and tell your parents that you’re finally graduating? Not a chance!
+{PLAYER_NAME},Flat,(How does he know...?)
+Principal,Angry,"Even if you fake your high school diploma, I will still tell your parents otherwise."
+{PLAYER_NAME},Sad,That’s so cruel... You’re so mean...
+Principal,Angry,Me? Cruel? You’re the one being cruel to yourself!
+Principal,Angry,"I already advised you hundreds—no, THOUSANDS of times—to go study and prepare for your exams! Your future depends on it!"
+Principal,Tired,"Yet you still didn’t take it seriously. You failed. Again, again, and again. Even getting F-minuses in a row!"
+Principal,Smile,"And now look at you, pathetically asking me to let you watch your friends graduate without you."
+{PLAYER_NAME},Angry,(Ugh... this old man’s scolding is soo annoying.)
+Principal,Tired,"Well, I shall go now. I have important matters to attend to."
+{PLAYER_NAME},Sad,"W-wait! I really want to graduate, please!"
+Principal,Tired,Hm?
+Principal,Smile,I thought you weren't interested in graduating? I thought you loved this school so much that you wanted to stay longer.
+{PLAYER_NAME},Angry,Stop being sarcastic! It's serious!
+{PLAYER_NAME},Sad,It just hurts so bad seeing my friends graduate before me. I really envy them.
+{PLAYER_NAME},Sad,Not to mention my parents will literally kill me for failing the final exams.
+Principal,Tired,"It's your own fault. Every action has consequences. You didn't study hard back then, so you failed."
+{PLAYER_NAME},Sad,Is there any other way to graduate?
+Principal,Tired,Nope.
+{PLAYER_NAME},Sad,Please! I’ll do anything!
+Principal,Tired,No.
+{PLAYER_NAME},Sad,Please! With a cherry on top!
+Principal,Tired,No—
+Principal,Smile,Hmm... I might have a solution for you.
+{PLAYER_NAME},Flat,"Wait, what? Really?"
+Principal,Smile,"You want to graduate NOW, right?"
+Principal,Smile,There is a way...
+{PLAYER_NAME},Flat,For real? What is it?! Tell me! Tell me! I’ll do it!
+Principal,Smile,The “Special Test.”
+{PLAYER_NAME},Flat,The... what test?
+Principal,Tired,"It's the ""Special Test."" If you pass this test, you’ll prove to me that you’re capable of graduating."
+Principal,Tired,"But it's not an easy test. It’s so dangerous that no one has ever done it before, let alone dared to try it."
+{PLAYER_NAME},Flat,...
+Principal,Tired,"In this ""Special Test,"" all you have to do is force your way into the Graduation Hall when the graduation starts."
+{PLAYER_NAME},Flat,Huh? That’s it? What’s so dangerous about it?
+Principal,Tired,"The Graduation Hall is heavily guarded. Killer Teachers, Security Guards, Student Council members. They are roaming the school corridors to prevent anyone from entering."
+Principal,Tired,They will do anything to make sure the graduation runs smoothly without interruption.
+Principal,Smile,"If you manage to force your way in, you’re worthy of my recognition, and I will give you your diploma myself on stage."
+{PLAYER_NAME},Sad,T-That’s impossible! I can’t take on everyone solo! How do I even manage to do that?
+Principal,Smile,By using the Power of Knowledge.
+{PLAYER_NAME},Flat,Power of Knowledge...?
+Principal,Tired,Yes. Knowledge is a super powerful weapon that you can use to gain an advantage against your enemies.
+Principal,Tired,"The more knowledge you have, the greater the advantage you get."
+Principal,Tired,"If you study enough and gather enough knowledge, you might have a chance to beat all of them and pass this Special Test."
+Principal,Smile,"As they say: Scientia Potentia Est, which means: Knowledge is Power."
+{PLAYER_NAME},Sad,But I have no knowledge! I'm literally the stupidest student in this entire high school!
+Principal,Smile,"Heh, you surprisingly admitted it."
+{PLAYER_NAME},Sad,...
+Principal,Tired,"Don’t worry, just some basic knowledge will do. You’ll have to go back to the basics, learn and memorize most of it, before heading onto the battlefield, which are the school corridors."
+Principal,Tired,"I’ll wait for you in the Graduation Hall. Once you get there, I will hand you the promised high school diploma."
+Principal,Smile,"Hehe... if you’re able, of course."
+Principal,Smile,Best of luck to you!
+{PLAYER_NAME},Angry,Ugh... What a weird school and a weird test...
