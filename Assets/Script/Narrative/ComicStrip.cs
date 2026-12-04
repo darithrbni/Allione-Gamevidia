@@ -5,10 +5,9 @@ using System.Collections.Generic;
 
 public enum PanelEntryDirection
 {
-    TopLeft,      // Kiri Atas
-    TopRight,     // Kanan Atas
-    BottomRight,  // Kanan Bawah
-    BottomLeft    // Kiri Bawah
+    Left,    // Slide dari kiri
+    Right,   // Slide dari kanan
+    Bottom   // Slide dari bawah
 }
 
 public class ComicStripController : MonoBehaviour
@@ -17,13 +16,9 @@ public class ComicStripController : MonoBehaviour
     public class ComicPanelItem
     {
         public CanvasGroup panelGroup;
-        public PanelEntryDirection entryDirection = PanelEntryDirection.TopLeft;
-
-        [Tooltip("Sudut kemiringan awal saat dilempar dari luar layar (derajat)")]
-        public float startTiltAngle = 18f;
+        public PanelEntryDirection entryDirection = PanelEntryDirection.Left;
 
         [HideInInspector] public Vector2 targetAnchoredPos;
-        [HideInInspector] public float targetZRotation;
     }
 
     [System.Serializable]
@@ -39,10 +34,14 @@ public class ComicStripController : MonoBehaviour
     [Header("Daftar Halaman Komik (Halaman 1 & Halaman 2)")]
     public List<ComicPage> pages = new List<ComicPage>();
 
-    [Header("Pengaturan Lemparan Kertas (iTween)")]
-    public float throwDuration = 0.45f;
-    public Vector2 offscreenOffset = new Vector2(1400f, 950f);
-    public iTween.EaseType throwEaseType = iTween.EaseType.easeOutCubic;
+    [Header("Pengaturan Animasi Slide & Fade")]
+    [Tooltip("Durasi animasi slide dan fade masuk setiap panel (detik)")]
+    public float slideDuration = 0.55f;
+    [Tooltip("Jarak awal panel di luar posisi aslinya sebelum slide masuk (piksel)")]
+    public float slideOffset = 250f;
+    [Tooltip("Kekuatan perlambatan di akhir (1 = linear, 3 = cubic, 5 = quint/kuat, 7 = sangat kuat)")]
+    [Range(1f, 8f)] public float easeOutPower = 5f;
+    [Tooltip("Durasi fade-out saat seluruh halaman komik selesai (detik)")]
     public float pageEndFadeOutDuration = 0.35f;
 
     [Header("Event Setelah Komik Selesai")]
@@ -52,14 +51,6 @@ public class ComicStripController : MonoBehaviour
     private int currentPanelIndex = -1;
     private bool isAnimating = false;
     private bool isComicActive = false;
-
-    // Variabel state untuk callback string iTween
-    private ComicPanelItem activeThrowItem;
-    private RectTransform activeThrowRect;
-    private Vector2 activeStartPos;
-    private Vector2 activeEndPos;
-    private float activeStartAngle;
-    private float activeEndAngle;
 
     void Awake()
     {
@@ -71,7 +62,7 @@ public class ComicStripController : MonoBehaviour
                 {
                     RectTransform rt = item.panelGroup.GetComponent<RectTransform>();
                     item.targetAnchoredPos = rt.anchoredPosition;
-                    item.targetZRotation = rt.localEulerAngles.z;
+                    rt.localEulerAngles = Vector3.zero;
                 }
             }
         }
@@ -105,20 +96,20 @@ public class ComicStripController : MonoBehaviour
 
             foreach (var item in pages[p].panels)
             {
-                ResetPanelOffscreen(item);
+                ResetPanelHidden(item);
             }
         }
 
         AdvanceComic();
     }
 
-    private void ResetPanelOffscreen(ComicPanelItem item)
+    private void ResetPanelHidden(ComicPanelItem item)
     {
         if (item == null || item.panelGroup == null) return;
 
         RectTransform rt = item.panelGroup.GetComponent<RectTransform>();
         rt.anchoredPosition = item.targetAnchoredPos + GetDirectionOffset(item.entryDirection);
-        rt.localEulerAngles = new Vector3(0f, 0f, GetStartAngle(item));
+        rt.localEulerAngles = Vector3.zero;
         item.panelGroup.alpha = 0f;
     }
 
@@ -126,23 +117,15 @@ public class ComicStripController : MonoBehaviour
     {
         switch (dir)
         {
-            case PanelEntryDirection.TopLeft:
-                return new Vector2(-offscreenOffset.x, offscreenOffset.y);
-            case PanelEntryDirection.TopRight:
-                return new Vector2(offscreenOffset.x, offscreenOffset.y);
-            case PanelEntryDirection.BottomRight:
-                return new Vector2(offscreenOffset.x, -offscreenOffset.y);
-            case PanelEntryDirection.BottomLeft:
-                return new Vector2(-offscreenOffset.x, -offscreenOffset.y);
+            case PanelEntryDirection.Left:
+                return new Vector2(-Mathf.Abs(slideOffset), 0f);
+            case PanelEntryDirection.Right:
+                return new Vector2(Mathf.Abs(slideOffset), 0f);
+            case PanelEntryDirection.Bottom:
+                return new Vector2(0f, -Mathf.Abs(slideOffset));
             default:
                 return Vector2.zero;
         }
-    }
-
-    private float GetStartAngle(ComicPanelItem item)
-    {
-        float sign = (item.entryDirection == PanelEntryDirection.TopLeft || item.entryDirection == PanelEntryDirection.BottomRight) ? 1f : -1f;
-        return item.targetZRotation + (item.startTiltAngle * sign);
     }
 
     void Update()
@@ -166,7 +149,7 @@ public class ComicStripController : MonoBehaviour
         if (nextPanelIndex < activePage.panels.Count)
         {
             currentPanelIndex = nextPanelIndex;
-            AnimatePanelThrow(activePage.panels[currentPanelIndex]);
+            StartCoroutine(AnimatePanelSlideRoutine(activePage.panels[currentPanelIndex]));
         }
         else if (currentPageIndex + 1 < pages.Count)
         {
@@ -174,13 +157,13 @@ public class ComicStripController : MonoBehaviour
         }
         else
         {
-            StartFinishComicFadeOut();
+            StartCoroutine(FinishComicFadeOutRoutine());
         }
     }
 
-    private void AnimatePanelThrow(ComicPanelItem item)
+    private IEnumerator AnimatePanelSlideRoutine(ComicPanelItem item)
     {
-        if (item == null || item.panelGroup == null) return;
+        if (item == null || item.panelGroup == null) yield break;
 
         isAnimating = true;
 
@@ -189,41 +172,34 @@ public class ComicStripController : MonoBehaviour
             SoundManager.Instance.PlaySFX(SfxID.UI_PaperSlide);
         }
 
-        activeThrowItem = item;
-        activeThrowRect = item.panelGroup.GetComponent<RectTransform>();
-        activeStartPos = activeThrowRect.anchoredPosition;
-        activeEndPos = item.targetAnchoredPos;
-        activeStartAngle = GetStartAngle(item);
-        activeEndAngle = item.targetZRotation;
+        RectTransform rt = item.panelGroup.GetComponent<RectTransform>();
+        Vector2 startPos = item.targetAnchoredPos + GetDirectionOffset(item.entryDirection);
+        Vector2 endPos = item.targetAnchoredPos;
 
-        iTween.ValueTo(gameObject, iTween.Hash(
-            "from", 0f,
-            "to", 1f,
-            "time", throwDuration,
-            "easetype", throwEaseType,
-            "onupdate", "OnPanelThrowUpdate",
-            "oncomplete", "OnPanelThrowComplete"
-        ));
-    }
+        rt.anchoredPosition = startPos;
+        rt.localEulerAngles = Vector3.zero;
+        item.panelGroup.alpha = 0f;
 
-    private void OnPanelThrowUpdate(float t)
-    {
-        if (activeThrowRect == null || activeThrowItem == null) return;
+        float duration = Mathf.Max(0.01f, slideDuration);
+        float elapsed = 0f;
 
-        activeThrowRect.anchoredPosition = Vector2.LerpUnclamped(activeStartPos, activeEndPos, t);
-        activeThrowRect.localEulerAngles = new Vector3(0f, 0f, Mathf.LerpAngle(activeStartAngle, activeEndAngle, t));
-        activeThrowItem.panelGroup.alpha = Mathf.Clamp01(t * 2.5f);
-    }
-
-    private void OnPanelThrowComplete()
-    {
-        if (activeThrowRect != null && activeThrowItem != null)
+        while (elapsed < duration)
         {
-            activeThrowRect.anchoredPosition = activeEndPos;
-            activeThrowRect.localEulerAngles = new Vector3(0f, 0f, activeEndAngle);
-            activeThrowItem.panelGroup.alpha = 1f;
+            elapsed += Time.deltaTime;
+            float t = Mathf.Clamp01(elapsed / duration);
+
+            // Ease-out kuat: bergerak cepat di awal lalu mengerem panjang & halus di akhir
+            float easedT = 1f - Mathf.Pow(1f - t, easeOutPower);
+
+            rt.anchoredPosition = Vector2.Lerp(startPos, endPos, easedT);
+            item.panelGroup.alpha = easedT;
+
+            yield return null;
         }
 
+        rt.anchoredPosition = endPos;
+        rt.localEulerAngles = Vector3.zero;
+        item.panelGroup.alpha = 1f;
         isAnimating = false;
     }
 
@@ -254,47 +230,29 @@ public class ComicStripController : MonoBehaviour
 
         if (nextPage.panels.Count > 0)
         {
-            AnimatePanelThrow(nextPage.panels[0]);
+            yield return StartCoroutine(AnimatePanelSlideRoutine(nextPage.panels[0]));
         }
-
-        yield break;
     }
 
-    private void StartFinishComicFadeOut()
+    private IEnumerator FinishComicFadeOutRoutine()
     {
         isAnimating = true;
         isComicActive = false;
 
         if (comicPhaseGroup != null)
         {
-            iTween.ValueTo(gameObject, iTween.Hash(
-                "from", comicPhaseGroup.alpha,
-                "to", 0f,
-                "time", pageEndFadeOutDuration,
-                "easetype", iTween.EaseType.easeOutQuad,
-                "onupdate", "OnComicFadeOutUpdate",
-                "oncomplete", "OnComicFadeOutComplete"
-            ));
-        }
-        else
-        {
-            isAnimating = false;
-            onComicFinished?.Invoke();
-        }
-    }
+            float startAlpha = comicPhaseGroup.alpha;
+            float duration = Mathf.Max(0.01f, pageEndFadeOutDuration);
+            float elapsed = 0f;
 
-    private void OnComicFadeOutUpdate(float alpha)
-    {
-        if (comicPhaseGroup != null)
-        {
-            comicPhaseGroup.alpha = alpha;
-        }
-    }
+            while (elapsed < duration)
+            {
+                elapsed += Time.deltaTime;
+                float t = Mathf.Clamp01(elapsed / duration);
+                comicPhaseGroup.alpha = Mathf.Lerp(startAlpha, 0f, t);
+                yield return null;
+            }
 
-    private void OnComicFadeOutComplete()
-    {
-        if (comicPhaseGroup != null)
-        {
             comicPhaseGroup.alpha = 0f;
             comicPhaseGroup.gameObject.SetActive(false);
         }

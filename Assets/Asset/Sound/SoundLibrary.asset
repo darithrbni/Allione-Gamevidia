@@ -45,3 +45,15 @@ MonoBehaviour:
     clip: {fileID: 8300000, guid: 13abd4609d890c849a59f180d542490f, type: 3}
     volumeScale: 1
     loop: 1
+  - id: 1
+    clip: {fileID: 8300000, guid: c9fc94d74ba442b4580d9897a2f04ed2, type: 3}
+    volumeScale: 1
+    loop: 1
+  - id: 2
+    clip: {fileID: 8300000, guid: 2dab872bd39dacf4cb4c67982caa0a98, type: 3}
+    volumeScale: 1
+    loop: 1
+  - id: 3
+    clip: {fileID: 8300000, guid: 6743b45959937674ea643c591fe1f212, type: 3}
+    volumeScale: 1
+    loop: 1
