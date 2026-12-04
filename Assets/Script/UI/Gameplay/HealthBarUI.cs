@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.Events;
 using TMPro;
 
 public class HealthBarUI : MonoBehaviour
@@ -25,10 +26,17 @@ public class HealthBarUI : MonoBehaviour
     public Vector2 iconShakeAmount = new Vector2(12f, 6f);
     public float iconShakeDuration = 0.3f;
 
+    [Header("Event HP")]
+    [Tooltip("Dipanggil setiap kali karakter terkena damage")]
+    public UnityEvent onDamaged;
+    [Tooltip("Dipanggil satu kali saat HP habis menyentuh 0")]
+    public UnityEvent onHpDepleted;
+
     private float displayedFill = 1f;
     private float delayedFill = 1f;
     private Vector2 defaultIconAnchoredPos;
     private bool isIconPosInitialized = false;
+    private bool isDepleted = false;
 
     void Awake()
     {
@@ -52,9 +60,15 @@ public class HealthBarUI : MonoBehaviour
     void Start()
     {
         CacheDefaultIconPosition();
+        ResetHP();
+    }
+
+    public void ResetHP()
+    {
         currentHP = maxHP;
         displayedFill = 1f;
         delayedFill = 1f;
+        isDepleted = false;
         ApplyVisualImmediate();
     }
 
@@ -78,7 +92,7 @@ public class HealthBarUI : MonoBehaviour
 
     public void TakeDamage(float amount)
     {
-        if (amount <= 0f) return;
+        if (amount <= 0f || isDepleted) return;
 
         currentHP = Mathf.Clamp(currentHP - amount, 0f, maxHP);
         float targetRatio = currentHP / maxHP;
@@ -113,6 +127,16 @@ public class HealthBarUI : MonoBehaviour
 
         // 3. Getarkan ikon karakter dan ubah sprite ke versi hurt selama bergetar
         TriggerCharacterHurtShake();
+
+        // 4. Jalankan event saat kena hit
+        onDamaged?.Invoke();
+
+        // 5. Cek apakah HP baru saja habis
+        if (currentHP <= 0f)
+        {
+            isDepleted = true;
+            onHpDepleted?.Invoke();
+        }
     }
 
     private void TriggerCharacterHurtShake()
@@ -120,7 +144,6 @@ public class HealthBarUI : MonoBehaviour
         if (imgCharacterIcon == null) return;
         CacheDefaultIconPosition();
 
-        // Hentikan getaran sebelumnya jika ada, lalu kunci kembali ke titik awal
         iTween.StopByName(gameObject, "IconHurtShake");
         imgCharacterIcon.rectTransform.anchoredPosition = defaultIconAnchoredPos;
 
@@ -168,6 +191,11 @@ public class HealthBarUI : MonoBehaviour
         if (amount <= 0f) return;
 
         currentHP = Mathf.Clamp(currentHP + amount, 0f, maxHP);
+        if (currentHP > 0f)
+        {
+            isDepleted = false;
+        }
+
         float targetRatio = currentHP / maxHP;
 
         UpdateHpText();
