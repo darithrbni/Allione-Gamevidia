@@ -54,6 +54,14 @@ namespace SchoolTheTeach.EditorTools
                 { "ThrowChalk", "ThrowChalk" }
             });
 
+        static readonly (string Tag, string Clip, bool Loop)[] GuruEffects =
+        {
+            ("Chalk Idle", "Chalk_Idle", true),
+            ("Chalk Collide", "Chalk_Collide", false),
+            ("Buff", "Buff", false),
+            ("Buff Idle", "Buff_Idle", true)
+        };
+
         static readonly ActorSpec SatpamSpec = new ActorSpec(
             actorName: "Satpam",
             asepritePath: "Assets/Asset/Sprite/Enemy/Satpam.aseprite",
@@ -111,6 +119,8 @@ namespace SchoolTheTeach.EditorTools
                     configuredCount++;
             }
 
+            if (File.Exists(GuruSpec.asepritePath))
+                ExtractGuruEffects();
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
             Debug.Log($"[AsepriteSetup] Selesai mengkonfigurasi {configuredCount}/{specs.Length} karakter Aseprite.");
@@ -121,10 +131,34 @@ namespace SchoolTheTeach.EditorTools
         {
             EnsureFolder(AnimatedRootFolder);
             EnsureFolder(ClipsFolder);
-            if (!SetupActor(ArizalSpec))
-                throw new FileNotFoundException(ArizalSpec.asepritePath);
+            if (SetupActor(ArizalSpec))
+                AssetDatabase.SaveAssets();
+        }
+
+        [MenuItem("Tools/School the Teach/Setup Guru Effects")]
+        public static void SetupGuruEffects()
+        {
+            EnsureFolder(AnimatedRootFolder);
+            EnsureFolder(ClipsFolder);
+            ConfigureImporter(GuruSpec.asepritePath);
+            ExtractGuruEffects();
             AssetDatabase.SaveAssets();
-            AssetDatabase.Refresh();
+        }
+
+        static void ExtractGuruEffects()
+        {
+            var source = AssetDatabase.LoadAllAssetsAtPath(GuruSpec.asepritePath).OfType<AnimationClip>();
+            foreach (var effect in GuruEffects)
+            {
+                var clip = source.FirstOrDefault(candidate => string.Equals(candidate.name, effect.Tag, StringComparison.OrdinalIgnoreCase));
+                if (clip == null)
+                {
+                    Debug.LogWarning($"[AsepriteSetup] Tag efek Guru belum ditemukan: {effect.Tag}");
+                    continue;
+                }
+
+                SaveNormalizedClip(clip, $"{ClipsFolder}/Guru_{effect.Clip}.anim", effect.Loop);
+            }
         }
 
         static bool SetupActor(ActorSpec spec)
@@ -204,8 +238,9 @@ namespace SchoolTheTeach.EditorTools
 
                 bool loop = !oneShotSet.Contains(targetState) && (targetState == "Idle" || targetState == "Walk" || targetState == "ThinkIdle" || targetState == "SupportIdle");
                 string clipAssetPath = $"{ClipsFolder}/{spec.ActorName}_{targetState}.anim";
-                AnimationClip savedClip = SaveNormalizedClip(sourceClip, clipAssetPath, loop);
-                result[targetState] = savedClip;
+                // Point is trimmed in Unity to hold the aim pose instead of playing the source recovery frames.
+                var savedClip = targetState == "Point" ? AssetDatabase.LoadAssetAtPath<AnimationClip>(clipAssetPath) : null;
+                result[targetState] = savedClip != null ? savedClip : SaveNormalizedClip(sourceClip, clipAssetPath, loop);
             }
 
             if (!result.ContainsKey("Idle"))
@@ -295,8 +330,9 @@ namespace SchoolTheTeach.EditorTools
                 controller.AddLayer("Base Layer");
 
             AnimatorStateMachine sm = controller.layers[0].stateMachine;
-            foreach (ChildAnimatorState child in sm.states.ToArray())
-                sm.RemoveState(child.state);
+            var states = new Dictionary<string, AnimatorState>(StringComparer.Ordinal);
+            foreach (ChildAnimatorState child in sm.states)
+                states[child.state.name] = child.state;
 
             stateClips.TryGetValue("Idle", out AnimationClip idleClip);
             stateClips.TryGetValue("Walk", out AnimationClip walkClip);
@@ -307,32 +343,37 @@ namespace SchoolTheTeach.EditorTools
             for (int i = 0; i < spec.RequiredStates.Length; i++)
             {
                 string stateName = spec.RequiredStates[i];
-                AnimatorState state = sm.AddState(stateName, new Vector3(280f, i * 65f, 0f));
+                bool isNew = !states.TryGetValue(stateName, out AnimatorState state);
+                if (isNew)
+                {
+                    state = sm.AddState(stateName, new Vector3(280f, i * 65f, 0f));
+                    states[stateName] = state;
+                    createdStates[stateName] = state;
+                }
 
                 AnimationClip motion = null;
                 if (!stateClips.TryGetValue(stateName, out motion))
                     motion = stateName == "Dash" ? (walkClip ?? idleClip) : idleClip;
 
-                state.motion = motion;
-                createdStates[stateName] = state;
+                if (isNew || state.motion == null || stateClips.ContainsKey(stateName))
+                    state.motion = motion;
 
-                if (stateName == "Idle")
+                if (stateName == "Idle" && (isNew || sm.defaultState == null))
                     sm.defaultState = state;
             }
 
-            if (createdStates.TryGetValue("Idle", out AnimatorState idleState))
+            if (states.TryGetValue("Idle", out AnimatorState idleState))
             {
                 foreach (string oneShot in oneShotSet)
                 {
-                    if (!createdStates.TryGetValue(oneShot, out AnimatorState actionState))
-                        continue;
-                    if (oneShot == "Deadahh1" || oneShot == "Deadahh2")
+                    if (oneShot == "Point" || oneShot == "Deadahh1" || oneShot == "Deadahh2" ||
+                        !createdStates.TryGetValue(oneShot, out AnimatorState actionState))
                         continue;
 
                     AnimatorState destination = idleState;
-                    if (oneShot == "Think" && createdStates.TryGetValue("ThinkIdle", out AnimatorState thinkIdle))
+                    if (oneShot == "Think" && states.TryGetValue("ThinkIdle", out AnimatorState thinkIdle))
                         destination = thinkIdle;
-                    else if (oneShot == "Support" && createdStates.TryGetValue("SupportIdle", out AnimatorState supportIdle))
+                    else if (oneShot == "Support" && states.TryGetValue("SupportIdle", out AnimatorState supportIdle))
                         destination = supportIdle;
                     AnimatorStateTransition transition = actionState.AddTransition(destination);
                     transition.hasExitTime = true;

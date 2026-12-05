@@ -185,6 +185,8 @@ Nama state di Animator harus sama persis dengan daftar ini, karena kode memanggi
 - Osis: `Idle`, `Walk`, `Support`
 - Sprite projectile: `PaperPlane`, `Chalk`, `Orb`
 
+Arizal juga punya klip dan state `TakeHit`, `Deadahh1`, dan `Deadahh2`. `TakeHit` kembali ke `Idle` setelah klip selesai; kedua klip kalah tidak loop dan menahan pose akhir tanpa transisi otomatis. Pemicu hit dan kalah tetap ditangani integrasi gameplay. Frame 44 pada sumber Arizal tidak bertag, jadi tidak masuk klip.
+
 Aturan teknisnya: pivot di kaki, satu sprite sheet untuk satu state, 12 fps, frame pertama menghadap kanan karena arah kiri dicerminkan lewat scale, dan ukuran tile map 16x16 supaya tileset seamless tetap menyambung.
 
 ## 15. Pembagian kerja dan urutan 8 hari
