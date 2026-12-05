@@ -279,6 +279,10 @@ Karena `Point` bertahan, berputar arah cukup membalik sprite. Transisi yang ada 
 
 Trigger `Think` hanya dikirim sekali per aktivasi ulti, kalau dikirim tiap frame state-nya tertahan dan tidak kembali ke Idle.
 
+Musuh memakai pola yang sama. Serangan (`ThrowChalk` untuk Guru, `Attack` untuk Satpam, `Support` untuk Osis) bisa dipicu dari Idle maupun Walk, lalu kembali sendiri setelah animasinya habis. Tanpa transisi keluar itu, musuh yang sekali menyerang akan diam di frame terakhir selamanya. Osis memakai rantai `Support -> SupportIdle -> Idle`, dan trigger `Support` didaftarkan terpisah karena controller musuh lain tidak punya state itu.
+
+Siklus walk Satpam dua kali lebih lambat dari musuh lain di file aslinya, jadi state Walk-nya diberi speed 2 supaya seragam.
+
 Animasi Hit dan Dead belum ada di file aseprite mana pun. Total frame per karakter: Arizal 32, Guru 16, Satpam 16, Osis 25, dan semuanya sudah terpakai oleh clip yang ada.
 
 ### Serangan player

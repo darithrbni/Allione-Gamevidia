@@ -69,6 +69,10 @@ namespace SchoolTheTeach.EditorTools
 
             AnimatorStateMachine machine = controller.layers[0].stateMachine;
 
+            // Osis memakai trigger Support, controller lain tidak punya state itu
+            if (FindState(machine, "Support") != null)
+                EnsureParameter(controller, "Support", AnimatorControllerParameterType.Trigger);
+
             // mulai dari nol supaya transisi lama tidak tertinggal
             int before = CountTransitions(machine);
             ClearAllTransitions(machine);
@@ -99,6 +103,22 @@ namespace SchoolTheTeach.EditorTools
             BackToIdle(machine, "Dash");
             ExitTo(machine, "Think", "ThinkIdle");
             ExitTo(machine, "ThinkIdle", "Idle");
+
+            // Serangan musuh bisa dipicu sambil berjalan, dan harus lepas lagi setelah animasinya habis.
+            // Tanpa transisi keluar, musuh yang sekali menyerang akan diam di frame terakhir selamanya.
+            TriggerFrom(machine, walk, "ThrowChalk", "Throw");
+            TriggerFrom(machine, walk, "Attack", "Attack");
+            BackToIdle(machine, "ThrowChalk");
+            BackToIdle(machine, "Attack");
+
+            // Osis tidak punya state Attack, buff-nya memakai Support lalu SupportIdle.
+            TriggerFrom(machine, idle, "Support", "Support");
+            TriggerFrom(machine, walk, "Support", "Support");
+            ExitTo(machine, "Support", "SupportIdle");
+            ExitTo(machine, "SupportIdle", "Idle");
+
+            // Siklus walk Satpam dua kali lebih lambat dari musuh lain, dipercepat supaya seragam.
+            if (controllerName == "Satpam_Animator" && walk != null) walk.speed = 2f;
 
             // dash selesai tapi tombol serang masih ditahan: balik ke pose bidik
             TriggerFrom(machine, FindState(machine, "Dash"), "Point", "Point");
@@ -329,7 +349,8 @@ namespace SchoolTheTeach.EditorTools
 
             // Guru punya state ThrowChalk, Satpam dan Osis punya Attack
             var animSo = new SerializedObject(actorAnimator);
-            animSo.FindProperty("attackTrigger").stringValue = prefabName == "Enemy_Guru" ? "Throw" : "Attack";
+            animSo.FindProperty("attackTrigger").stringValue =
+                prefabName == "Enemy_Guru" ? "Throw" : prefabName == "Enemy_Osis" ? "Support" : "Attack";
             animSo.ApplyModifiedPropertiesWithoutUndo();
 
             PrefabUtility.SaveAsPrefabAsset(root, prefabPath);

@@ -267,7 +267,7 @@ MonoBehaviour:
   scientia: {fileID: 0}
   aimInput: {fileID: 0}
   brain: {fileID: 0}
-  attackTrigger: Attack
+  attackTrigger: Support
   spriteFacesRight: 1
 --- !u!61 &9187257061462274025
 BoxCollider2D:
