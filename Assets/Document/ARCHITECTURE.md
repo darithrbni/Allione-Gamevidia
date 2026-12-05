@@ -257,6 +257,38 @@ Nilai sekarang: `DepthArea (Copy)` berukuran 240 x 4 di posisi (4, 0), jadi play
 
 Batas gerak dipasang ke player lewat `PlayerBoundsGate`, satu komponen kecil yang menggeser `Rigidbody2D` kembali ke dalam batas di `FixedUpdate`. Ini perlu karena `PlaceholderWalker` punya batas sendiri, sedangkan player asli memakai `CharacterMovement2D` yang tidak tahu soal block. Saat encounter aktif, batasnya mengikuti kotak pandang kamera, jadi player tidak bisa keluar layar. Setelah musuh habis, batasnya kembali selebar block.
 
+### Animasi karakter
+
+Clip animasi dari `AsepriteSetupBuilder` disambungkan lewat `Tools > School the Teach > Setup Character Animators`. Menu itu menambah parameter dan transisi ke keempat controller, memasang `Animator` dan `ActorAnimator` di prefab musuh, lalu mengubah player di scene jadi prefab `Assets/Prefabs/Character/Player_Arizal.prefab`.
+
+Parameter yang dipakai: `Speed` (float) untuk memilih Idle atau Walk, dan trigger `Dash`, `Throw`, `Think`, `Attack`. Guru memakai trigger `Attack` dengan nilai `Throw`, karena state-nya bernama `ThrowChalk`.
+
+`ActorAnimator` membaca keadaan gameplay, bukan input. Untuk player sumbernya `CharacterMovement2D.MoveDirection`, `CharacterDash2D.IsDashing`, `ProjectileAttack.IsReady`, dan `ScientiaAbility.IsActive`. Untuk musuh, kecepatan dibaca dari `ActorMotor2D.MoveInput`, bukan velocity, karena badan musuh kinematic dan digerakkan lewat `MovePosition` sehingga velocity selalu nol.
+
+Animator player menempel di child `Player` yang punya `SpriteRenderer`, bukan di root, karena semua clip memakai path kosong yang berarti object milik Animator itu sendiri.
+
+Collider musuh berupa kotak 0.55 x 1.35 dengan titik tengah 0.72 unit di atas kaki, bukan lingkaran kecil di titik kaki. Lingkaran lama hanya 0.4 radius dan duduk di kaki, jadi lemparan mendatar sering lewat tanpa mengenai apa pun.
+
+Pose membidik memakai state `Point` dan ditahan selama tombol serang masih ditekan. `Point` sengaja tidak punya transisi keluar, dan clip-nya di-set tidak loop lalu dipotong sampai detik 1.175, jadi animasinya berhenti di Frame_28 dan bertahan di situ. `Throw` baru dipicu saat tombol dilepas. Mengubah arah bidik hanya membalik sprite, animasinya tidak diulang.
+
+Urutan prioritas animasi saat menahan bidik: `Point` dulu, lalu `Dash` kalau dash dimulai, dan setelah dash selesai kembali ke `Point` kalau tombol masih ditahan. Karena itu controller punya transisi `Point -> Dash`, `Dash -> Point`, dan `Point -> Throw`.
+
+Selama menahan tombol serang, `SpriteRenderer.flipX` mengikuti arah bidik di `LateUpdate`, supaya tidak dilawan oleh `CharacterMovement2D` yang mengubah arah hadap saat berjalan. Sprite aslinya menghadap kanan, jadi bidik ke kanan berarti `flipX` mati.
+
+Karena `Point` bertahan, berputar arah cukup membalik sprite. Transisi yang ada hanya `Point -> Dash`, `Dash -> Point`, dan `Point -> Throw`.
+
+Trigger `Think` hanya dikirim sekali per aktivasi ulti, kalau dikirim tiap frame state-nya tertahan dan tidak kembali ke Idle.
+
+Animasi Hit dan Dead belum ada di file aseprite mana pun. Total frame per karakter: Arizal 32, Guru 16, Satpam 16, Osis 25, dan semuanya sudah terpakai oleh clip yang ada.
+
+### Serangan player
+
+Pesawat kertas tidak lagi dibatasi jarak. Projectile terbang lurus sampai mengenai target, dan kalau tidak mengenai apa pun hilang setelah `lifetime` 3 detik (36 unit pada kecepatan 12). Batas waktu dipakai, bukan batas jarak, supaya lemparan tetap terasa "dilempar" dan tidak menggantung selamanya.
+
+Panah bidik memanjang mengikuti jarak kursor, dari `minAimLength` 1.5 sampai `ProjectileAttack.Range` 6. Jadi panjang panah menunjukkan seberapa jauh bidikan saat ini, bukan jarak serang.
+
+Titik lempar (`ThrowPoint`) ada di tengah badan player, bukan di kepala. Offset-nya 0 pada sumbu Y, dan `ProjectileAttack.ThrowOrigin` membaca titik itu.
+
 ### HUD gameplay
 
 HUD dari Darith disalin utuh ke scene lewat `Tools > School the Teach > Integrate HUD`, dijalankan di scene yang sedang terbuka. Canvas-nya jadi `GameplayHudCanvas` dengan sortingOrder 10, jadi panel pause (100) dan trivia (50) tetap di atasnya. Scene sumber dibuka additive lalu ditutup tanpa disimpan.

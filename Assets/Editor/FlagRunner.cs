@@ -22,6 +22,9 @@ namespace SchoolTheTeach.EditorTools
             { "Temp/run-ui-block.flag", AddUiAttackBlocker },
             { "Temp/run-blocks.flag", SetupBlocks.Setup },
             { "Temp/run-floor.flag", FixDepthArea },
+            { "Temp/run-throwpoint.flag", CenterThrowPoint },
+            { "Temp/run-anim.flag", SetupCharacterAnimators.Setup },
+            { "Temp/run-enemyfix.flag", FixEnemyPrefabs.Fix },
             { "Temp/run-play.flag", () => UnityEditor.EditorApplication.isPlaying = true },
             { "Temp/run-stop.flag", () => UnityEditor.EditorApplication.isPlaying = false },
             { "Temp/run-state.flag", () => Debug.Log($"[State] paused={UnityEditor.EditorApplication.isPaused} playing={UnityEditor.EditorApplication.isPlaying} " +
@@ -158,13 +161,42 @@ namespace SchoolTheTeach.EditorTools
             Debug.Log($"[Floor] offset diset, band y {b.yMin:0.00}..{b.yMax:0.00}, player y={(player != null ? player.transform.position.y : 0f):0.00}");
         }
 
+        // Titik lempar dipindah dari kepala ke tengah badan player.
+        static void CenterThrowPoint()
+        {
+            var attack = UnityEngine.Object.FindObjectOfType<ProjectileAttack>();
+            if (attack == null) { Debug.LogError("[ThrowPoint] ProjectileAttack tidak ada"); return; }
+
+            var so = new SerializedObject(attack);
+            var throwPoint = so.FindProperty("throwPoint").objectReferenceValue as Transform;
+            if (throwPoint == null) { Debug.LogError("[ThrowPoint] field throwPoint kosong"); return; }
+
+            var local = throwPoint.localPosition;
+            throwPoint.localPosition = new Vector3(local.x, 0f, local.z);
+
+            UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(throwPoint.gameObject.scene);
+            UnityEditor.SceneManagement.EditorSceneManager.SaveOpenScenes();
+            Debug.Log($"[ThrowPoint] {throwPoint.name} y {local.y:0.00} -> 0.00");
+        }
+
         static void Tick()
         {
             if (EditorApplication.isCompiling || EditorApplication.isUpdating) return;
 
+            // perintah yang mengubah scene tidak boleh jalan saat Play Mode,
+            // tapi kontrol Play Mode sendiri tetap harus bisa dipakai
+            bool playing = EditorApplication.isPlayingOrWillChangePlaymode;
+            bool isPlayControl = false;
+
             foreach (var pair in Commands)
             {
                 if (!File.Exists(pair.Key)) continue;
+
+                isPlayControl = pair.Key == "Temp/run-play.flag"
+                    || pair.Key == "Temp/run-stop.flag"
+                    || pair.Key == "Temp/run-state.flag";
+
+                if (playing && !isPlayControl) continue;
 
                 File.Delete(pair.Key);
                 Debug.Log("[FlagRunner] " + pair.Key);

@@ -18,6 +18,9 @@ namespace SchoolTheTeach.Enemy
 
         public bool Aware { get; private set; }
 
+        /// <summary>True selama musuh diam untuk ancang-ancang atau setelah menyerang. Dipakai animator.</summary>
+        public bool IsHolding => ctx != null && Time.time < ctx.HoldUntil;
+
         public float BlockMinX { get; private set; } = -1000f;
         public float BlockMaxX { get; private set; } = 1000f;
         public float BlockMinY { get; private set; } = -1000f;
@@ -44,7 +47,7 @@ namespace SchoolTheTeach.Enemy
         // Dipanggil juga dari Update kalau Awake tidak sempat jalan, supaya musuh tidak error tiap frame.
         void Init()
         {
-            if (inited) return;
+            if (ctx != null) return;
             inited = true;
 
             Motor = GetComponent<ActorMotor2D>();
@@ -176,8 +179,8 @@ namespace SchoolTheTeach.Enemy
 
         void Update()
         {
-            if (!inited) Init();
-            if (Health == null || !Health.IsAlive) return;
+            if (ctx == null) Init();
+            if (ctx == null || Health == null || !Health.IsAlive) return;
 
             ctx.Target = target;
 

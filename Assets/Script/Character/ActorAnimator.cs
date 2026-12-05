@@ -1,0 +1,114 @@
+using SchoolTheTeach.Actor;
+using SchoolTheTeach.Enemy;
+using SchoolTheTeach.Scientia;
+using UnityEngine;
+
+namespace SchoolTheTeach.Character
+{
+    // Menyalakan state Animator dari keadaan gameplay: jalan, dash, lempar, dan ulti.
+    // Dipasang di GameObject yang sama dengan Animator dan SpriteRenderer karakter.
+    public class ActorAnimator : MonoBehaviour
+    {
+        [SerializeField] Animator animator;
+
+        [Header("Sumber gerak")]
+        [Tooltip("Kosongkan untuk mencari CharacterMovement2D di object induk.")]
+        [SerializeField] CharacterMovement2D movement;
+
+        [Tooltip("Dipakai musuh. ActorMotor2D menggerakkan badan lewat MovePosition, jadi velocity selalu nol.")]
+        [SerializeField] ActorMotor2D motor;
+
+        [Header("Player (kosongkan untuk musuh)")]
+        [SerializeField] CharacterDash2D dash;
+        [SerializeField] ProjectileAttack attack;
+        [SerializeField] ScientiaAbility scientia;
+        [SerializeField] PlayerAttackInput aimInput;
+
+        [Header("Musuh (kosongkan untuk player)")]
+        [SerializeField] EnemyBrain brain;
+
+        [Tooltip("Nama trigger serangan di controller. Guru memakai \"Throw\", Satpam dan Osis memakai \"Attack\".")]
+        [SerializeField] string attackTrigger = "Attack";
+
+        [Tooltip("Sprite aslinya menghadap kanan. Kalau arah badan terbalik, matikan centang ini.")]
+        [SerializeField] bool spriteFacesRight = true;
+
+        static readonly int SpeedId = Animator.StringToHash("Speed");
+        static readonly int DashId = Animator.StringToHash("Dash");
+        static readonly int ThrowId = Animator.StringToHash("Throw");
+        static readonly int ThinkId = Animator.StringToHash("Think");
+        static readonly int PointId = Animator.StringToHash("Point");
+
+        bool wasAttacking;
+        bool wasDashing;
+        bool wasAiming;
+        bool wasThinking;
+        SpriteRenderer sprite;
+
+        void Awake()
+        {
+            if (animator == null) animator = GetComponent<Animator>();
+            if (movement == null) movement = GetComponentInParent<CharacterMovement2D>();
+            if (motor == null) motor = GetComponentInParent<ActorMotor2D>();
+
+            if (dash == null) dash = GetComponentInParent<CharacterDash2D>();
+            if (attack == null) attack = GetComponentInParent<ProjectileAttack>();
+            if (scientia == null) scientia = GetComponentInParent<ScientiaAbility>();
+            if (aimInput == null) aimInput = GetComponentInParent<PlayerAttackInput>();
+            if (brain == null) brain = GetComponentInParent<EnemyBrain>();
+
+            sprite = GetComponent<SpriteRenderer>();
+        }
+
+        // Musuh dibaca dari input gerak karena badannya kinematic; player dari velocity.
+        float CurrentSpeed()
+        {
+            if (motor != null) return motor.MoveInput.magnitude;
+            if (movement != null) return Mathf.Max(movement.MoveDirection.magnitude, movement.Velocity.magnitude);
+            return 0f;
+        }
+
+        // Badan mengikuti arah bidik selama menahan tombol serang.
+        void LateUpdate()
+        {
+            if (sprite == null || aimInput == null || !aimInput.IsAiming) return;
+
+            float x = aimInput.AimDirection.x;
+            if (Mathf.Abs(x) < 0.01f) return;
+
+            sprite.flipX = spriteFacesRight ? x < 0f : x > 0f;
+        }
+
+        void Update()
+        {
+            if (animator == null) return;
+
+            animator.SetFloat(SpeedId, CurrentSpeed());
+
+            // membidik: pose Point, tapi dash tetap menang. Setelah dash selesai kembali ke Point.
+            bool aiming = aimInput != null && aimInput.IsAiming;
+            bool dashing = dash != null && dash.IsDashing;
+
+            if (dashing && !wasDashing) animator.SetTrigger(DashId);
+
+            if (aiming && !wasAiming) animator.SetTrigger(PointId);
+
+            // dash baru saja selesai dan tombol serang masih ditahan: balik ke pose bidik
+            if (aiming && wasDashing && !dashing) animator.SetTrigger(PointId);
+
+            if (!aiming && wasAiming && attack != null) animator.SetTrigger(ThrowId);
+
+            wasDashing = dashing;
+            wasAiming = aiming;
+
+            // sekali saja per aktivasi, kalau tidak trigger-nya menahan state Think selamanya
+            bool thinking = scientia != null && scientia.IsActive;
+            if (thinking && !wasThinking) animator.SetTrigger(ThinkId);
+            wasThinking = thinking;
+
+            // musuh menyerang saat mulai ancang-ancang dan selama diam setelah memukul
+            if (brain != null && brain.IsHolding && !wasAttacking) animator.SetTrigger(attackTrigger);
+            if (brain != null) wasAttacking = brain.IsHolding;
+        }
+    }
+}

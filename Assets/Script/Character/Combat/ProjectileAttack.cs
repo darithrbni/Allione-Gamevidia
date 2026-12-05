@@ -18,7 +18,7 @@ public class ProjectileAttack : MonoBehaviour
     [Header("Statistik Serangan")]
     [SerializeField, Min(0)] private int damage = 200;
 
-    [Tooltip("Jarak serang: jarak terjauh yang ditempuh projectile (unit).")]
+    [Tooltip("Panjang maksimum panah bidik (unit). Projectile sendiri tidak dibatasi jarak, hanya umur.")]
     [SerializeField, Min(0.1f)] private float range = 6f;
 
     [Tooltip("Kecepatan terbang projectile (unit/detik).")]
@@ -41,7 +41,7 @@ public class ProjectileAttack : MonoBehaviour
             return false;
 
         Projectile projectile = Instantiate(projectilePrefab, ThrowOrigin, Quaternion.identity);
-        projectile.Launch(direction, projectileSpeed, range, damage, ownHealth);
+        projectile.Launch(direction, projectileSpeed, damage, ownHealth);
 
         nextAttackTime = Time.time + cooldown;
         return true;

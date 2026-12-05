@@ -15,6 +15,13 @@ Entri lama tidak dihapus, dan entri baru ditambahkan di bagian paling atas supay
 - Pause ditolak selama minigame berjalan, karena `TriviaPanel` memakai unscaled time sehingga timernya tetap jalan saat `timeScale` 0.
 - `GameUi` sekarang memakai `TimeDirector`, dan menyimpan skala sebelum pause supaya resume dari tengah slowmo kembali ke 0.1, bukan 1.
 
+### Pesawat kertas jadi berbasis waktu
+
+- Sebelum: projectile hilang setelah menempuh jarak `range` 6 unit, dan panah bidik selalu sepanjang 6 unit.
+- Sesudah: projectile terbang tanpa batas jarak dan hilang setelah 3 detik atau saat mengenai target. Panah bidik memanjang mengikuti jarak kursor, 1.5 sampai 6 unit.
+- Titik lempar dipindah dari kepala (y 0.8) ke tengah badan (y 0).
+- Alasan: jarak tetap membuat lemparan terasa pendek setelah arena melebar, dan panah yang panjangnya tetap tidak memberi informasi apa pun.
+
 ### Level jadi 6 block dengan latar kelas
 
 - Sebelum: 3 block, latar zebra satu gambar untuk seluruh level, lebar block 36 unit.
