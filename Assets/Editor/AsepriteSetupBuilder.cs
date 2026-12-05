@@ -24,8 +24,8 @@ namespace SchoolTheTeach.EditorTools
             actorName: "Arizal",
             asepritePath: "Assets/Asset/Sprite/Character/Arizal.aseprite",
             controllerPath: "Assets/Prefabs/AnimatedSprites/Arizal_Animator.controller",
-            requiredStates: new[] { "Idle", "Walk", "Dash", "Throw", "Think", "ThinkIdle", "Point" },
-            oneShotStates: new[] { "Dash", "Throw", "Think", "Point" },
+            requiredStates: new[] { "Idle", "Walk", "Dash", "Throw", "Think", "ThinkIdle", "Point", "TakeHit", "Deadahh1", "Deadahh2" },
+            oneShotStates: new[] { "Dash", "Throw", "Think", "Point", "TakeHit", "Deadahh1", "Deadahh2" },
             clipAliases: new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
             {
                 { "Idle", "Idle" },
@@ -34,7 +34,10 @@ namespace SchoolTheTeach.EditorTools
                 { "Throw", "Throw" },
                 { "Think", "Think" },
                 { "Think Idle", "ThinkIdle" },
-                { "Point", "Point" }
+                { "Point", "Point" },
+                { "Take Hit", "TakeHit" },
+                { "Deadahh 1", "Deadahh1" },
+                { "Deadahh 2", "Deadahh2" }
             });
 
         static readonly ActorSpec GuruSpec = new ActorSpec(
@@ -111,6 +114,17 @@ namespace SchoolTheTeach.EditorTools
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
             Debug.Log($"[AsepriteSetup] Selesai mengkonfigurasi {configuredCount}/{specs.Length} karakter Aseprite.");
+        }
+
+        [MenuItem("Tools/School the Teach/Setup Arizal Animations")]
+        public static void SetupArizalAnimations()
+        {
+            EnsureFolder(AnimatedRootFolder);
+            EnsureFolder(ClipsFolder);
+            if (!SetupActor(ArizalSpec))
+                throw new FileNotFoundException(ArizalSpec.asepritePath);
+            AssetDatabase.SaveAssets();
+            AssetDatabase.Refresh();
         }
 
         static bool SetupActor(ActorSpec spec)
@@ -311,6 +325,8 @@ namespace SchoolTheTeach.EditorTools
                 foreach (string oneShot in oneShotSet)
                 {
                     if (!createdStates.TryGetValue(oneShot, out AnimatorState actionState))
+                        continue;
+                    if (oneShot == "Deadahh1" || oneShot == "Deadahh2")
                         continue;
 
                     AnimatorState destination = idleState;
