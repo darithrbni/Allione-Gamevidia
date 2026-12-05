@@ -13,10 +13,24 @@ namespace SchoolTheTeach.Enemy
         [Tooltip("Lama musuh diam setelah memukul. Ganti ke durasi animasi kalau animasinya sudah ada.")]
         [SerializeField] float holdDuration = 0.5f;
 
+        [Tooltip("Ancang-ancang sebelum damage keluar. Selama ini musuh diam, jadi player punya waktu menghindar.")]
+        [SerializeField] float windup = 0.3f;
+
         float nextAttack;
+        float strikeAt;
+        bool windingUp;
 
         public override void Tick(EnemyContext ctx)
         {
+            if (windingUp)
+            {
+                if (Time.time < strikeAt) return;
+
+                windingUp = false;
+                Strike(ctx);
+                return;
+            }
+
             if (!ctx.Brain.Aware || ctx.Data == null || ctx.Target == null) return;
             if (Time.time < nextAttack) return;
             if (suppressedBy != null && suppressedBy.HasAlly) return;
@@ -25,13 +39,31 @@ namespace SchoolTheTeach.Enemy
             Vector2 toTarget = (Vector2)ctx.Target.position - selfPos;
             if (toTarget.magnitude > ctx.Data.attackRange) return;
 
+            nextAttack = Time.time + ctx.Data.attackCooldown;
+
+            if (windup <= 0f)
+            {
+                Strike(ctx);
+                return;
+            }
+
+            // ancang-ancang: diam di tempat dulu, damage baru keluar setelah windup habis
+            windingUp = true;
+            strikeAt = Time.time + windup;
+            ctx.HoldUntil = strikeAt;
+        }
+
+        void Strike(EnemyContext ctx)
+        {
+            Vector2 selfPos = ctx.Self.position;
+            Vector2 toTarget = (Vector2)ctx.Target.position - selfPos;
             Vector2 facing = toTarget.normalized;
 
             foreach (var hit in Physics2D.OverlapCircleAll(selfPos, radius))
             {
                 if (hit.GetComponentInParent<EnemyBrain>() != null) continue;
 
-                // pakai IDamageable supaya player yang memakai Health lewat HealthBridge ikut kena
+                // pakai IDamageable supaya player (Health) dan musuh (HealthComponent) sama-sama kena
                 var targetHealth = hit.GetComponentInParent<IDamageable>();
                 if (targetHealth == null || targetHealth == (IDamageable)ctx.Health || !targetHealth.IsAlive) continue;
 
@@ -47,7 +79,6 @@ namespace SchoolTheTeach.Enemy
                     toHit.normalized * 3f));
             }
 
-            nextAttack = Time.time + ctx.Data.attackCooldown;
             ctx.LastAttackTime = Time.time;
             ctx.HoldUntil = Time.time + holdDuration;
         }

@@ -17,7 +17,8 @@ MonoBehaviour:
   moveSpeed: 2
   damage: 100
   attackCooldown: 2
-  attackRange: 6
+  attackRange: 10
+  holdRoamArea: 1
   healAmount: 0
   buffDamage: 0
   buffDuration: 6

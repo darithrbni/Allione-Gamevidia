@@ -8,8 +8,12 @@ namespace SchoolTheTeach.Encounter
         [Tooltip("Area roaming musuh di sekitar titik ini. Digambar sebagai kotak kuning, bisa diatur sebelum musuh dipasang.")]
         [SerializeField] Vector2 roamSize = new Vector2(4f, 2.4f);
 
+        [Tooltip("Musuh di titik ini tidak pernah keluar dari kotak roaming, walaupun melihat player. Dipakai kalau satu tipe musuh harus diam di satu block saja.")]
+        [SerializeField] bool holdRoamArea;
+
         public GameObject EnemyPrefab => enemyPrefab;
         public Vector2 RoamSize => roamSize;
+        public bool HoldRoamArea => holdRoamArea;
 
         public void SetPrefab(GameObject prefab) => enemyPrefab = prefab;
 

@@ -143,17 +143,27 @@ Area roaming diatur di `EnemySpawnPoint`, jadi kotaknya bisa disetel sebelum mus
 
 Gerak musuh punya dua fase. Sebelum terlihat player, musuh hanya berkeliaran di dalam kotak roaming dan berbalik di tepinya. Begitu musuh masuk layar, `BlockRunner` menyalakan `Aware`, dan batas geraknya berubah jadi selebar block. Musuh masih memakai `WanderBehaviour` yang sama, jadi gerakan vertikal tetap lebih sering daripada horizontal sesuai GDD, hanya areanya yang lebih luas.
 
+Sebagian musuh tidak pernah keluar dari kotak roamingnya. Batas tempur memakai kotak roaming, bukan selebar block. Setelannya ada di dua tempat: `holdRoamArea` di `EnemyDataSO` berlaku untuk semua musuh tipe itu, dan `holdRoamArea` di `EnemySpawnPoint` hanya untuk satu penempatan. Nilai marker menang, jadi satu Osis bisa diam di block tertentu sementara Osis lain tetap berkeliaran.
+
+Guru memakai setelan di data, karena semua Guru memang diam. Osis hanya diam di block 3, jadi setelannya ada di marker block itu saja. Satpam tidak memakai keduanya, karena dia memang harus mengejar.
+
+Osis juga diam total selama tidak ada musuh lain yang bisa di-buff. `SupportBehaviour` punya `DesiredMove` prioritas 40 yang mengembalikan arah nol dalam keadaan itu, jadi gerak dari behaviour lain tidak dipakai.
+
+Collider musuh solid, bukan trigger, supaya player tidak bisa menembus badan musuh. Proyektil tetap bisa lewat karena proyektilnya sendiri yang trigger dan mendeteksi sentuhan, dan pukulan Satpam memakai `Physics2D.OverlapCircleAll` yang tidak peduli jenis collider.
+
+Sebelum damage keluar, musuh diam dulu selama `windup`: 0.3 detik untuk pukulan dan 0.35 detik untuk lemparan kapur. Tanpa jeda itu serangan terasa datang tanpa peringatan, karena animasi belum ada. Setelah damage keluar, musuh masih diam selama `holdDuration`.
+
 Saat menyerang, musuh berhenti di tempat selama `holdDuration`: 0.4 detik untuk lemparan kapur dan 0.5 detik untuk pukulan. Angka itu sementara, pengganti durasi animasi yang belum ada, dan bisa diubah di Inspector tiap behaviour.
 
-Serangan juga menunggu `Aware`. Guru baru melempar kapur, Satpam baru mengejar dan memukul, dan Osis baru menyerang kalau tidak ada musuh untuk di-buff, semuanya setelah musuh terlihat. Sebelum itu mereka cuma berkeliaran.
+Serangan juga menunggu `Aware`. Guru baru melempar kapur dan Satpam baru mengejar setelah musuh terlihat. Sebelum itu mereka cuma berkeliaran.
 
 Susunan prefab:
 
-- Guru: Brain, Wander, ChalkThrow. HP 400, damage 100, jarak serang 6, cooldown 2 detik.
-- Satpam: Brain, Chase, ArcMelee, Retreat. HP 500, damage 150, speed 3.2, cooldown 1.2 detik, mundur 0.8 detik.
-- Osis: Brain, Wander, Support, ArcMelee. HP 600, heal 100, buff +50 selama 6 detik, cooldown 4 detik. `ArcMelee` memakai `suppressedBy` ke `SupportBehaviour`, jadi Osis hanya menyerang saat tidak ada musuh lain yang bisa di-buff.
+- Guru: Brain, Wander, ChalkThrow. HP 400, damage 100, jarak serang 10, cooldown 2 detik, `holdRoamArea` aktif.
+- Satpam: Brain, Chase, ArcMelee, Retreat. HP 500, damage 150, speed 2.4, cooldown 1.2 detik, mundur 0.8 detik.
+- Osis: Brain, Wander, Support. HP 600, heal 100, buff +50 selama 6 detik, cooldown 4 detik, `holdRoamArea` aktif. `ArcMelee` dilepas dari prefab, jadi Osis murni support dan diam saat tidak ada yang bisa di-buff.
 
-Angka yang tidak ada di GDD diisi default: speed Guru 2, Satpam 3.2, Osis 1.8, cooldown kapur 2 detik, jarak serang Satpam 1.3, dan durasi buff 6 detik. Semuanya ada di `EnemyDataSO` dan bisa diubah tanpa buka prefab.
+Angka yang tidak ada di GDD diisi default: speed Guru 2, Satpam 2.4, Osis 1.8, kecepatan kapur 11, cooldown kapur 2 detik, jarak serang Satpam 1.3, dan durasi buff 6 detik. Semuanya ada di `EnemyDataSO` dan bisa diubah tanpa buka prefab.
 
 Damage mengalir lewat satu jalur untuk semua: `DamageInfo` ke `HealthComponent.TakeDamage`. Buff Osis mengubah `CombatStats.Damage`, dan setiap serangan membaca angka itu.
 
@@ -237,7 +247,58 @@ Yang dimatikan itu `SetActive(false)`, bukan `Destroy`. Hasil optimasinya sama u
 
 Block baru tidak terbuka hanya karena player menyentuh ujung block. Syaratnya dua: player sudah di ujung block, dan tidak ada musuh hidup di block itu. Block yang masih punya musuh hidup juga tidak dimatikan, supaya musuhnya tidak ikut terhapus sebelum dibunuh.
 
+Batas gerak player punya dua sumbu, dan dua-duanya dikendalikan benda berbeda. Sumbu X dipegang `PlayerBoundsGate` dari batas block. Sumbu Y dipegang `DepthArea` lewat `CharacterMovement2D.stayInsideArea`, yang memotong kecepatan supaya posisi berikutnya tidak keluar dari kotak area. Kotak itu juga menentukan skala karakter, jadi mengubah tingginya sekaligus mengubah seberapa cepat karakter mengecil saat menjauh.
+
+Nilai sekarang: `DepthArea (Copy)` berukuran 240 x 4 di posisi (4, 0), jadi player bisa bergerak di Y -2 sampai 2. Baris musuh sekarang mengikuti area itu: atas -1.9, tengah -2.92, bawah -3.94, jadi semua musuh berdiri di lantai yang sama dengan player.
+
+`EnemyBrain` juga membaca `DepthArea` dan memotong kotak roaming serta batas tempurnya ke dalam area lantai. Jadi kalau `DepthArea` digeser lagi, musuh ikut menyesuaikan sendiri dan tidak ada yang jalan keluar lantai.
+
+`PlayerBoundsGate` sekarang menggambar gizmo batas gerak: isian hijau tipis untuk kotak area, garis biru di batas atas, garis kuning di batas bawah, panah dari player ke kedua batas, dan garis putih untuk batas kiri kanan block saat Play. Gayanya mengikuti gizmo dead zone di `CameraFollow`.
+
 Batas gerak dipasang ke player lewat `PlayerBoundsGate`, satu komponen kecil yang menggeser `Rigidbody2D` kembali ke dalam batas di `FixedUpdate`. Ini perlu karena `PlaceholderWalker` punya batas sendiri, sedangkan player asli memakai `CharacterMovement2D` yang tidak tahu soal block. Saat encounter aktif, batasnya mengikuti kotak pandang kamera, jadi player tidak bisa keluar layar. Setelah musuh habis, batasnya kembali selebar block.
+
+### HUD gameplay
+
+HUD dari Darith disalin utuh ke scene lewat `Tools > School the Teach > Integrate HUD`, dijalankan di scene yang sedang terbuka. Canvas-nya jadi `GameplayHudCanvas` dengan sortingOrder 10, jadi panel pause (100) dan trivia (50) tetap di atasnya. Scene sumber dibuka additive lalu ditutup tanpa disimpan.
+
+Isinya: health bar, skillset, bar brainstorm, dan cheatsheet. Grup uji milik Darith dibuang, `TestHudCanvas` lama dimatikan.
+
+Keempat widget itu tidak membaca data game, jadi ada tiga jembatan kecil di `Script/Test/`:
+
+- `PlayerHealthLink` menyamakan HP bar dengan `Health` player. Angka di bar tetap dipakai untuk animasi, tapi sumbernya `Health`.
+- `SkillsetLink` memicu cooldown ikon dari `CharacterDash2D.IsDashing` dan `ProjectileAttack.IsReady`, dan mematikan input tes di UI supaya ikon tidak menghitung sendiri.
+- `ScientiaBarLink` menjadikan bar brainstorm sebagai tampilan dari `ScientiaAbility`. Tombol di bar dimatikan, `chargeDuration` mengikuti cooldown ulti, `activeDuration` mengikuti durasi minigame.
+
+Escape dipakai dua tempat: menutup cheatsheet dan membuka pause. `GameUi` mengecek dulu apakah overlay catatan sedang terbuka.
+
+### Susunan 6 block
+
+Level sekarang `Level_6.asset` dengan 6 block, disusun lewat `Tools > School the Teach > Setup Blocks`. Lebar tiap block 38.4 unit: dua potong latar `Background_v4` (19.2 unit per gambar pada 100 piksel per unit) ditempel bersebelahan, jadi tidak ada lagi sprite zebra.
+
+Isi tiap block, koordinat x dihitung dari tepi kiri block, y 1.2 atas, 0 tengah, -1.2 bawah:
+
+- Block 1: 3 Guru di satu kolom, atas tengah bawah.
+- Block 2: 3 Guru di belakang, 2 Guru di depannya pada baris atas dan bawah.
+- Block 3: 2 Guru di belakang, 2 Satpam di depannya.
+- Block 4: 4 Satpam, dua kolom atas bawah.
+- Block 5: 2 Osis di belakang atas dan bawah, 3 Guru di depannya.
+- Block 6: baris belakang atas 1 Osis dan 1 Guru, baris bawah 1 Osis dan 1 Guru, 2 Satpam di depan.
+
+Builder lama `Build Camera Test` masih membuat 3 block dengan latar zebra, jadi sekarang diberi peringatan sebelum jalan. Sumber kebenaran susunan level adalah `Setup Blocks`.
+
+### Latar block
+
+Zebra yang dulu satu gambar untuk seluruh level sudah diganti. Tiap prefab block sekarang punya `Background` berisi dua potong sprite latar kelas, masing-masing selebar setengah block dan setinggi layar. Dua potong dipakai supaya rasio gambar tidak gepeng saat menutupi 36 unit.
+
+### Ulti Scientia
+
+Space memicu `ScientiaAbility` di root player. Urutannya: `TimeDirector.SetTimeScale(0.1)`, input player dimatikan, `TriviaPanel` dibuka selama 10 detik, tiap jawaban benar menambah satu orb ke `WonderOrbRing`, lalu setelah waktu habis orb ditembakkan beruntun dan cooldown 8 detik mulai dihitung.
+
+`TriviaPanel` memakai unscaled time, jadi timer dan animasinya tetap jalan saat dunia melambat. Konsekuensinya pause tidak boleh dibuka selama minigame, karena timernya akan terus turun walau `timeScale` 0. `GameUi` menolak pause dalam keadaan itu.
+
+`WonderOrbRing` harus jadi anak player karena mencari pemilik lewat `GetComponentInParent<IDamageable>`. Target dipilih dari `Physics2D.OverlapCircleAll` radius 10 dan diurutkan dari yang terdekat.
+
+Pemasangan di scene lewat `Tools > School the Teach > Setup Scientia`, dan aman dijalankan ulang.
 
 ### Musuh terlihat
 

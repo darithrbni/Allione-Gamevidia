@@ -43,6 +43,9 @@ namespace SchoolTheTeach.Combat
                 var target = hit.GetComponentInParent<IDamageable>();
                 if (target == null) continue;
 
+                // sedang dash atau immune: proyektil lewat, tidak hancur dan tidak memberi damage
+                if (target is Health immune && immune.IsInvulnerable) continue;
+
                 target.TakeDamage(new DamageInfo(damage, owner, transform.position, direction * 2f));
                 consumed = true;
                 Destroy(gameObject);

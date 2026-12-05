@@ -6,6 +6,55 @@ Ini gunanya untuk archive apa yang keubah/kereplaced ama updated documen. Ditaro
 
 Entri lama tidak dihapus, dan entri baru ditambahkan di bagian paling atas supaya yang terbaru langsung terbaca. Tiap entri menyebut apa yang berubah, isi lama, isi baru, dan alasannya. Kalau perubahannya besar, versi lama disimpan utuh di `Archive/` lalu dirujuk dari entri. Salah ketik dan perbaikan kalimat kecil tidak perlu masuk, karena yang dicatat adalah keputusan dan isi.
 
+## 5 Desember 2026
+
+### Ulti Scientia masuk ke scene uji
+
+- `Tools > School the Teach > Setup Scientia` memasang `TriviaPanel`, `OrbRing`, dan `ScientiaAbility` ke scene yang terbuka, dengan angka dari scene Ulti milik Dzakir.
+- Space dikunci untuk ulti. `BrainstormBarUI` juga memakai Space, jadi selama keduanya ada di satu scene, satu tekan memicu dua hal. Dicatat sebagai TODO sampai HUD itu dipasang.
+- Pause ditolak selama minigame berjalan, karena `TriviaPanel` memakai unscaled time sehingga timernya tetap jalan saat `timeScale` 0.
+- `GameUi` sekarang memakai `TimeDirector`, dan menyimpan skala sebelum pause supaya resume dari tengah slowmo kembali ke 0.1, bukan 1.
+
+### Level jadi 6 block dengan latar kelas
+
+- Sebelum: 3 block, latar zebra satu gambar untuk seluruh level, lebar block 36 unit.
+- Sesudah: 6 block, latar `Background_v4` dua potong per block, lebar block 38.4 unit.
+- Susunan musuh mengikuti GDD: 3 Guru, 5 Guru, 2 Guru 2 Satpam, 4 Satpam, 3 Guru 2 Osis, dan 2 Guru 2 Osis 2 Satpam.
+- Level baru `Level_6.asset` dipasang ke `BlockRunner`.
+- Alasan: block sekarang punya latar sendiri, jadi satu level tidak perlu gambar latar terpisah di scene, dan jumlah musuh per block bisa mengikuti GDD.
+
+### HUD Darith digabung ke scene uji
+
+- Scene baru `Assets/Scenes/Vierza's Scene/UI Integrated.unity`, salinan `CameraTest`, dipakai untuk penggabungan.
+- HUD health bar, skillset, bar brainstorm, dan cheatsheet disalin utuh dari `UI Gameplay` lewat menu, bukan disusun ulang.
+- `TestHudCanvas` dimatikan karena HP jadi dobel di layar.
+- Tiga jembatan baru menyambungkan HUD ke gameplay, dan `ScientiaAbility` dapat method `Trigger()` publik.
+- Zebra diganti latar kelas di tiap prefab block, dua potong per block supaya rasionya tidak gepeng.
+- Alasan: HUD sudah fleksibel di sisi tampilan, tapi tidak punya akses ke data game, jadi jembatan adalah bagian terkecil yang menyambungkannya tanpa mengubah file Darith.
+
+### Ancang-ancang serangan dan angka dash
+
+- Sebelum: damage keluar di frame yang sama saat musuh masuk jarak serang, dan dash memakai durasi 0.15 detik dengan cooldown 0.5 detik.
+- Sesudah: ada `windup` 0.3 detik untuk pukulan dan 0.35 detik untuk kapur, dan dash disamakan dengan GDD yaitu durasi 0.2 detik dengan cooldown 2 detik.
+- Lemparan kapur yang tadinya selalu ke kiri arah dunia sekarang lurus ke sisi player, supaya tetap masuk akal kalau posisinya terbalik.
+- Alasan: tanpa ancang-ancang serangan tidak bisa dibaca, dan dash 0.5 detik membuat player bisa menghindar terus tanpa risiko.
+
+### Area musuh jadi per penempatan
+
+- Sebelum: `holdRoamArea` hanya ada di `EnemyDataSO`, jadi setelannya berlaku untuk semua musuh tipe itu.
+- Sesudah: `EnemySpawnPoint` punya `holdRoamArea` sendiri, dan nilai marker menang atas data. Osis di block 3 diam, Osis di block 2 tetap berkeliaran.
+- Alasan: tidak semua Osis harus diam, jadi setelannya dipindah ke tempat penempatan, bukan ke tipe musuh.
+
+### Balancing dan aturan area musuh
+
+- Satpam `moveSpeed` 3.2 menjadi 2.4, supaya masih lebih cepat dari player 4.0 tapi tidak terlalu jauh.
+- Guru `attackRange` 6 menjadi 10, kapur 9 menjadi 11. Sebelumnya guru baru melempar saat player sudah dekat, jadi lemparan 50 persen ke kiri jarang terpakai.
+- Field baru `holdRoamArea` di `EnemyDataSO`. Kalau aktif, batas tempur memakai kotak roaming, bukan selebar block. Guru dan Osis memakainya, Satpam tidak.
+- `SupportBehaviour` sekarang punya `DesiredMove` prioritas 40 yang mengembalikan nol selama tidak ada ally, jadi Osis diam saat tidak ada yang bisa di-buff.
+- Collider ketiga prefab musuh jadi solid (`isTrigger` 0), karena sebelumnya player bisa menembus musuh.
+- `Health` dapat `SetInvulnerable`, dan `DashImmunity` mengisi kebal selama dash. Proyektil yang mengenai target kebal tidak hancur, jadi tembus seperti di GDD.
+- Alasan: semua ini hasil playtest, dan angkanya harus bisa diubah di Inspector tanpa ubah kode.
+
 ## 2 Desember 2026
 
 ### Block dikunci sampai musuh habis

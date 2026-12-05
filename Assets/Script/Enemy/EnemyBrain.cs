@@ -32,6 +32,11 @@ namespace SchoolTheTeach.Enemy
         EnemyContext ctx;
         Transform target;
         Vector2 roamCenter;
+        const float MinHalfHeight = 0.8f;
+        DepthArea floorArea;
+        float blockMinX = -1000f;
+        float blockMaxX = 1000f;
+        bool holdOverride;
         bool inited;
 
         void Awake() => Init();
@@ -74,29 +79,82 @@ namespace SchoolTheTeach.Enemy
             if (Health != null) Health.Died -= OnDied;
         }
 
+        // Kotak terbalik terjadi kalau kotak roaming lebih tinggi dari lantai.
+        // Diperbaiki dengan memberi tinggi minimum satu baris, bukan dipaksa jadi nol.
+        void FixInverted(ref float min, ref float max)
+        {
+            if (min <= max) return;
+
+            Rect floor = FloorBounds();
+            min = Mathf.Max(floor.yMin, roamCenter.y - MinHalfHeight);
+            max = Mathf.Min(floor.yMax, roamCenter.y + MinHalfHeight);
+        }
+
+        // Tanpa DepthArea, seluruh Y dianggap boleh.
+        Rect FloorBounds()
+        {
+            if (floorArea == null) floorArea = DepthArea.FindInScene();
+            if (floorArea == null) return new Rect(0f, -1000f, 0f, 2000f);
+
+            return floorArea.Bounds;
+        }
+
         public void SetTarget(Transform value) => target = value;
 
         public void SetRoamSize(Vector2 size) => roamSize = size;
 
         public void SetAware(bool value) => Aware = value;
 
+        // Dipakai supaya satu penempatan bisa memaksa musuh tetap di kotak roaming,
+        // tanpa mengubah setelan tipe musuhnya.
+        public void SetHoldRoamArea(bool value)
+        {
+            holdOverride = value;
+            ApplyBounds();
+        }
+
         public void SetBlockBounds(float minX, float maxX)
+        {
+            blockMinX = minX;
+            blockMaxX = maxX;
+            ApplyBounds();
+        }
+
+        void ApplyBounds()
         {
             float halfWidth = roamSize.x * 0.5f;
             float halfHeight = roamSize.y * 0.5f;
 
-            // kotak roaming: tempat musuh berkeliaran saat tidak mengejar
-            RoamMinX = Mathf.Max(minX, roamCenter.x - halfWidth);
-            RoamMaxX = Mathf.Min(maxX, roamCenter.x + halfWidth);
-            RoamMinY = roamCenter.y - halfHeight;
-            RoamMaxY = roamCenter.y + halfHeight;
+            // lantai yang bisa dipijak diambil dari DepthArea, supaya musuh tidak jalan keluar lantai
+            Rect floor = FloorBounds();
 
-            // batas tempur: selebar block, supaya musuh bisa mengejar player
+            // kotak roaming: tempat musuh berkeliaran saat tidak mengejar
+            RoamMinX = Mathf.Max(blockMinX, roamCenter.x - halfWidth);
+            RoamMaxX = Mathf.Min(blockMaxX, roamCenter.x + halfWidth);
+            RoamMinY = Mathf.Max(floor.yMin, roamCenter.y - halfHeight);
+            RoamMaxY = Mathf.Min(floor.yMax, roamCenter.y + halfHeight);
+
+            // batas tempur: selebar block, supaya musuh bisa mengejar player.
+            // Guru dan Osis tetap di kotak roamingnya, jadi batas tempur disamakan dengan kotak itu.
             float chaseHalfHeight = Mathf.Max(halfHeight, 2f);
-            BlockMinX = minX;
-            BlockMaxX = maxX;
-            BlockMinY = roamCenter.y - chaseHalfHeight;
-            BlockMaxY = roamCenter.y + chaseHalfHeight;
+            bool hold = holdOverride || (data != null && data.holdRoamArea);
+            BlockMinX = hold ? RoamMinX : blockMinX;
+            BlockMaxX = hold ? RoamMaxX : blockMaxX;
+            BlockMinY = hold ? RoamMinY : Mathf.Max(floor.yMin, roamCenter.y - chaseHalfHeight);
+            BlockMaxY = hold ? RoamMaxY : Mathf.Min(floor.yMax, roamCenter.y + chaseHalfHeight);
+
+            // Kalau DepthArea tidak menutupi titik spawn, kotak jadi terbalik dan musuh diam membeku.
+            // Dalam kasus itu titik spawn dipakai apa adanya supaya musuh tetap bergerak.
+            var roamY = new Vector2(RoamMinY, RoamMaxY);
+            var blockY = new Vector2(BlockMinY, BlockMaxY);
+
+            FixInverted(ref roamY.x, ref roamY.y);
+            FixInverted(ref blockY.x, ref blockY.y);
+
+            RoamMinY = roamY.x;
+            RoamMaxY = roamY.y;
+            BlockMinY = blockY.x;
+            BlockMaxY = blockY.y;
 
             Motor.SetBounds(new Vector2(BlockMinX, BlockMinY), new Vector2(BlockMaxX, BlockMaxY));
         }

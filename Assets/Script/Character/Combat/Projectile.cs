@@ -65,6 +65,11 @@ public class Projectile : MonoBehaviour
             return;
 
         Health target = other.GetComponentInParent<Health>();
+
+        // sedang immune (dash): proyektil menembus player, tidak hancur dan tidak memberi damage
+        if (target != null && target.IsInvulnerable)
+            return;
+
         if (CanDamage(target))
         {
             hasHit = true;

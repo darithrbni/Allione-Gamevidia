@@ -16,6 +16,9 @@ namespace SchoolTheTeach.Enemy
         public float attackCooldown = 2f;
         public float attackRange = 1.4f;
 
+        [Tooltip("Kalau aktif, musuh tidak pernah keluar dari kotak roaming walau sudah melihat player. Dipakai Guru dan Osis.")]
+        public bool holdRoamArea = false;
+
         [Header("Support (Osis)")]
         public float healAmount = 100f;
         public int buffDamage = 50;

@@ -12,15 +12,20 @@ namespace SchoolTheTeach.Enemy
 
         public bool HasAlly { get; private set; }
 
+        // di atas Chase dan Wander: Osis tidak jalan kalau tidak ada yang bisa di-buff
+        public override int Priority => 40;
+
+        public override Vector2? DesiredMove(EnemyContext ctx)
+        {
+            RefreshAlly(ctx);
+            return HasAlly ? (Vector2?)null : Vector2.zero;
+        }
+
         public override void Tick(EnemyContext ctx)
         {
             if (ctx.Data == null) return;
 
-            if (Time.time >= nextScan)
-            {
-                nextScan = Time.time + scanInterval;
-                HasAlly = NearestAlly(ctx) != null;
-            }
+            RefreshAlly(ctx);
 
             if (!HasAlly || Time.time < nextSupport) return;
 
@@ -33,6 +38,14 @@ namespace SchoolTheTeach.Enemy
             if (allyStats != null) allyStats.AddDamageBuff(ctx.Data.buffDamage, ctx.Data.buffDuration);
 
             nextSupport = Time.time + ctx.Data.attackCooldown;
+        }
+
+        void RefreshAlly(EnemyContext ctx)
+        {
+            if (Time.time < nextScan) return;
+
+            nextScan = Time.time + scanInterval;
+            HasAlly = NearestAlly(ctx) != null;
         }
 
         HealthComponent NearestAlly(EnemyContext ctx)

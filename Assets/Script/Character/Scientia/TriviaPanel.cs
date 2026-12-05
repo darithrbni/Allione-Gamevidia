@@ -44,6 +44,9 @@ namespace SchoolTheTeach.Scientia
         private float duration;
         private float timeLeft;
         private bool isRunning;
+
+        /// <summary>Dipakai GameUi untuk menolak pause selama minigame berjalan.</summary>
+        public bool IsRunning => isRunning;
         private bool isChangingQuestion;
 
         // ------------------------------------------------------------------

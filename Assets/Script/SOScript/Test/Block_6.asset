@@ -1,0 +1,17 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 10e71da4ad941cc48a43eba0b23ed31d, type: 3}
+  m_Name: Block_6
+  m_EditorClassIdentifier: 
+  id: Block_6
+  blockPrefab: {fileID: 509008619355551862, guid: db5a6d9f116a92f428a268c81f8c731d, type: 3}
+  anchorOffset: 0
