@@ -2231,8 +2231,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4e16b9578fc5a0d4b9b275fce1825755, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  size: {x: 240, y: 3.55}
-  offset: {x: 0, y: -2.75}
+  size: {x: 240, y: 3.4}
+  offset: {x: 0, y: -3.3}
   farScale: 0.8
   nearScale: 1
 --- !u!4 &604937898
@@ -6362,6 +6362,7 @@ MonoBehaviour:
   triviaPanel: {fileID: 1016452705}
   cheatsheet: {fileID: 1272959819}
   pauseKey: 27
+  loseDelay: 1.2
   mainMenuScene: 
 --- !u!114 &1822878562
 MonoBehaviour:

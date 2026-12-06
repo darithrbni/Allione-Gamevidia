@@ -18,6 +18,10 @@ public class CharacterDash2D : MonoBehaviour
     [Tooltip("Waktu tunggu (detik) setelah dash selesai sebelum bisa dash lagi. Sesuai GDD: 2 detik.")]
     [SerializeField, Min(0f)] private float cooldown = 2f;
 
+    [Header("VFX")]
+    [SerializeField] private GameObject dashDustPrefab;
+    [SerializeField] private Vector2 dustOffset = new Vector2(0f, 0.05f);
+
     private CharacterMovement2D movement;
     private float dashEndTime;
     private float cooldownEndTime;
@@ -70,6 +74,13 @@ public class CharacterDash2D : MonoBehaviour
         IsDashing = true;
         dashEndTime = Time.time + dashDuration;
         movement.StartForcedMove(direction, dashDistance / dashDuration);
+
+        if (dashDustPrefab != null)
+        {
+            var vfx = Instantiate(dashDustPrefab, (Vector2)transform.position + dustOffset, Quaternion.identity);
+            var sr = vfx.GetComponentInChildren<SpriteRenderer>();
+            if (sr != null) sr.flipX = direction.x < 0f;
+        }
     }
 
     private void EndDash()

@@ -17,6 +17,7 @@ namespace SchoolTheTeach.Enemy
         public HealthComponent Health { get; private set; }
 
         public bool Aware { get; private set; }
+        public Transform Target => target;
 
         /// <summary>True selama musuh diam untuk ancang-ancang atau setelah menyerang. Dipakai animator.</summary>
         public bool IsHolding => ctx != null && Time.time < ctx.HoldUntil;
@@ -40,7 +41,6 @@ namespace SchoolTheTeach.Enemy
         float blockMinX = -1000f;
         float blockMaxX = 1000f;
         bool holdOverride;
-        bool inited;
 
         void Awake() => Init();
 
@@ -48,7 +48,6 @@ namespace SchoolTheTeach.Enemy
         void Init()
         {
             if (ctx != null) return;
-            inited = true;
 
             Motor = GetComponent<ActorMotor2D>();
             Health = GetComponent<HealthComponent>();
@@ -207,7 +206,10 @@ namespace SchoolTheTeach.Enemy
 
         void OnDied()
         {
+            if (ctx != null) ctx.HoldUntil = -999f;
             Motor.SetMoveInput(Vector2.zero);
+            foreach (var col in GetComponentsInChildren<Collider2D>())
+                col.enabled = false;
             Destroy(gameObject, deathDelay);
         }
     }

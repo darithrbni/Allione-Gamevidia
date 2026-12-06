@@ -16,14 +16,27 @@ namespace SchoolTheTeach.Encounter
         [SerializeField] Color deadZoneColor = new Color(1f, 0.22f, 0.22f, 1f);
 
         UnityEngine.Camera cam;
+        float defaultOrthoSize = 5f;
         float velocityX;
+        float velocityY;
+        float orthoVelocity;
         float blockMinX = float.NegativeInfinity;
         float blockMaxX = float.PositiveInfinity;
         bool locked;
         float lockedX;
         float targetX;
 
-        void Awake() => cam = GetComponent<UnityEngine.Camera>();
+        Transform focusTarget;
+        Vector2 focusOffset;
+        float focusOrthoSize;
+        float focusSmoothTime = 0.12f;
+        float restoreSmoothTime = 0.18f;
+
+        void Awake()
+        {
+            cam = GetComponent<UnityEngine.Camera>();
+            if (cam != null) defaultOrthoSize = cam.orthographicSize;
+        }
 
         public bool IsSettled =>
             Mathf.Abs(velocityX) <= settleSpeed && Mathf.Abs(transform.position.x - targetX) <= settleDistance;
@@ -32,13 +45,48 @@ namespace SchoolTheTeach.Encounter
         public void LockAt(float x) { lockedX = x; locked = true; }
         public void Unlock() => locked = false;
 
+        /// <summary>Fokus sementara dan zoom-in ke target memakai unscaled delta time.</summary>
+        public void SetFocus(Transform newFocusTarget, Vector2 offset, float orthoSize, float smooth = 0.12f)
+        {
+            focusTarget = newFocusTarget;
+            focusOffset = offset;
+            focusOrthoSize = Mathf.Max(0.1f, orthoSize);
+            focusSmoothTime = Mathf.Max(0.01f, smooth);
+        }
+
+        /// <summary>Kembalikan kamera dan orthographic size ke setelan normal.</summary>
+        public void ClearFocus(float smooth = 0.18f)
+        {
+            focusTarget = null;
+            restoreSmoothTime = Mathf.Max(0.01f, smooth);
+        }
+
         void LateUpdate()
         {
+            float dt = Time.unscaledDeltaTime;
+
+            if (focusTarget != null)
+            {
+                Vector3 desired = focusTarget.position + (Vector3)focusOffset;
+                float fx = Mathf.SmoothDamp(transform.position.x, desired.x, ref velocityX, focusSmoothTime, Mathf.Infinity, dt);
+                float fy = Mathf.SmoothDamp(transform.position.y, desired.y, ref velocityY, focusSmoothTime, Mathf.Infinity, dt);
+                transform.position = new Vector3(fx, fy, transform.position.z);
+
+                if (cam != null)
+                    cam.orthographicSize = Mathf.SmoothDamp(cam.orthographicSize, focusOrthoSize, ref orthoVelocity, focusSmoothTime, Mathf.Infinity, dt);
+
+                return;
+            }
+
             if (target == null) return;
 
             targetX = ClampToBlock(locked ? lockedX : FollowX());
             float x = Mathf.SmoothDamp(transform.position.x, targetX, ref velocityX, smoothTime);
-            transform.position = new Vector3(x, anchorY, transform.position.z);
+            float y = Mathf.SmoothDamp(transform.position.y, anchorY, ref velocityY, restoreSmoothTime, Mathf.Infinity, dt);
+            transform.position = new Vector3(x, y, transform.position.z);
+
+            if (cam != null && Mathf.Abs(cam.orthographicSize - defaultOrthoSize) > 0.0001f)
+                cam.orthographicSize = Mathf.SmoothDamp(cam.orthographicSize, defaultOrthoSize, ref orthoVelocity, restoreSmoothTime, Mathf.Infinity, dt);
         }
 
         float FollowX()

@@ -22,11 +22,15 @@ namespace SchoolTheTeach.UI
 
         [SerializeField] KeyCode pauseKey = KeyCode.Escape;
 
+        [Tooltip("Jeda sebelum panel kalah muncul, supaya animasi mati player sempat terlihat.")]
+        [SerializeField, Min(0f)] float loseDelay = 1.2f;
+
         [Tooltip("TODO: isi nama scene main menu setelah scene-nya masuk build settings. Kosong berarti tombolnya cuma menulis log.")]
         [SerializeField] string mainMenuScene = "";
 
         bool resultShown;
         float scaleBeforePause = 1f;
+        float loseAt = -1f;
 
         void Awake()
         {
@@ -68,7 +72,8 @@ namespace SchoolTheTeach.UI
 
             if (runner.HasLost)
             {
-                ShowResult(losePanel);
+                if (loseAt < 0f) loseAt = Time.unscaledTime + loseDelay;
+                if (Time.unscaledTime >= loseAt) ShowResult(losePanel);
                 return;
             }
 

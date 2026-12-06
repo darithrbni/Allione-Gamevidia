@@ -26,12 +26,18 @@ AnimationClip:
       value: {fileID: 5255820496500844667, guid: a0dab63a2045c6cc894521ea7a9d7a17, type: 3}
     - time: 0.3599999
       value: {fileID: -1914929480602462369, guid: a0dab63a2045c6cc894521ea7a9d7a17, type: 3}
-    - time: 0.4499998
+    - time: 0.40999985
       value: {fileID: -6271364795221429350, guid: a0dab63a2045c6cc894521ea7a9d7a17, type: 3}
-    - time: 0.75
+    - time: 0.51
       value: {fileID: 6655412621969606034, guid: a0dab63a2045c6cc894521ea7a9d7a17, type: 3}
-    - time: 0.81
-      value: {fileID: 6655412621969606034, guid: a0dab63a2045c6cc894521ea7a9d7a17, type: 3}
+    - time: 0.5999999
+      value: {fileID: 7369452976277352084, guid: a0dab63a2045c6cc894521ea7a9d7a17, type: 3}
+    - time: 0.6899998
+      value: {fileID: 314289525905971157, guid: a0dab63a2045c6cc894521ea7a9d7a17, type: 3}
+    - time: 0.78
+      value: {fileID: -9196013212019577642, guid: a0dab63a2045c6cc894521ea7a9d7a17, type: 3}
+    - time: 0.84
+      value: {fileID: -9196013212019577642, guid: a0dab63a2045c6cc894521ea7a9d7a17, type: 3}
     attribute: m_Sprite
     path: 
     classID: 212
@@ -59,13 +65,16 @@ AnimationClip:
     - {fileID: -1914929480602462369, guid: a0dab63a2045c6cc894521ea7a9d7a17, type: 3}
     - {fileID: -6271364795221429350, guid: a0dab63a2045c6cc894521ea7a9d7a17, type: 3}
     - {fileID: 6655412621969606034, guid: a0dab63a2045c6cc894521ea7a9d7a17, type: 3}
-    - {fileID: 6655412621969606034, guid: a0dab63a2045c6cc894521ea7a9d7a17, type: 3}
+    - {fileID: 7369452976277352084, guid: a0dab63a2045c6cc894521ea7a9d7a17, type: 3}
+    - {fileID: 314289525905971157, guid: a0dab63a2045c6cc894521ea7a9d7a17, type: 3}
+    - {fileID: -9196013212019577642, guid: a0dab63a2045c6cc894521ea7a9d7a17, type: 3}
+    - {fileID: -9196013212019577642, guid: a0dab63a2045c6cc894521ea7a9d7a17, type: 3}
   m_AnimationClipSettings:
     serializedVersion: 2
     m_AdditiveReferencePoseClip: {fileID: 0}
     m_AdditiveReferencePoseTime: 0
     m_StartTime: 0
-    m_StopTime: 0.82
+    m_StopTime: 0.84999996
     m_OrientationOffsetY: 0
     m_Level: 0
     m_CycleOffset: 0

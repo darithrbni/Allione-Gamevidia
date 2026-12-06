@@ -8,11 +8,15 @@ namespace SchoolTheTeach.Enemy
         // ditulis "Combat." karena tanpa itu nama Projectile tertimpa class Projectile milik player di global namespace
         [SerializeField] Combat.Projectile chalkPrefab;
         [SerializeField] float spawnOffset = 0.4f;
-        [Tooltip("Lama musuh diam setelah melempar. Ganti ke durasi animasi kalau animasinya sudah ada.")]
-        [SerializeField] float holdDuration = 0.4f;
+        [Tooltip("Lama musuh diam setelah melempar, selaras dengan akhir clip Guru_ThrowChalk.")]
+        [SerializeField] float holdDuration = 0.14f;
 
-        [Tooltip("Ancang-ancang sebelum kapur lepas. Selama ini musuh diam, jadi player punya waktu menghindar.")]
-        [SerializeField] float windup = 0.35f;
+        [Tooltip("Ancang-ancang sebelum kapur lepas (0.80s / 1.6x = 0.50s di frame pelemparan).")]
+        [SerializeField] float windup = 0.50f;
+
+        [Header("VFX")]
+        [SerializeField] GameObject telegraphGlowPrefab;
+        [SerializeField] Vector2 glowOffset = new Vector2(0.42f, 1.65f);
 
         float nextAttack;
         float throwAt;
@@ -47,6 +51,16 @@ namespace SchoolTheTeach.Enemy
             windingUp = true;
             throwAt = Time.time + windup;
             ctx.HoldUntil = throwAt;
+            SpawnGlow(ctx, toTarget.x);
+        }
+
+        void SpawnGlow(EnemyContext ctx, float dirX)
+        {
+            if (telegraphGlowPrefab == null) return;
+            float sign = dirX < 0f ? -1f : 1f;
+            var glow = Instantiate(telegraphGlowPrefab, ctx.Self);
+            glow.transform.localPosition = new Vector3(sign * glowOffset.x, glowOffset.y, 0f);
+            glow.transform.localRotation = Quaternion.identity;
         }
 
         void Throw(EnemyContext ctx)
@@ -56,8 +70,10 @@ namespace SchoolTheTeach.Enemy
 
             // GDD: separuh lemparan lurus ke arah sisi player, separuh dibidikkan langsung.
             // Yang lurus bisa dihindari dengan pindah naik/turun, yang dibidik harus di-dash.
-            Vector2 straight = new Vector2(Mathf.Sign(toTarget.x), 0f);
-            Vector2 dir = Random.value < 0.5f ? straight : toTarget.normalized;
+            float signX = toTarget.x < 0f ? -1f : 1f;
+            Vector2 straight = new Vector2(signX, 0f);
+            Vector2 aimed = toTarget.sqrMagnitude > 0.0001f ? toTarget.normalized : straight;
+            Vector2 dir = Random.value < 0.5f ? straight : aimed;
 
             var shot = Instantiate(chalkPrefab, selfPos + dir * spawnOffset, Quaternion.identity);
             shot.Launch(dir, ctx.Brain.gameObject, ctx.Stats != null ? ctx.Stats.Damage : ctx.Data.damage);

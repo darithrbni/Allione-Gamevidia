@@ -22,6 +22,12 @@ namespace SchoolTheTeach.Scientia
         [Tooltip("Seberapa tajam orb berbelok ke arah target.")]
         [SerializeField, Min(0f)] private float steering = 8f;
 
+        [Header("Visual VFX (opsional)")]
+        [SerializeField] private Animator visualAnimator;
+        [SerializeField, Min(0.05f)] private float crashDuration = 0.45f;
+
+        private static readonly int CrashId = Animator.StringToHash("Crash");
+
         private SpriteRenderer spriteRenderer;
         private TrailRenderer trail;
         private int baseSortingOrder;
@@ -63,8 +69,10 @@ namespace SchoolTheTeach.Scientia
         private void Awake()
         {
             spriteRenderer = GetComponentInChildren<SpriteRenderer>();
+            if (visualAnimator == null)
+                visualAnimator = GetComponentInChildren<Animator>();
             trail = GetComponentInChildren<TrailRenderer>();
-            baseSortingOrder = spriteRenderer.sortingOrder;
+            baseSortingOrder = spriteRenderer != null ? spriteRenderer.sortingOrder : 0;
             baseScale = transform.localScale;
 
             SetTrailEmitting(false);
@@ -135,6 +143,15 @@ namespace SchoolTheTeach.Scientia
         private IEnumerator PlayHitAndDestroy()
         {
             SetTrailEmitting(false);
+
+            if (visualAnimator != null && visualAnimator.runtimeAnimatorController != null)
+            {
+                visualAnimator.SetTrigger(CrashId);
+                yield return new WaitForSeconds(crashDuration);
+                Destroy(gameObject);
+                yield break;
+            }
+
             Color color = spriteRenderer.color;
 
             yield return Tween.Run(0.15f, t =>

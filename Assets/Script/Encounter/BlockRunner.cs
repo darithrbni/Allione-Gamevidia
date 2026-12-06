@@ -328,7 +328,7 @@ namespace SchoolTheTeach.Encounter
 
                 bool visible = IsOnScreen(enemy.transform.position.x);
                 var brain = enemy.GetComponent<EnemyBrain>();
-                if (brain != null) brain.SetAware(visible);
+                if (brain != null && visible) brain.SetAware(true);
 
                 if (visible) anyVisible = true;
             }

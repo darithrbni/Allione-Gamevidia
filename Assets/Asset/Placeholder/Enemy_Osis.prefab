@@ -21,6 +21,8 @@ GameObject:
   - component: {fileID: 789360949432016869}
   - component: {fileID: 3241773850072989772}
   - component: {fileID: 9187257061462274025}
+  - component: {fileID: 1601481053479353876}
+  - component: {fileID: 6786805371892768530}
   m_Layer: 0
   m_Name: Enemy_Osis
   m_TagString: Untagged
@@ -38,7 +40,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 1.32, y: 1.32, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
@@ -63,7 +65,7 @@ SpriteRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: a97c105638bdf8b4a8650670310a4cd3, type: 2}
+  - {fileID: 2100000, guid: cae229e5aedc1e585ac5c564fa80e3fd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -138,6 +140,7 @@ MonoBehaviour:
   knockbackDecay: 8
   boundsMin: {x: -1000, y: -1.5}
   boundsMax: {x: 1000, y: 1.5}
+  obstacleFootSize: {x: 0.55, y: 0.35}
 --- !u!114 &270017201674793602
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -180,7 +183,7 @@ MonoBehaviour:
   data: {fileID: 11400000, guid: 55de903354c9b884690fb9f3a96b075c, type: 2}
   stats: {fileID: 0}
   roamSize: {x: 4, y: 2.4}
-  deathDelay: 0.4
+  deathDelay: 0.65
 --- !u!114 &7370926900206837446
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -226,6 +229,8 @@ MonoBehaviour:
   suppressedBy: {fileID: 7442655624733620819}
   holdDuration: 0.5
   windup: 0.3
+  telegraphGlowPrefab: {fileID: 0}
+  glowOffset: {x: 0.45, y: 1.35}
 --- !u!95 &789360949432016869
 Animator:
   serializedVersion: 5
@@ -262,12 +267,14 @@ MonoBehaviour:
   animator: {fileID: 0}
   movement: {fileID: 0}
   motor: {fileID: 0}
+  health: {fileID: 0}
   dash: {fileID: 0}
   attack: {fileID: 0}
   scientia: {fileID: 0}
   aimInput: {fileID: 0}
   brain: {fileID: 0}
   attackTrigger: Support
+  deathTrigger: 
   spriteFacesRight: 1
 --- !u!61 &9187257061462274025
 BoxCollider2D:
@@ -314,3 +321,35 @@ BoxCollider2D:
   serializedVersion: 2
   m_Size: {x: 0.55, y: 1.35}
   m_EdgeRadius: 0
+--- !u!114 &1601481053479353876
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4724298494828582239}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d1f038ad919281cf18e3b1007836bcbf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  spriteRenderer: {fileID: 5223112723499113572}
+  animator: {fileID: 789360949432016869}
+  dissolveMaterial: {fileID: 2100000, guid: cae229e5aedc1e585ac5c564fa80e3fd, type: 2}
+  dissolveDuration: 0.6
+--- !u!114 &6786805371892768530
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4724298494828582239}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2a701ae0986843f74a3ec3098eb5c869, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  spriteRenderer: {fileID: 5223112723499113572}
+  flashMaterial: {fileID: 2100000, guid: cae229e5aedc1e585ac5c564fa80e3fd, type: 2}
+  flashDuration: 0.07
+  flashColor: {r: 1, g: 1, b: 1, a: 1}

@@ -10,6 +10,21 @@ namespace SchoolTheTeach.Combat
         [SerializeField] float hitRadius = 0.2f;
         [SerializeField] float depthTolerance = 0.6f;
 
+        [Tooltip("Jeda sebelum object dihapus setelah animasi pecah dimainkan.")]
+        [SerializeField] float collideDelay = 0.32f;
+
+        [Header("Visual 2.5D")]
+        [SerializeField] Transform flightPivot;
+        [SerializeField] Transform visualTransform;
+        [SerializeField] SpriteRenderer visualRenderer;
+        [SerializeField] float visualHeight = 1.15f;
+        [SerializeField] float visualPivotOffsetY = 1.26f;
+
+        static readonly int CollideId = Animator.StringToHash("Collide");
+
+        Animator animator;
+        bool? hasCollide;
+
         Vector2 direction;
         GameObject owner;
         float damage;
@@ -18,11 +33,81 @@ namespace SchoolTheTeach.Combat
 
         public void Launch(Vector2 dir, GameObject source, float amount)
         {
-            direction = dir.normalized;
+            CacheRefs();
+            direction = dir.sqrMagnitude > 0.0001f ? dir.normalized : Vector2.right;
             owner = source;
             damage = amount;
             dieAt = Time.time + lifetime;
-            transform.right = direction;
+            transform.rotation = Quaternion.identity;
+
+            bool facingLeft = direction.x < 0f;
+            if (flightPivot != null)
+            {
+                flightPivot.localPosition = new Vector3(0f, visualHeight, 0f);
+                flightPivot.right = direction;
+            }
+            else
+            {
+                transform.right = direction;
+            }
+
+            if (visualRenderer != null)
+                visualRenderer.flipY = facingLeft;
+
+            if (visualTransform != null && visualTransform != transform)
+                visualTransform.localPosition = new Vector3(0f, facingLeft ? visualPivotOffsetY : -visualPivotOffsetY, 0f);
+        }
+
+        void Awake()
+        {
+            CacheRefs();
+        }
+
+        void CacheRefs()
+        {
+            if (animator == null) animator = GetComponentInChildren<Animator>();
+            if (visualRenderer == null) visualRenderer = GetComponentInChildren<SpriteRenderer>();
+            if (visualTransform == null && visualRenderer != null) visualTransform = visualRenderer.transform;
+            if (flightPivot == null && visualTransform != null && visualTransform.parent != transform)
+                flightPivot = visualTransform.parent;
+        }
+
+        // Dicek lewat daftar parameter, bukan HasState: HasState butuh Animator yang sudah ter-bind,
+        // dan di frame pertama projectile masih belum ter-bind sehingga hasilnya false.
+        bool HasCollide()
+        {
+            if (hasCollide == null)
+            {
+                hasCollide = false;
+                if (animator != null)
+                {
+                    foreach (var parameter in animator.parameters)
+                    {
+                        if (parameter.type != AnimatorControllerParameterType.Trigger) continue;
+                        if (parameter.name != "Collide") continue;
+
+                        hasCollide = true;
+                        break;
+                    }
+                }
+            }
+
+            return hasCollide.Value;
+        }
+
+        // Kena sesuatu: kapur pecah dulu, baru object-nya hilang.
+        void Consume()
+        {
+            consumed = true;
+
+            if (!HasCollide())
+            {
+                Destroy(gameObject);
+                return;
+            }
+
+            animator.SetTrigger(CollideId);
+            Destroy(gameObject, collideDelay);
         }
 
         void Update()
@@ -47,8 +132,7 @@ namespace SchoolTheTeach.Combat
                 if (target is Health immune && immune.IsInvulnerable) continue;
 
                 target.TakeDamage(new DamageInfo(damage, owner, transform.position, direction * 2f));
-                consumed = true;
-                Destroy(gameObject);
+                Consume();
                 return;
             }
         }
