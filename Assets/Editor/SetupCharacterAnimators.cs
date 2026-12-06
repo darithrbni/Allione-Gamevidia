@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using SchoolTheTeach.Actor;
 using SchoolTheTeach.Character;
 using SchoolTheTeach.Enemy;
+using SchoolTheTeach.Scientia;
 using UnityEditor;
 using UnityEditor.Animations;
 using UnityEditor.SceneManagement;
@@ -18,6 +19,8 @@ namespace SchoolTheTeach.EditorTools
         const string PlayerPrefabFolder = "Assets/Prefabs/Character";
         const string DissolveShaderName = "SchoolTheTeach/SpriteDissolve2D";
         const string DissolveMaterialPath = "Assets/Materials/Mat_EnemyDissolve.mat";
+        // Rasio piksel 1:1 terhadap Background_v4 (32 PPU karakter / 27 PPU efektif latar = 1.185) dibagi faktor tengah DepthArea (0.9) = 1.32.
+        const float CharacterWorldScale = 1.32f;
 
         static readonly Dictionary<string, string> EnemyControllers = new Dictionary<string, string>
         {
@@ -29,6 +32,7 @@ namespace SchoolTheTeach.EditorTools
         [MenuItem("Tools/School the Teach/Setup Character Animators")]
         public static void Setup()
         {
+            AsepriteSetupBuilder.RefreshArizalAndSatpamClips();
             SetupEnemiesInternal();
 
             // Point dimainkan sekali lalu berhenti di pose menunjuk selama tombol ditahan.
@@ -122,15 +126,17 @@ namespace SchoolTheTeach.EditorTools
             TriggerFrom(machine, idle, "Point", "Point");
             TriggerFrom(machine, walk, "Point", "Point");
 
-            // Throw, Dash, dan Think kembali sendiri setelah animasinya habis.
-            // Point tidak: pose bidik ditahan selama tombol serang masih ditekan.
+            // Point diputar sekali saat bubble mengunci target lalu kembali ke Idle.
             BackToIdle(machine, "Throw");
             BackToIdle(machine, "Dash");
+            BackToIdle(machine, "Point");
             ExitTo(machine, "Think", "ThinkIdle");
 
             // ThinkIdle berulang selama ulti masih jalan, baru lepas ke Idle setelah selesai.
+            // Bisa langsung masuk ke Point tepat saat Scientia berakhir dan bubble mengunci target.
             EnsureParameter(controller, "Thinking", AnimatorControllerParameterType.Bool);
             WhenFalse(machine, "ThinkIdle", "Idle", "Thinking");
+            TriggerFrom(machine, FindState(machine, "ThinkIdle"), "Point", "Point");
 
             // Serangan musuh bisa dipicu sambil berjalan, dan harus lepas lagi setelah animasinya habis.
             // Tanpa transisi keluar, musuh yang sekali menyerang akan diam di frame terakhir selamanya.
@@ -201,13 +207,6 @@ namespace SchoolTheTeach.EditorTools
                     if (st != null && clip != null) st.motion = clip;
                 }
             }
-
-            // dash selesai tapi tombol serang masih ditahan: balik ke pose bidik
-            TriggerFrom(machine, FindState(machine, "Dash"), "Point", "Point");
-
-            // dari pose bidik: dash tetap bisa, dan melepas tombol langsung melempar
-            TriggerFrom(machine, FindState(machine, "Point"), "Dash", "Dash");
-            TriggerFrom(machine, FindState(machine, "Point"), "Throw", "Throw");
 
             EditorUtility.SetDirty(controller);
         }
@@ -441,7 +440,7 @@ namespace SchoolTheTeach.EditorTools
             if (renderer != null)
             {
                 renderer.sprite = FirstSprite(controllerName);
-                root.transform.localScale = Vector3.one;
+                root.transform.localScale = new Vector3(CharacterWorldScale, CharacterWorldScale, 1f);
             }
 
             var animator = root.GetComponent<Animator>();
@@ -524,6 +523,23 @@ namespace SchoolTheTeach.EditorTools
 
         static void CreatePlayerPrefab()
         {
+            EnsureFolder(PlayerPrefabFolder);
+            string path = $"{PlayerPrefabFolder}/Player_Arizal.prefab";
+
+            // Prefab sudah ada: ubah langsung lewat PrefabUtility agar aman di batchmode tanpa menimpa referensi.
+            if (AssetDatabase.LoadAssetAtPath<GameObject>(path) != null)
+            {
+                var prefabRoot = PrefabUtility.LoadPrefabContents(path);
+                if (prefabRoot != null)
+                {
+                    ConfigurePlayerComponents(prefabRoot);
+                    PrefabUtility.SaveAsPrefabAsset(prefabRoot, path);
+                    PrefabUtility.UnloadPrefabContents(prefabRoot);
+                    Debug.Log("[Anim] player prefab diperbarui: " + path);
+                    return;
+                }
+            }
+
             var player = Object.FindObjectOfType<CharacterMovement2D>();
             if (player == null)
             {
@@ -532,29 +548,7 @@ namespace SchoolTheTeach.EditorTools
             }
 
             var root = player.gameObject;
-            var renderer = root.GetComponentInChildren<SpriteRenderer>(true);
-
-            if (renderer != null)
-            {
-                renderer.sprite = FirstSprite("Arizal_Animator");
-                renderer.transform.localScale = Vector3.one;
-            }
-
-            // Animator menempel di object yang punya SpriteRenderer, karena clip memakai path kosong
-            if (renderer != null)
-            {
-                var animator = renderer.GetComponent<Animator>();
-                if (animator == null) animator = renderer.gameObject.AddComponent<Animator>();
-                animator.runtimeAnimatorController =
-                    AssetDatabase.LoadAssetAtPath<AnimatorController>($"{ControllerFolder}/Arizal_Animator.controller");
-                animator.applyRootMotion = false;
-
-                if (renderer.GetComponent<ActorAnimator>() == null)
-                    renderer.gameObject.AddComponent<ActorAnimator>();
-            }
-
-            EnsureFolder(PlayerPrefabFolder);
-            string path = $"{PlayerPrefabFolder}/Player_Arizal.prefab";
+            ConfigurePlayerComponents(root);
 
             PrefabUtility.SaveAsPrefabAssetAndConnect(root, path, InteractionMode.AutomatedAction);
 
@@ -565,6 +559,35 @@ namespace SchoolTheTeach.EditorTools
             }
 
             Debug.Log("[Anim] player jadi prefab: " + path);
+        }
+
+        static void ConfigurePlayerComponents(GameObject root)
+        {
+            root.transform.localScale = new Vector3(CharacterWorldScale, CharacterWorldScale, 1f);
+            var renderer = root.GetComponentInChildren<SpriteRenderer>(true);
+
+            if (renderer != null)
+            {
+                renderer.sprite = FirstSprite("Arizal_Animator");
+                renderer.transform.localScale = Vector3.one;
+
+                // Animator menempel di object yang punya SpriteRenderer, karena clip memakai path kosong.
+                var animator = renderer.GetComponent<Animator>();
+                if (animator == null) animator = renderer.gameObject.AddComponent<Animator>();
+                animator.runtimeAnimatorController =
+                    AssetDatabase.LoadAssetAtPath<AnimatorController>($"{ControllerFolder}/Arizal_Animator.controller");
+                animator.applyRootMotion = false;
+
+                if (renderer.GetComponent<ActorAnimator>() == null)
+                    renderer.gameObject.AddComponent<ActorAnimator>();
+            }
+
+            if (root.GetComponent<ScientiaPointFocus>() == null)
+                root.AddComponent<ScientiaPointFocus>();
+
+            Transform orbRing = root.transform.Find("OrbRing");
+            if (orbRing != null)
+                orbRing.localPosition = new Vector3(0f, 1.05f, 0f);
         }
 
         static Material EnsureDissolveMaterial()

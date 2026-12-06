@@ -25,6 +25,7 @@ GameObject:
   - component: {fileID: 1291194247016875831}
   - component: {fileID: 4964750982498919445}
   - component: {fileID: 2183965597410520162}
+  - component: {fileID: 7213786668871431249}
   m_Layer: 0
   m_Name: Player_Arizal
   m_TagString: Untagged
@@ -42,7 +43,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 9.020208, y: -2.1317475, z: 0}
-  m_LocalScale: {x: 0.86516887, y: 0.86516887, z: 1}
+  m_LocalScale: {x: 1.32, y: 1.32, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 8091605241933855375}
@@ -125,6 +126,8 @@ MonoBehaviour:
   horizontalAxis: Horizontal
   verticalAxis: Vertical
   dashKey: 304
+  throwStopDuration: 0.7
+  hitStunDuration: 0.6
 --- !u!70 &1418818602834148261
 CapsuleCollider2D:
   m_ObjectHideFlags: 0
@@ -175,6 +178,8 @@ MonoBehaviour:
   dashDistance: 3
   dashDuration: 0.2
   cooldown: 2
+  dashDustPrefab: {fileID: 5215229245969517203, guid: 45dd3689d15a666c2ab6366896c0d104, type: 3}
+  dustOffset: {x: 0, y: 0.05}
 --- !u!114 &3945745193505220407
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -206,6 +211,7 @@ MonoBehaviour:
   range: 6
   projectileSpeed: 12
   cooldown: 1
+  launchDelay: 0.7
 --- !u!114 &7094671130453846635
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -238,6 +244,7 @@ MonoBehaviour:
   attackKey: 323
   aimIndicator: {fileID: 7094671130453846635}
   minAimLength: 1.5
+  hitStunDuration: 0.6
 --- !u!114 &1283138550513784598
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -335,6 +342,34 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   attack: {fileID: 124025924585611901}
   cheatsheet: {fileID: 0}
+--- !u!114 &7213786668871431249
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1873175385994653430}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 514a5a5536c97e4b795114abe009d09d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  orbRing: {fileID: 0}
+  scientia: {fileID: 0}
+  actorAnimator: {fileID: 0}
+  playerAnimator: {fileID: 0}
+  movement: {fileID: 0}
+  movementInput: {fileID: 0}
+  attackInput: {fileID: 0}
+  health: {fileID: 0}
+  cameraFollow: {fileID: 0}
+  prePointLead: 0.15
+  pointDuration: 1.18
+  slowMotionScale: 0.12
+  zoomOrthoSize: 2.5
+  focusOffset: {x: 0, y: 0.8}
+  zoomInSmoothTime: 0.12
+  zoomOutSmoothTime: 0.18
 --- !u!1 &3108829261317941617
 GameObject:
   m_ObjectHideFlags: 0
@@ -796,7 +831,7 @@ Transform:
   m_GameObject: {fileID: 7814458453082105376}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalPosition: {x: 0, y: 1.05, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []

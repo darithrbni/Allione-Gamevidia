@@ -129,8 +129,8 @@ ScriptedImporter:
     border: {x: 0, y: 0, z: 0, w: 0}
     rect:
       serializedVersion: 2
-      x: 4
-      y: 227
+      x: 71
+      y: 4
       width: 40
       height: 69
     spriteID: 2bd51d2d02f9d81818e679729f04da5a
@@ -141,7 +141,7 @@ ScriptedImporter:
     indices: 
     edges: []
     tessellationDetail: 0
-    uvTransform: {x: 4, y: 227}
+    uvTransform: {x: 71, y: 4}
   - name: Frame_1
     originalName: 
     pivot: {x: 0.375, y: 0.04411765}
@@ -149,8 +149,8 @@ ScriptedImporter:
     border: {x: 0, y: 0, z: 0, w: 0}
     rect:
       serializedVersion: 2
-      x: 4
-      y: 381
+      x: 71
+      y: 158
       width: 40
       height: 68
     spriteID: 335a9cdf53150501892db2c8ca1ee434
@@ -161,7 +161,7 @@ ScriptedImporter:
     indices: 
     edges: []
     tessellationDetail: 0
-    uvTransform: {x: 4, y: 381}
+    uvTransform: {x: 71, y: 158}
   - name: Frame_2
     originalName: 
     pivot: {x: 0.375, y: 0.04411765}
@@ -169,8 +169,8 @@ ScriptedImporter:
     border: {x: 0, y: 0, z: 0, w: 0}
     rect:
       serializedVersion: 2
-      x: 74
-      y: 4
+      x: 71
+      y: 234
       width: 40
       height: 68
     spriteID: bc43e13f46a0551648dae33be4979478
@@ -181,7 +181,7 @@ ScriptedImporter:
     indices: 
     edges: []
     tessellationDetail: 0
-    uvTransform: {x: 74, y: 4}
+    uvTransform: {x: 71, y: 234}
   - name: Frame_3
     originalName: 
     pivot: {x: 0.375, y: 0.04411765}
@@ -189,8 +189,8 @@ ScriptedImporter:
     border: {x: 0, y: 0, z: 0, w: 0}
     rect:
       serializedVersion: 2
-      x: 74
-      y: 80
+      x: 71
+      y: 310
       width: 40
       height: 68
     spriteID: 00db3f580f18c3c4eb35c2a0cf8d366c
@@ -201,7 +201,7 @@ ScriptedImporter:
     indices: 
     edges: []
     tessellationDetail: 0
-    uvTransform: {x: 74, y: 80}
+    uvTransform: {x: 71, y: 310}
   - name: Frame_4
     originalName: 
     pivot: {x: 0.375, y: 0.02941176}
@@ -209,8 +209,8 @@ ScriptedImporter:
     border: {x: 0, y: 0, z: 0, w: 0}
     rect:
       serializedVersion: 2
-      x: 74
-      y: 156
+      x: 71
+      y: 386
       width: 40
       height: 68
     spriteID: b32ab058cfa96918685657e5c7975a29
@@ -221,7 +221,7 @@ ScriptedImporter:
     indices: 
     edges: []
     tessellationDetail: 0
-    uvTransform: {x: 41, y: 141}
+    uvTransform: {x: 38, y: 371}
   - name: Frame_5
     originalName: 
     pivot: {x: 0.375, y: 0.02985074}
@@ -229,8 +229,8 @@ ScriptedImporter:
     border: {x: 0, y: 0, z: 0, w: 0}
     rect:
       serializedVersion: 2
-      x: 122
-      y: 4
+      x: 119
+      y: 232
       width: 40
       height: 67
     spriteID: 96b076a43a9331f72983dba806eda633
@@ -241,7 +241,7 @@ ScriptedImporter:
     indices: 
     edges: []
     tessellationDetail: 0
-    uvTransform: {x: 89, y: -11}
+    uvTransform: {x: 86, y: 217}
   - name: Frame_6
     originalName: 
     pivot: {x: 0.375, y: 0.02941176}
@@ -249,8 +249,8 @@ ScriptedImporter:
     border: {x: 0, y: 0, z: 0, w: 0}
     rect:
       serializedVersion: 2
-      x: 74
-      y: 232
+      x: 119
+      y: 4
       width: 40
       height: 68
     spriteID: 727a42141805c17a8979404c628c8f1a
@@ -261,7 +261,7 @@ ScriptedImporter:
     indices: 
     edges: []
     tessellationDetail: 0
-    uvTransform: {x: 41, y: 217}
+    uvTransform: {x: 86, y: -11}
   - name: Frame_7
     originalName: 
     pivot: {x: 0.375, y: 0.02941176}
@@ -269,8 +269,8 @@ ScriptedImporter:
     border: {x: 0, y: 0, z: 0, w: 0}
     rect:
       serializedVersion: 2
-      x: 74
-      y: 308
+      x: 119
+      y: 80
       width: 40
       height: 68
     spriteID: 1ae5185c8c68c508c8d700062503ed70
@@ -281,7 +281,7 @@ ScriptedImporter:
     indices: 
     edges: []
     tessellationDetail: 0
-    uvTransform: {x: 41, y: 293}
+    uvTransform: {x: 86, y: 65}
   - name: Frame_8
     originalName: 
     pivot: {x: 0.375, y: 0.02985074}
@@ -289,8 +289,8 @@ ScriptedImporter:
     border: {x: 0, y: 0, z: 0, w: 0}
     rect:
       serializedVersion: 2
-      x: 122
-      y: 79
+      x: 119
+      y: 307
       width: 40
       height: 67
     spriteID: e521568cc57ab6ca08344efce46ae493
@@ -301,7 +301,7 @@ ScriptedImporter:
     indices: 
     edges: []
     tessellationDetail: 0
-    uvTransform: {x: 89, y: 64}
+    uvTransform: {x: 86, y: 292}
   - name: Frame_9
     originalName: 
     pivot: {x: 0.375, y: 0.02941176}
@@ -309,8 +309,8 @@ ScriptedImporter:
     border: {x: 0, y: 0, z: 0, w: 0}
     rect:
       serializedVersion: 2
-      x: 74
-      y: 384
+      x: 119
+      y: 156
       width: 40
       height: 68
     spriteID: bd4b959dbe9b9f827b10ae5c2d3bad98
@@ -321,7 +321,7 @@ ScriptedImporter:
     indices: 
     edges: []
     tessellationDetail: 0
-    uvTransform: {x: 41, y: 369}
+    uvTransform: {x: 86, y: 141}
   - name: Frame_10
     originalName: 
     pivot: {x: 0.375, y: 0.045454547}
@@ -329,8 +329,8 @@ ScriptedImporter:
     border: {x: 0, y: 0, z: 0, w: 0}
     rect:
       serializedVersion: 2
-      x: 122
-      y: 154
+      x: 119
+      y: 382
       width: 40
       height: 66
     spriteID: e51313d92f5f2e870a6a29de3ecda81b
@@ -341,7 +341,7 @@ ScriptedImporter:
     indices: 
     edges: []
     tessellationDetail: 0
-    uvTransform: {x: 122, y: 154}
+    uvTransform: {x: 119, y: 382}
   - name: Frame_11
     originalName: 
     pivot: {x: 0.375, y: 0.045454547}
@@ -349,8 +349,8 @@ ScriptedImporter:
     border: {x: 0, y: 0, z: 0, w: 0}
     rect:
       serializedVersion: 2
-      x: 122
-      y: 228
+      x: 167
+      y: 4
       width: 40
       height: 66
     spriteID: d40b525ae7c870ac8b498d2b44b22555
@@ -361,17 +361,17 @@ ScriptedImporter:
     indices: 
     edges: []
     tessellationDetail: 0
-    uvTransform: {x: 122, y: 228}
+    uvTransform: {x: 167, y: 4}
   - name: Frame_12
     originalName: 
-    pivot: {x: 0.24193548, y: 0.046153847}
+    pivot: {x: 0.2586207, y: 0.046153847}
     alignment: 9
     border: {x: 0, y: 0, z: 0, w: 0}
     rect:
       serializedVersion: 2
       x: 4
-      y: 4
-      width: 62
+      y: 331
+      width: 58
       height: 65
     spriteID: b7e5d7dd6dd5feb278570ed543d7c299
     spriteBone: []
@@ -381,18 +381,18 @@ ScriptedImporter:
     indices: 
     edges: []
     tessellationDetail: 0
-    uvTransform: {x: 4, y: 4}
+    uvTransform: {x: 4, y: 331}
   - name: Frame_13
     originalName: 
-    pivot: {x: 0.3409091, y: 0.046153847}
+    pivot: {x: 0.2542373, y: 0.04054054}
     alignment: 9
     border: {x: 0, y: 0, z: 0, w: 0}
     rect:
       serializedVersion: 2
       x: 4
-      y: 154
-      width: 44
-      height: 65
+      y: 4
+      width: 59
+      height: 74
     spriteID: ce6659ea50f95cff7b385d1a4af8aeb5
     spriteBone: []
     spriteOutline: []
@@ -401,18 +401,18 @@ ScriptedImporter:
     indices: 
     edges: []
     tessellationDetail: 0
-    uvTransform: {x: 4, y: 154}
+    uvTransform: {x: 4, y: 4}
   - name: Frame_14
     originalName: 
-    pivot: {x: 0.35714287, y: 0.04347826}
+    pivot: {x: 0.2631579, y: 0.04054054}
     alignment: 9
     border: {x: 0, y: 0, z: 0, w: 0}
     rect:
       serializedVersion: 2
       x: 4
-      y: 77
-      width: 42
-      height: 69
+      y: 86
+      width: 57
+      height: 74
     spriteID: 3302d4e5841a3ad80b5406087bd68ff8
     spriteBone: []
     spriteOutline: []
@@ -421,18 +421,18 @@ ScriptedImporter:
     indices: 
     edges: []
     tessellationDetail: 0
-    uvTransform: {x: 4, y: 77}
+    uvTransform: {x: 4, y: 86}
   - name: Frame_15
     originalName: 
-    pivot: {x: 0.375, y: 0.04347826}
+    pivot: {x: 0.2631579, y: 0.04054054}
     alignment: 9
     border: {x: 0, y: 0, z: 0, w: 0}
     rect:
       serializedVersion: 2
       x: 4
-      y: 304
-      width: 40
-      height: 69
+      y: 168
+      width: 57
+      height: 74
     spriteID: 3c88388ba77dab8289a557aa43f0ca6e
     spriteBone: []
     spriteOutline: []
@@ -441,7 +441,67 @@ ScriptedImporter:
     indices: 
     edges: []
     tessellationDetail: 0
-    uvTransform: {x: 4, y: 304}
+    uvTransform: {x: 4, y: 168}
+  - name: Frame_16
+    originalName: 
+    pivot: {x: 0.2631579, y: 0.04109589}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    rect:
+      serializedVersion: 2
+      x: 4
+      y: 250
+      width: 57
+      height: 73
+    spriteID: ae2edfbd86afcfed8944953d5b09346c
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 4, y: 250}
+  - name: Frame_17
+    originalName: 
+    pivot: {x: 0.35714287, y: 0.04347826}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    rect:
+      serializedVersion: 2
+      x: 4
+      y: 404
+      width: 42
+      height: 69
+    spriteID: 520dd92f4ab5b8bc98bbfe2d91f53f80
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 4, y: 404}
+  - name: Frame_18
+    originalName: 
+    pivot: {x: 0.375, y: 0.04347826}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    rect:
+      serializedVersion: 2
+      x: 71
+      y: 81
+      width: 40
+      height: 69
+    spriteID: adab3f41b95943587874aaa2cded338b
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 71, y: 81}
   spriteSheetImportData: []
   asepriteLayers:
   - layerIndex: 0
@@ -570,7 +630,7 @@ ScriptedImporter:
       cellRect:
         x: 33
         y: 14
-        width: 62
+        width: 58
         height: 65
       spriteId: b7e5d7dd6dd5feb278570ed543d7c299
     - name: Frame_13
@@ -579,8 +639,8 @@ ScriptedImporter:
       cellRect:
         x: 33
         y: 14
-        width: 44
-        height: 65
+        width: 59
+        height: 74
       spriteId: ce6659ea50f95cff7b385d1a4af8aeb5
     - name: Frame_14
       frameIndex: 14
@@ -588,8 +648,8 @@ ScriptedImporter:
       cellRect:
         x: 33
         y: 14
-        width: 42
-        height: 69
+        width: 57
+        height: 74
       spriteId: 3302d4e5841a3ad80b5406087bd68ff8
     - name: Frame_15
       frameIndex: 15
@@ -597,9 +657,36 @@ ScriptedImporter:
       cellRect:
         x: 33
         y: 14
+        width: 57
+        height: 74
+      spriteId: 3c88388ba77dab8289a557aa43f0ca6e
+    - name: Frame_16
+      frameIndex: 16
+      additiveSortOrder: 0
+      cellRect:
+        x: 33
+        y: 14
+        width: 57
+        height: 73
+      spriteId: ae2edfbd86afcfed8944953d5b09346c
+    - name: Frame_17
+      frameIndex: 17
+      additiveSortOrder: 0
+      cellRect:
+        x: 33
+        y: 14
+        width: 42
+        height: 69
+      spriteId: 520dd92f4ab5b8bc98bbfe2d91f53f80
+    - name: Frame_18
+      frameIndex: 18
+      additiveSortOrder: 0
+      cellRect:
+        x: 33
+        y: 14
         width: 40
         height: 69
-      spriteId: 3c88388ba77dab8289a557aa43f0ca6e
+      spriteId: adab3f41b95943587874aaa2cded338b
     linkedCells: []
     parentIndex: -1
   platformSettings:

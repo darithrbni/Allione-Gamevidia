@@ -62,6 +62,15 @@ namespace SchoolTheTeach.EditorTools
             ("Buff Idle", "Buff_Idle", true)
         };
 
+        static readonly (string Tag, string Clip, bool Loop)[] ArizalEffects =
+        {
+            ("Plane", "Plane", true),
+            ("Plane crash", "Plane_Crash", false),
+            ("Orb", "Orb", true),
+            ("Orb Crash", "Orb_Crash", false),
+            ("Glow", "Glow", false)
+        };
+
         static readonly ActorSpec SatpamSpec = new ActorSpec(
             actorName: "Satpam",
             asepritePath: "Assets/Asset/Sprite/Enemy/Satpam.aseprite",
@@ -120,7 +129,9 @@ namespace SchoolTheTeach.EditorTools
             }
 
             if (File.Exists(GuruSpec.asepritePath))
-                ExtractGuruEffects();
+                ExtractEffects(GuruSpec, GuruEffects);
+            if (File.Exists(ArizalSpec.asepritePath))
+                ExtractEffects(ArizalSpec, ArizalEffects);
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
             Debug.Log($"[AsepriteSetup] Selesai mengkonfigurasi {configuredCount}/{specs.Length} karakter Aseprite.");
@@ -132,7 +143,10 @@ namespace SchoolTheTeach.EditorTools
             EnsureFolder(AnimatedRootFolder);
             EnsureFolder(ClipsFolder);
             if (SetupActor(ArizalSpec))
+            {
+                ExtractEffects(ArizalSpec, ArizalEffects);
                 AssetDatabase.SaveAssets();
+            }
         }
 
         [MenuItem("Tools/School the Teach/Setup Guru Effects")]
@@ -145,26 +159,41 @@ namespace SchoolTheTeach.EditorTools
         // Mengekstrak klip karakter dan efek Guru dari Guru.aseprite agar tetap tersinkron.
         public static void RefreshGuruClips()
         {
-            EnsureFolder(AnimatedRootFolder);
-            EnsureFolder(ClipsFolder);
-            ConfigureImporter(GuruSpec.asepritePath);
-            ExtractAndSaveClips(GuruSpec, AssetDatabase.LoadAllAssetsAtPath(GuruSpec.asepritePath));
-            ExtractGuruEffects();
+            RefreshActorAndEffects(GuruSpec, GuruEffects);
         }
 
-        static void ExtractGuruEffects()
+        // Mengekstrak klip karakter dan efek Arizal serta klip Satpam terbaru.
+        public static void RefreshArizalAndSatpamClips()
         {
-            var source = AssetDatabase.LoadAllAssetsAtPath(GuruSpec.asepritePath).OfType<AnimationClip>();
-            foreach (var effect in GuruEffects)
+            RefreshActorAndEffects(ArizalSpec, ArizalEffects);
+            RefreshActorAndEffects(SatpamSpec, null);
+        }
+
+        static void RefreshActorAndEffects(ActorSpec spec, (string Tag, string Clip, bool Loop)[] effects)
+        {
+            if (!File.Exists(spec.asepritePath)) return;
+
+            EnsureFolder(AnimatedRootFolder);
+            EnsureFolder(ClipsFolder);
+            ConfigureImporter(spec.asepritePath);
+            ExtractAndSaveClips(spec, AssetDatabase.LoadAllAssetsAtPath(spec.asepritePath));
+            if (effects != null)
+                ExtractEffects(spec, effects);
+        }
+
+        static void ExtractEffects(ActorSpec spec, (string Tag, string Clip, bool Loop)[] effects)
+        {
+            var source = AssetDatabase.LoadAllAssetsAtPath(spec.asepritePath).OfType<AnimationClip>();
+            foreach (var effect in effects)
             {
                 var clip = source.FirstOrDefault(candidate => string.Equals(candidate.name, effect.Tag, StringComparison.OrdinalIgnoreCase));
                 if (clip == null)
                 {
-                    Debug.LogWarning($"[AsepriteSetup] Tag efek Guru belum ditemukan: {effect.Tag}");
+                    Debug.LogWarning($"[AsepriteSetup] Tag efek {spec.ActorName} belum ditemukan: {effect.Tag}");
                     continue;
                 }
 
-                SaveNormalizedClip(clip, $"{ClipsFolder}/Guru_{effect.Clip}.anim", effect.Loop);
+                SaveNormalizedClip(clip, $"{ClipsFolder}/{spec.ActorName}_{effect.Clip}.anim", effect.Loop);
             }
         }
 
