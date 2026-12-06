@@ -17,6 +17,7 @@ namespace SchoolTheTeach.Enemy
         public HealthComponent Health { get; private set; }
 
         public bool Aware { get; private set; }
+        public Transform Target => target;
 
         /// <summary>True selama musuh diam untuk ancang-ancang atau setelah menyerang. Dipakai animator.</summary>
         public bool IsHolding => ctx != null && Time.time < ctx.HoldUntil;
@@ -205,7 +206,10 @@ namespace SchoolTheTeach.Enemy
 
         void OnDied()
         {
+            if (ctx != null) ctx.HoldUntil = -999f;
             Motor.SetMoveInput(Vector2.zero);
+            foreach (var col in GetComponentsInChildren<Collider2D>())
+                col.enabled = false;
             Destroy(gameObject, deathDelay);
         }
     }
