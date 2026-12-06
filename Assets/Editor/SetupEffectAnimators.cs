@@ -44,17 +44,66 @@ namespace SchoolTheTeach.EditorTools
 
             EditPrefab(ChalkPrefabPath, root =>
             {
-                var animator = root.GetComponent<Animator>();
-                if (animator == null) animator = root.AddComponent<Animator>();
+                root.transform.localScale = Vector3.one;
+                root.transform.localRotation = Quaternion.identity;
+
+                Material preservedMaterial = null;
+                var rootRenderer = root.GetComponent<SpriteRenderer>();
+                if (rootRenderer != null)
+                {
+                    preservedMaterial = rootRenderer.sharedMaterial;
+                    Object.DestroyImmediate(rootRenderer, true);
+                }
+
+                var rootAnimator = root.GetComponent<Animator>();
+                if (rootAnimator != null)
+                    Object.DestroyImmediate(rootAnimator, true);
+
+                Transform flightPivot = root.transform.Find("FlightPivot");
+                if (flightPivot == null)
+                {
+                    var pivotGo = new GameObject("FlightPivot");
+                    flightPivot = pivotGo.transform;
+                    flightPivot.SetParent(root.transform, false);
+                }
+                flightPivot.localPosition = new Vector3(0f, 1.15f, 0f);
+                flightPivot.localRotation = Quaternion.identity;
+                flightPivot.localScale = Vector3.one;
+
+                Transform visual = flightPivot.Find("Visual");
+                if (visual == null)
+                {
+                    var visualGo = new GameObject("Visual");
+                    visual = visualGo.transform;
+                    visual.SetParent(flightPivot, false);
+                }
+                visual.localPosition = new Vector3(0f, -1.26f, 0f);
+                visual.localRotation = Quaternion.identity;
+                visual.localScale = Vector3.one;
+
+                var renderer = visual.GetComponent<SpriteRenderer>();
+                if (renderer == null) renderer = visual.gameObject.AddComponent<SpriteRenderer>();
+                if (preservedMaterial != null) renderer.sharedMaterial = preservedMaterial;
+                renderer.sortingOrder = 3;
+                renderer.color = Color.white;
+                renderer.sprite = FirstSprite("Guru_Chalk_Idle");
+
+                var animator = visual.GetComponent<Animator>();
+                if (animator == null) animator = visual.gameObject.AddComponent<Animator>();
                 animator.runtimeAnimatorController = controller;
                 animator.applyRootMotion = false;
 
-                // warna aslinya kuning placeholder, animasinya sudah punya warna sendiri
-                var renderer = root.GetComponentInChildren<SpriteRenderer>(true);
-                if (renderer != null)
+                var projectile = root.GetComponent<SchoolTheTeach.Combat.Projectile>();
+                if (projectile != null)
                 {
-                    renderer.color = Color.white;
-                    renderer.sprite = FirstSprite("Guru_Chalk_Idle");
+                    var so = new SerializedObject(projectile);
+                    so.FindProperty("collideDelay").floatValue = 0.32f;
+                    so.FindProperty("flightPivot").objectReferenceValue = flightPivot;
+                    so.FindProperty("visualTransform").objectReferenceValue = visual;
+                    so.FindProperty("visualRenderer").objectReferenceValue = renderer;
+                    so.FindProperty("visualHeight").floatValue = 1.15f;
+                    so.FindProperty("visualPivotOffsetY").floatValue = 1.26f;
+                    so.ApplyModifiedPropertiesWithoutUndo();
                 }
             });
 

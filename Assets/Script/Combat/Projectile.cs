@@ -11,7 +11,14 @@ namespace SchoolTheTeach.Combat
         [SerializeField] float depthTolerance = 0.6f;
 
         [Tooltip("Jeda sebelum object dihapus setelah animasi pecah dimainkan.")]
-        [SerializeField] float collideDelay = 0.3f;
+        [SerializeField] float collideDelay = 0.32f;
+
+        [Header("Visual 2.5D")]
+        [SerializeField] Transform flightPivot;
+        [SerializeField] Transform visualTransform;
+        [SerializeField] SpriteRenderer visualRenderer;
+        [SerializeField] float visualHeight = 1.15f;
+        [SerializeField] float visualPivotOffsetY = 1.26f;
 
         static readonly int CollideId = Animator.StringToHash("Collide");
 
@@ -26,16 +33,43 @@ namespace SchoolTheTeach.Combat
 
         public void Launch(Vector2 dir, GameObject source, float amount)
         {
-            direction = dir.normalized;
+            CacheRefs();
+            direction = dir.sqrMagnitude > 0.0001f ? dir.normalized : Vector2.right;
             owner = source;
             damage = amount;
             dieAt = Time.time + lifetime;
-            transform.right = direction;
+            transform.rotation = Quaternion.identity;
+
+            bool facingLeft = direction.x < 0f;
+            if (flightPivot != null)
+            {
+                flightPivot.localPosition = new Vector3(0f, visualHeight, 0f);
+                flightPivot.right = direction;
+            }
+            else
+            {
+                transform.right = direction;
+            }
+
+            if (visualRenderer != null)
+                visualRenderer.flipY = facingLeft;
+
+            if (visualTransform != null && visualTransform != transform)
+                visualTransform.localPosition = new Vector3(0f, facingLeft ? visualPivotOffsetY : -visualPivotOffsetY, 0f);
         }
 
         void Awake()
         {
-            animator = GetComponentInChildren<Animator>();
+            CacheRefs();
+        }
+
+        void CacheRefs()
+        {
+            if (animator == null) animator = GetComponentInChildren<Animator>();
+            if (visualRenderer == null) visualRenderer = GetComponentInChildren<SpriteRenderer>();
+            if (visualTransform == null && visualRenderer != null) visualTransform = visualRenderer.transform;
+            if (flightPivot == null && visualTransform != null && visualTransform.parent != transform)
+                flightPivot = visualTransform.parent;
         }
 
         // Dicek lewat daftar parameter, bukan HasState: HasState butuh Animator yang sudah ter-bind,

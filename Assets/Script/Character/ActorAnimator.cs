@@ -56,6 +56,7 @@ namespace SchoolTheTeach.Character
         bool hasThinkingParam;
         int lastHealth;
         SpriteRenderer sprite;
+        HealthComponent enemyHealth;
 
         void Awake()
         {
@@ -69,6 +70,7 @@ namespace SchoolTheTeach.Character
             if (scientia == null) scientia = GetComponentInParent<ScientiaAbility>();
             if (aimInput == null) aimInput = GetComponentInParent<PlayerAttackInput>();
             if (brain == null) brain = GetComponentInParent<EnemyBrain>();
+            enemyHealth = GetComponentInParent<HealthComponent>();
 
             sprite = GetComponent<SpriteRenderer>();
 
@@ -87,7 +89,7 @@ namespace SchoolTheTeach.Character
             }
 
             // Musuh memakai HealthComponent, bukan Health, jadi kematiannya lewat EnemyBrain.
-            if (brain != null && brain.Health != null) brain.Health.Died += OnBrainDied;
+            if (enemyHealth != null) enemyHealth.Died += OnBrainDied;
         }
 
         // Dibaca di Start, karena OnEnable bisa jalan sebelum Health.Awake mengisi darah awal.
@@ -104,7 +106,7 @@ namespace SchoolTheTeach.Character
                 health.Died -= OnDied;
             }
 
-            if (brain != null && brain.Health != null) brain.Health.Died -= OnBrainDied;
+            if (enemyHealth != null) enemyHealth.Died -= OnBrainDied;
         }
 
         // HealthChanged juga terpicu saat heal, jadi animasi kena hit hanya untuk darah yang turun.
@@ -159,10 +161,28 @@ namespace SchoolTheTeach.Character
             return 0f;
         }
 
-        // Badan mengikuti arah bidik selama menahan tombol serang.
+        // Badan mengikuti arah bidik selama menahan tombol serang, dan musuh menghadap target/gerak.
         void LateUpdate()
         {
-            if (sprite == null || aimInput == null || !aimInput.IsAiming) return;
+            if (sprite == null) return;
+
+            if (brain != null)
+            {
+                if (enemyHealth != null && !enemyHealth.IsAlive) return;
+
+                float lookX = 0f;
+                if (brain.Target != null && (brain.IsHolding || brain.Aware))
+                    lookX = brain.Target.position.x - transform.position.x;
+                else if (motor != null && Mathf.Abs(motor.MoveInput.x) > 0.05f)
+                    lookX = motor.MoveInput.x;
+
+                if (Mathf.Abs(lookX) > 0.05f)
+                    sprite.flipX = spriteFacesRight ? lookX < 0f : lookX > 0f;
+
+                return;
+            }
+
+            if (aimInput == null || !aimInput.IsAiming) return;
 
             float x = aimInput.AimDirection.x;
             if (Mathf.Abs(x) < 0.01f) return;
@@ -173,6 +193,7 @@ namespace SchoolTheTeach.Character
         void Update()
         {
             if (animator == null) return;
+            if (enemyHealth != null && !enemyHealth.IsAlive) return;
 
             animator.SetFloat(SpeedId, CurrentSpeed());
 
