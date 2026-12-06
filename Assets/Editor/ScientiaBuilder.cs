@@ -30,7 +30,6 @@ namespace SchoolTheTeach.EditorTools
             RectTransform root = CreateRect("TriviaPanel", canvas.transform);
             Stretch(root, 0f);
             TriviaPanel panel = root.gameObject.AddComponent<TriviaPanel>();
-            root.GetComponent<CanvasGroup>().alpha = 0f; // tersembunyi saat edit, muncul sendiri saat Play
 
             Image dimmer = CreateImage("Dimmer", root, new Color(0.05f, 0.07f, 0.16f, 0.45f));
             Stretch(dimmer.rectTransform, 0f);
@@ -74,6 +73,8 @@ namespace SchoolTheTeach.EditorTools
                 ("timerFill", timerFill),
                 ("timerText", timerText));
 
+            // Nonaktif supaya tidak menutupi Game view; aktifkan untuk mengedit. Saat Play panel menyalakan dirinya sendiri.
+            root.gameObject.SetActive(false);
             Undo.RegisterCreatedObjectUndo(root.gameObject, "Create Scientia UI");
             Selection.activeGameObject = root.gameObject;
         }

@@ -3,7 +3,7 @@ using UnityEngine;
 /// <summary>
 /// Membaca input pemain lalu meneruskannya ke komponen gerak:
 /// - WASD / tombol panah / analog gamepad -> CharacterMovement2D (jalan)
-/// - Tombol dash (default Left Shift)     -> CharacterDash2D (opsional)
+/// - Tombol dash (default Shift kiri/kanan) -> CharacterDash2D (opsional)
 /// Hanya dipasang di Player.
 /// </summary>
 [RequireComponent(typeof(CharacterMovement2D))]
@@ -15,7 +15,8 @@ public class PlayerMovementInput : MonoBehaviour
     [SerializeField] private string verticalAxis = "Vertical";
 
     [Header("Dash (butuh komponen CharacterDash2D)")]
-    [SerializeField] private KeyCode dashKey = KeyCode.LeftShift;
+    [Tooltip("Tombol mana pun di daftar ini memicu dash.")]
+    [SerializeField] private KeyCode[] dashKeys = { KeyCode.LeftShift, KeyCode.RightShift };
 
     [Header("Lempar")]
     [SerializeField, Min(0f)] private float throwStopDuration = 0.70f;
@@ -120,7 +121,18 @@ public class PlayerMovementInput : MonoBehaviour
 
     private void HandleDashInput()
     {
-        if (dash != null && Input.GetKeyDown(dashKey) && dash.TryDash())
+        if (dash != null && IsDashKeyPressed() && dash.TryDash())
             throwLockUntil = 0f;
+    }
+
+    private bool IsDashKeyPressed()
+    {
+        foreach (KeyCode key in dashKeys)
+        {
+            if (Input.GetKeyDown(key))
+                return true;
+        }
+
+        return false;
     }
 }

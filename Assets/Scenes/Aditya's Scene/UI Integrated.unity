@@ -3648,6 +3648,10 @@ MonoBehaviour:
   wrongColor: {r: 1, g: 0.45, b: 0.45, a: 1}
   timerFullColor: {r: 0.4, g: 0.85, b: 1, a: 1}
   timerEmptyColor: {r: 1, g: 0.35, b: 0.35, a: 1}
+  openDuration: 0.35
+  closeDuration: 0.25
+  nextQuestionDelay: 0.25
+  shakeStrength: 14
   warningTime: 3
 --- !u!225 &1016452706
 CanvasGroup:
@@ -3657,7 +3661,7 @@ CanvasGroup:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1016452703}
   m_Enabled: 1
-  m_Alpha: 0
+  m_Alpha: 1
   m_Interactable: 1
   m_BlocksRaycasts: 1
   m_IgnoreParentGroups: 0
