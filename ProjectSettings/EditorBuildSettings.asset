@@ -6,6 +6,15 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/Scenes/Vierza's Scene/UI Integrated.unity
-    guid: 09d8e3e455955d74e9db8cd4604cc2f9
+    path: Assets/Scenes/Build Scene/Main Menu.unity
+    guid: 8cf59ef0a8500da42af96e8a09024e02
+  - enabled: 1
+    path: Assets/Scenes/Build Scene/Narrative Prologue.unity
+    guid: 4c8443a55c20d9b4fb1f9ddf90855acd
+  - enabled: 1
+    path: Assets/Scenes/Build Scene/Study Room.unity
+    guid: 6178e06271dc74d46a024fa70f9bf71d
+  - enabled: 1
+    path: Assets/Scenes/Build Scene/Gameplay.unity
+    guid: 759adfc05fd35684a8a1b62678821212
   m_configObjects: {}
