@@ -17,8 +17,14 @@ public class PlayerAttackInput : MonoBehaviour
     [Tooltip("Panjang panah saat kursor paling dekat. Panah memanjang mengikuti jarak kursor sampai batas ProjectileAttack.Range.")]
     [SerializeField, Min(0.1f)] private float minAimLength = 1.5f;
 
+    [Tooltip("Lama input serang dikunci saat terkena hit (selaras Arizal_TakeHit = 0.60s).")]
+    [SerializeField, Min(0f)] private float hitStunDuration = 0.60f;
+
     private ProjectileAttack attack;
+    private Health health;
     private Camera mainCamera;
+    private int lastHealth;
+    private float hitStunUntil;
     private bool aimCancelled;
 
     /// <summary>True selama tombol serang ditahan. Dipakai animator untuk pose membidik.</summary>
@@ -30,14 +36,30 @@ public class PlayerAttackInput : MonoBehaviour
     private void Awake()
     {
         attack = GetComponent<ProjectileAttack>();
+        health = GetComponent<Health>();
         mainCamera = Camera.main;
 
         if (aimIndicator == null)
             aimIndicator = GetComponentInChildren<AimIndicator>();
     }
 
+    private void Start()
+    {
+        if (health != null)
+            lastHealth = health.CurrentHealth;
+    }
+
+    private void OnEnable()
+    {
+        if (health != null)
+            health.HealthChanged += OnHealthChanged;
+    }
+
     private void Update()
     {
+        if ((health != null && health.IsDead) || Time.time < hitStunUntil)
+            return;
+
         // Tekan lagi setelah batal berarti mulai bidik baru.
         if (Input.GetKeyDown(attackKey)) aimCancelled = false;
 
@@ -68,8 +90,28 @@ public class PlayerAttackInput : MonoBehaviour
     // Saat komponen ini dimatikan (mis. ketika cutscene/dialog), panah ikut disembunyikan.
     private void OnDisable()
     {
+        if (health != null)
+            health.HealthChanged -= OnHealthChanged;
+
+        hitStunUntil = 0f;
         IsAiming = false;
         HideAim();
+    }
+
+    private void OnHealthChanged()
+    {
+        if (health == null)
+            return;
+
+        int now = health.CurrentHealth;
+        bool hurt = now < lastHealth;
+        lastHealth = now;
+
+        if (!hurt || hitStunDuration <= 0f)
+            return;
+
+        CancelAim();
+        hitStunUntil = Time.time + hitStunDuration;
     }
 
     // Panah memanjang mengikuti jarak kursor, jadi kelihatan seberapa jauh arah bidik saat ini.

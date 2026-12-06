@@ -50,13 +50,26 @@ namespace SchoolTheTeach.Character
 
         bool wasAttacking;
         bool wasDashing;
-        bool wasAiming;
         bool wasThinking;
         bool wasDead;
         bool hasThinkingParam;
         int lastHealth;
         SpriteRenderer sprite;
         HealthComponent enemyHealth;
+
+        /// <summary>Memicu animasi menunjuk sekali, dipakai saat Wonder Orb mengunci target.</summary>
+        public void TriggerPoint()
+        {
+            if (animator == null || wasDead) return;
+            animator.SetTrigger(PointId);
+        }
+
+        /// <summary>Mengubah arah hadap sprite ke horizontalX tanpa bergantung pada tombol gerak.</summary>
+        public void FaceDirection(float horizontalX)
+        {
+            if (sprite == null || Mathf.Abs(horizontalX) < 0.01f) return;
+            sprite.flipX = spriteFacesRight ? horizontalX < 0f : horizontalX > 0f;
+        }
 
         void Awake()
         {
@@ -88,6 +101,9 @@ namespace SchoolTheTeach.Character
                 health.Died += OnDied;
             }
 
+            if (attack != null)
+                attack.Attacked += OnAttacked;
+
             // Musuh memakai HealthComponent, bukan Health, jadi kematiannya lewat EnemyBrain.
             if (enemyHealth != null) enemyHealth.Died += OnBrainDied;
         }
@@ -106,7 +122,17 @@ namespace SchoolTheTeach.Character
                 health.Died -= OnDied;
             }
 
+            if (attack != null)
+                attack.Attacked -= OnAttacked;
+
             if (enemyHealth != null) enemyHealth.Died -= OnBrainDied;
+        }
+
+        void OnAttacked(Vector2 _)
+        {
+            if (animator == null || wasDead) return;
+            if (scientia != null && scientia.IsActive) return;
+            animator.SetTrigger(ThrowId);
         }
 
         // HealthChanged juga terpicu saat heal, jadi animasi kena hit hanya untuk darah yang turun.
@@ -203,22 +229,11 @@ namespace SchoolTheTeach.Character
             // Ulti menang atas pose bidik: aim dibatalkan tanpa melempar.
             if (thinking && aimInput != null) aimInput.CancelAim();
 
-            // membidik: pose Point, tapi dash tetap menang. Setelah dash selesai kembali ke Point.
-            bool aiming = aimInput != null && aimInput.IsAiming;
             bool dashing = dash != null && dash.IsDashing;
 
             if (dashing && !wasDashing) animator.SetTrigger(DashId);
 
-            if (aiming && !wasAiming) animator.SetTrigger(PointId);
-
-            // dash baru saja selesai dan tombol serang masih ditahan: balik ke pose bidik
-            if (aiming && wasDashing && !dashing) animator.SetTrigger(PointId);
-
-            // Bidik yang batal karena ulti tidak boleh berubah jadi lemparan.
-            if (!aiming && wasAiming && attack != null && !thinking) animator.SetTrigger(ThrowId);
-
             wasDashing = dashing;
-            wasAiming = aiming;
 
             // sekali saja per aktivasi, kalau tidak trigger-nya menahan state Think selamanya
             if (thinking && !wasThinking) animator.SetTrigger(ThinkId);

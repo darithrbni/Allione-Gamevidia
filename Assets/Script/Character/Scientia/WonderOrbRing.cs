@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using SchoolTheTeach.Combat;
 using UnityEngine;
@@ -38,6 +39,9 @@ namespace SchoolTheTeach.Scientia
         private bool canFire = true;
         private float nextFireTime;
         private int firedThisVolley;
+
+        /// <summary>Dipanggil sekali per volley saat orb pertama mengunci target.</summary>
+        public event Action<Vector2> TargetLocked;
 
         // ------------------------------------------------------------------
         // API publik
@@ -134,11 +138,18 @@ namespace SchoolTheTeach.Scientia
 
             // Bergiliran ke musuh terdekat, terdekat kedua, dan seterusnya, supaya damage tersebar.
             OrbTarget target = targets[firedThisVolley % targets.Count];
+            bool isFirstInVolley = firedThisVolley == 0;
             firedThisVolley++;
 
             WonderOrb orb = orbs[0];
             orbs.RemoveAt(0);
+            if (orbs.Count == 0)
+                firedThisVolley = 0;
+
             orb.Launch(target, transform.position);
+
+            if (isFirstInVolley)
+                TargetLocked?.Invoke(target.AimPoint);
         }
 
         private void CollectTargets(Vector2 center)
