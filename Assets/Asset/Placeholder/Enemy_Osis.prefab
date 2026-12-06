@@ -212,6 +212,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   scanInterval: 0.5
+  holdDuration: 0.7
+  buffGlowPrefab: {fileID: 899882747999029503, guid: b1cf8fc006217c5488fef56eaeff2ba6, type: 3}
+  glowOffset: {x: 0, y: 1.25}
+  buffTint: {r: 0.35, g: 1, b: 0.55, a: 1}
 --- !u!114 &3017991084270678066
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -16,6 +16,8 @@ namespace SchoolTheTeach.Actor
         HealthComponent enemyHealth;
         Health playerHealth;
         MaterialPropertyBlock block;
+        Color activeFlashColor;
+        float activeFlashDuration;
         int lastPlayerHealth;
         float flashUntil = -1f;
 
@@ -23,6 +25,8 @@ namespace SchoolTheTeach.Actor
         {
             if (spriteRenderer == null) spriteRenderer = GetComponentInChildren<SpriteRenderer>();
             block = new MaterialPropertyBlock();
+            activeFlashColor = flashColor;
+            activeFlashDuration = Mathf.Max(0.01f, flashDuration);
 
             if (flashMaterial != null && spriteRenderer != null)
             {
@@ -69,9 +73,13 @@ namespace SchoolTheTeach.Actor
             lastPlayerHealth = current;
         }
 
-        public void TriggerFlash()
+        public void TriggerFlash() => TriggerFlash(flashColor, flashDuration);
+
+        public void TriggerFlash(Color color, float duration)
         {
-            flashUntil = Time.time + flashDuration;
+            activeFlashColor = color;
+            activeFlashDuration = Mathf.Max(0.01f, duration);
+            flashUntil = Time.time + activeFlashDuration;
             ApplyFlash(1f);
         }
 
@@ -86,7 +94,7 @@ namespace SchoolTheTeach.Actor
                 return;
             }
 
-            float remaining = Mathf.Clamp01((flashUntil - Time.time) / flashDuration);
+            float remaining = Mathf.Clamp01((flashUntil - Time.time) / activeFlashDuration);
             ApplyFlash(remaining);
         }
 
@@ -97,7 +105,7 @@ namespace SchoolTheTeach.Actor
 
             spriteRenderer.GetPropertyBlock(block);
             block.SetFloat(FlashAmountId, amount);
-            block.SetColor(FlashColorId, flashColor);
+            block.SetColor(FlashColorId, activeFlashColor);
             spriteRenderer.SetPropertyBlock(block);
         }
     }
