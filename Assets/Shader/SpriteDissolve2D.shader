@@ -14,6 +14,9 @@ Shader "SchoolTheTeach/SpriteDissolve2D"
         _NoiseStrength ("Noise Strength", Range(0, 0.5)) = 0.22
         _EdgeWidth ("Edge Width", Range(0, 0.25)) = 0.09
         _EdgeColor ("Edge Color", Color) = (1, 0.94, 0.78, 1)
+
+        _FlashAmount ("Hit Flash", Range(0, 1)) = 0
+        _FlashColor ("Hit Flash Color", Color) = (1, 1, 1, 1)
     }
 
     SubShader
@@ -56,6 +59,8 @@ Shader "SchoolTheTeach/SpriteDissolve2D"
         float _NoiseStrength;
         float _EdgeWidth;
         float4 _EdgeColor;
+        float _FlashAmount;
+        float4 _FlashColor;
 
         Varyings UnlitVertex(Attributes v)
         {
@@ -78,21 +83,24 @@ Shader "SchoolTheTeach/SpriteDissolve2D"
         half4 UnlitFragment(Varyings i) : SV_Target
         {
             half4 mainTex = i.color * SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, i.uv);
-            if (_DissolveProgress <= 0.0001) return mainTex;
+            if (_DissolveProgress > 0.0001)
+            {
+                float2 uvMin = _SpriteUvBounds.xz;
+                float2 uvSpan = max(float2(0.0001, 0.0001), _SpriteUvBounds.yw - uvMin);
+                float2 localUV = saturate((i.uv - uvMin) / uvSpan);
 
-            float2 uvMin = _SpriteUvBounds.xz;
-            float2 uvSpan = max(float2(0.0001, 0.0001), _SpriteUvBounds.yw - uvMin);
-            float2 localUV = saturate((i.uv - uvMin) / uvSpan);
+                float2 cell = floor(localUV * max(_PixelGrid.xy, float2(1.0, 1.0)));
+                float n = frac(sin(dot(cell, float2(127.1, 311.7))) * 43758.5453);
 
-            float2 cell = floor(localUV * max(_PixelGrid.xy, float2(1.0, 1.0)));
-            float n = frac(sin(dot(cell, float2(127.1, 311.7))) * 43758.5453);
+                float metric = localUV.y + (n - 0.5) * _NoiseStrength;
+                float threshold = lerp(-_NoiseStrength * 0.5 - _EdgeWidth, 1.0 + _NoiseStrength * 0.5 + _EdgeWidth, _DissolveProgress);
+                if (metric < threshold) discard;
 
-            float metric = localUV.y + (n - 0.5) * _NoiseStrength;
-            float threshold = lerp(-_NoiseStrength * 0.5 - _EdgeWidth, 1.0 + _NoiseStrength * 0.5 + _EdgeWidth, _DissolveProgress);
-            if (metric < threshold) discard;
+                float edgeMask = 1.0 - smoothstep(threshold, threshold + max(_EdgeWidth, 0.001), metric);
+                mainTex.rgb = lerp(mainTex.rgb, (half3)_EdgeColor.rgb, (half)(edgeMask * 0.85));
+            }
 
-            float edgeMask = 1.0 - smoothstep(threshold, threshold + max(_EdgeWidth, 0.001), metric);
-            mainTex.rgb = lerp(mainTex.rgb, (half3)_EdgeColor.rgb, (half)(edgeMask * 0.85));
+            mainTex.rgb = lerp(mainTex.rgb, (half3)_FlashColor.rgb, (half)saturate(_FlashAmount));
             return mainTex;
         }
         ENDHLSL

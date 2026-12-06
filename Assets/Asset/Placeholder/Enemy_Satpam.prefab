@@ -22,6 +22,7 @@ GameObject:
   - component: {fileID: 6052302429995277779}
   - component: {fileID: 6563235287572885349}
   - component: {fileID: 4422265057520756668}
+  - component: {fileID: 1591140141966709455}
   m_Layer: 0
   m_Name: Enemy_Satpam
   m_TagString: Untagged
@@ -64,7 +65,7 @@ SpriteRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: a97c105638bdf8b4a8650670310a4cd3, type: 2}
+  - {fileID: 2100000, guid: cae229e5aedc1e585ac5c564fa80e3fd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -334,3 +335,19 @@ MonoBehaviour:
   animator: {fileID: 3547390999784777764}
   dissolveMaterial: {fileID: 2100000, guid: cae229e5aedc1e585ac5c564fa80e3fd, type: 2}
   dissolveDuration: 0.6
+--- !u!114 &1591140141966709455
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2399184644881514510}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2a701ae0986843f74a3ec3098eb5c869, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  spriteRenderer: {fileID: 9208723477573088945}
+  flashMaterial: {fileID: 2100000, guid: cae229e5aedc1e585ac5c564fa80e3fd, type: 2}
+  flashDuration: 0.07
+  flashColor: {r: 1, g: 1, b: 1, a: 1}

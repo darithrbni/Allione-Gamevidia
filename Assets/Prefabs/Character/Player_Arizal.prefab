@@ -26,6 +26,7 @@ GameObject:
   - component: {fileID: 4964750982498919445}
   - component: {fileID: 2183965597410520162}
   - component: {fileID: 7213786668871431249}
+  - component: {fileID: 1440757239302080426}
   m_Layer: 0
   m_Name: Player_Arizal
   m_TagString: Untagged
@@ -370,6 +371,22 @@ MonoBehaviour:
   focusOffset: {x: 0, y: 0.8}
   zoomInSmoothTime: 0.12
   zoomOutSmoothTime: 0.18
+--- !u!114 &1440757239302080426
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1873175385994653430}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2a701ae0986843f74a3ec3098eb5c869, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  spriteRenderer: {fileID: 3124533673845939915}
+  flashMaterial: {fileID: 2100000, guid: f51b1fd021cf62e37bd607a6d2e5f8cc, type: 2}
+  flashDuration: 0.07
+  flashColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!1 &3108829261317941617
 GameObject:
   m_ObjectHideFlags: 0
@@ -728,7 +745,7 @@ SpriteRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: a97c105638bdf8b4a8650670310a4cd3, type: 2}
+  - {fileID: 2100000, guid: f51b1fd021cf62e37bd607a6d2e5f8cc, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
