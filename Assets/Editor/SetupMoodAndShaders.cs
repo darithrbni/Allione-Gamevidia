@@ -66,7 +66,7 @@ namespace SchoolTheTeach.EditorTools
             if (chase == null) chase = root.AddComponent<ChaseBehaviour>();
 
             var so = new SerializedObject(chase);
-            so.FindProperty("stopMargin").floatValue = 0.85f;
+            so.FindProperty("stopMargin").floatValue = 0.55f;
             so.ApplyModifiedPropertiesWithoutUndo();
 
             PrefabUtility.SaveAsPrefabAsset(root, guruPrefabPath);

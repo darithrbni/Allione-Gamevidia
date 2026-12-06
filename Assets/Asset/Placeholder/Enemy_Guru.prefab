@@ -351,4 +351,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 07b397fb86a437d478913a2c38b20c01, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  stopMargin: 0.85
+  stopMargin: 0.55
