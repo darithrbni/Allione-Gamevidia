@@ -159,7 +159,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2bff7beaaaa5fd44f90947276e6e44d8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  damage: 150
+  damage: 400
   knockback: 2
   burstSpeed: 5
   maxSpeed: 16

@@ -17,25 +17,78 @@ MonoBehaviour:
   hoverSprite: {fileID: 21300000, guid: f8fb08a689d452643a8eedc14ededbe4, type: 3}
   openSprite: {fileID: 21300000, guid: f4965fc927f37904d947e71c39740148, type: 3}
   spreads:
-  - leftPage: Ilmu kimia di tingkat Sekolah Menengah Atas (SMA) merupakan cabang
-      ilmu pengetahuan alam yang mempelajari susunan, struktur, sifat, serta perubahan
-      materi beserta energi yang menyertainya. Pada tahap awal pembelajaran, siswa
-      diajak untuk memahami dunia mikroskopis yang tidak kasatmata melalui pengenalan
-      struktur atom, mulai dari perkembangan teori atom Dalton, Thomson, Rutherford,
-      Bohr, hingga model mekanika kuantum modern.
-    rightPage: Dari struktur atom tersebut, pembahasan berlanjut pada bagaimana atom-atom
-      saling berinteraksi membentuk ikatan kimia demi mencapai kestabilan konfigurasi
-      gas mulia. Siswa mempelajari perbedaan mendasar antara ikatan ion yang terjadi
-      akibat serah terima elektron antara unsur logam dan nonlogam, ikatan kovalen
-      yang melibatkan pemakaian bersama pasangan elektron, hingga ikatan logam yang
-      membentuk lautan elektron bebas.
-  - leftPage: Setelah mengenal sifat dan struktur senyawa, kimia SMA masuk ke ranah
-      kuantitatif melalui konsep mol dan stoikiometri. Konsep mol berperan sebagai
-      jembatan penghitung yang menghubungkan massa zat, jumlah partikel, volume gas
-      pada berbagai kondisi suhu dan tekanan, serta konsentrasi larutan seperti molaritas.
-    rightPage: Di tingkat kelas yang lebih tinggi, fokus pembelajaran bergeser pada
-      dinamika energi dan kecepatan perubahan kimia melalui termokimia serta laju
-      reaksi. Dalam termokimia, perubahan entalpi ($\Delta H$) diamati untuk membedakan
-      reaksi eksoterm yang melepaskan kalor ke lingkungan dengan reaksi endoterm
-      yang menyerap kalor, yang kemudian dihitung menggunakan hukum Hess, data entalpi
-      pembentukan standar, maupun energi ikatan.
+  - leftPage: Every chemical element has its own name, symbol, and properties that
+      help scientists identify and study it. These elements are organized in a chart
+      called the periodic table. One element commonly found in everyday life is sodium.
+      It is present in table salt, where it combines with chlorine to form sodium
+      chloride. The chemical symbol for sodium is <b>Na</b>, which comes from its
+      Latin name, natrium. Sodium is a highly reactive metal and is rarely found
+      freely in nature. Another important element for daily life is oxygen, which
+      supports most living organisms.
+    rightPage: Oxygen is one of the most important elements for life on Earth. Humans
+      and many animals need this gas during respiration to release energy from food.
+      In the atmosphere, oxygen is commonly found as a molecule made of two atoms,
+      written as O2. However, the chemical symbol for oxygen in the periodic table
+      is <b>O</b>. Oxygen also supports combustion, although it is not a fuel itself.
+      It can combine with many elements to form different compounds. One important
+      element that reacts with oxygen is hydrogen, which helps form water.
+  - leftPage: Hydrogen is known as the lightest chemical element and has the simplest
+      atomic structure, containing only one proton in its nucleus. In the periodic
+      table, hydrogen is represented by the symbol <b>H</b>. It is commonly found
+      in compounds rather than as a pure element. Hydrogen can react with oxygen
+      to form water, whose chemical formula is H2O. It is also present in many substances
+      that make up living organisms. Because hydrogen can form bonds with different
+      elements, it plays an important role in chemistry. Another element essential
+      for life is carbon.
+    rightPage: Carbon is one of the most important elements found in living organisms.
+      It is present in many substances that make up the human body, including carbohydrates,
+      proteins, and fats. The chemical symbol for carbon is <b>C</b>. One special
+      property of carbon is its ability to form bonds with other carbon atoms and
+      many different elements. This allows it to create millions of compounds. Carbon
+      also combines with oxygen to produce carbon dioxide, a gas involved in photosynthesis
+      and respiration. Besides non-metals, the periodic table also contains useful
+      metals such as iron.
+  - leftPage: Iron is a strong metal that has been used by humans for thousands of
+      years. It is commonly found in buildings, vehicles, tools, and machines because
+      of its strength and usefulness. In the periodic table, iron has the chemical
+      symbol <b>Fe</b>, which comes from its Latin name, ferrum. Although strong,
+      iron can react with oxygen and water, forming a reddish material called rust.
+      This process is known as corrosion. Some metals have different properties and
+      are more resistant to corrosion. One well-known example is gold, which is valuable
+      for its appearance and stability.
+    rightPage: Gold is a valuable metal used for jewelry, coins, artwork, and technology.
+      Its chemical symbol is <b>Au</b>, which comes from the Latin word aurum. Unlike
+      iron, gold reacts very slowly with oxygen and water, so it does not rust easily.
+      This property allows gold to maintain its color and shine for a long time.
+      Gold is also relatively soft and can be shaped into different objects. Although
+      gold is one of the most familiar precious metals, it is not the only metal
+      with interesting properties. Another well-known metal is silver.
+  - leftPage: Silver is a shiny, white metal used in jewelry, tableware, and electronic
+      components. Its chemical symbol is Ag, from its Latin name, argentum. Silver
+      conducts electricity and heat very well, making it useful in many devices.
+      Like gold, it can occur as a pure element or as part of a compound. Chemistry
+      also studies substances and solutions, not only metals. A common way to describe
+      a solution is by measuring its acidity with the pH scale.
+    rightPage: The pH scale describes how acidic or basic a solution is. Its values
+      usually range from 0 to 14. Solutions with a pH below 7 are acidic, while those
+      above 7 are basic. A neutral solution has a pH value of <b>7</b>, which is
+      commonly associated with pure water under standard conditions. The pH level
+      can change when different substances are added to water. Some gases can also
+      dissolve in water and make it more acidic. One example is carbon dioxide, which
+      is naturally released through several biological and chemical processes.
+  - leftPage: <b>Carbon dioxide</b> is a colorless gas made up of one carbon atom
+      and two oxygen atoms. Its chemical formula is CO2. This gas is released during
+      respiration and when carbon-containing materials are burned. Plants use carbon
+      dioxide, water, and sunlight to carry out photosynthesis. When carbon dioxide
+      dissolves in water, it can form carbonic acid and affect the water's acidity.
+      This gas plays an important role in nature and the environment. Chemistry also
+      explores elements that are necessary for human health, including potassium,
+      which supports several important body functions.
+    rightPage: Potassium is a metallic element that plays an important role in the
+      human body. It helps maintain normal nerve signals, muscle movements, and fluid
+      balance inside cells. In the periodic table, potassium has the chemical symbol
+      <b>K</b>, which comes from its Latin name, kalium. Potassium is highly reactive,
+      so it is generally found in compounds rather than as a pure metal. Foods such
+      as bananas and potatoes contain potassium. From sodium and oxygen to carbon
+      dioxide and potassium, these examples show how chemistry explains the materials
+      and changes that happen around us.

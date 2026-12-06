@@ -116,7 +116,7 @@ MonoBehaviour:
   visualRenderer: {fileID: 1514021262099375352}
   visualAnimator: {fileID: 3448153215563876760}
   visualPivotOffsetX: 0.47
-  visualPivotOffsetY: 1.55
+  visualPivotOffsetY: 2.5
   crashDuration: 0.48
 --- !u!114 &7620252730267845631
 MonoBehaviour:

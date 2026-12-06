@@ -16,11 +16,10 @@ public class CheatsheetUI : MonoBehaviour
         [HideInInspector] public bool isHovered;
     }
 
-    // Penyimpanan lintas scene agar catatan dari scene Library terbawa ke scene gameplay
-    public static List<string> CollectedNotesFromLibrary = new List<string>();
-
-    [Header("5 Slot Kertas di Kanan Atas")]
+    [Header("5 Slot Kertas Kecil di Kanan Atas")]
     public CheatsheetSlot[] paperSlots = new CheatsheetSlot[5];
+    [Tooltip("Jika dicentang, kertas kecil yang tidak diisi di Study Room akan disembunyikan saat Gameplay.")]
+    public bool hideEmptySlots = false;
 
     [Header("Animasi Hover Kertas Kecil")]
     [Tooltip("Jarak pergeseran kertas ke bawah saat di-hover (piksel)")]
@@ -50,7 +49,7 @@ public class CheatsheetUI : MonoBehaviour
     public float popupAnimSpeed = 18f;
     public float popupStartScale = 0.9f;
 
-    [Header("Data Contoh (Isi Otomatis Jika Scene Library Belum Mengisi)")]
+    [Header("Data Contoh (Dipakai Jika Langsung Play di Gameplay Tanpa Study Room)")]
     public bool populateDummyNotesIfEmpty = true;
     [TextArea(3, 8)]
     public List<string> fallbackDummyNotes = new List<string>()
@@ -62,6 +61,7 @@ public class CheatsheetUI : MonoBehaviour
         "Kumpulkan seluruh potongan catatan dari setiap ruangan untuk menghadapi ujian akhir di Gedung Wisuda."
     };
 
+    private readonly string[] activeNotes = new string[CheatsheetSessionData.TotalPapers];
     private bool isViewerOpen = false;
     private float viewerElapsedTime = 0f;
     private Vector3 defaultLargePaperScale = Vector3.one;
@@ -77,7 +77,7 @@ public class CheatsheetUI : MonoBehaviour
             txtPressAnywhereHint.text = pressAnywhereMessage;
         }
 
-        EnsureNotesInitialized();
+        LoadNotesFromSession();
         SetupSlots();
 
         if (backdropCloseButton != null)
@@ -100,11 +100,27 @@ public class CheatsheetUI : MonoBehaviour
         isViewerOpen = false;
     }
 
-    private void EnsureNotesInitialized()
+    private void LoadNotesFromSession()
     {
-        if (CollectedNotesFromLibrary.Count == 0 && populateDummyNotesIfEmpty)
+        bool hasAnySessionNote = false;
+
+        for (int i = 0; i < CheatsheetSessionData.TotalPapers; i++)
         {
-            CollectedNotesFromLibrary = new List<string>(fallbackDummyNotes);
+            string note = CheatsheetSessionData.GetNote(i);
+            activeNotes[i] = note;
+            if (!string.IsNullOrWhiteSpace(note))
+            {
+                hasAnySessionNote = true;
+            }
+        }
+
+        // Jika belum ada catatan sama sekali (misal langsung tes scene Gameplay), pakai dummy notes
+        if (!hasAnySessionNote && populateDummyNotesIfEmpty)
+        {
+            for (int i = 0; i < CheatsheetSessionData.TotalPapers; i++)
+            {
+                activeNotes[i] = i < fallbackDummyNotes.Count ? fallbackDummyNotes[i] : string.Empty;
+            }
         }
     }
 
@@ -116,6 +132,15 @@ public class CheatsheetUI : MonoBehaviour
             if (slot == null || slot.paperRect == null) continue;
 
             slot.defaultPos = slot.paperRect.anchoredPosition;
+
+            bool hasContent = i < activeNotes.Length && !string.IsNullOrWhiteSpace(activeNotes[i]);
+            if (hideEmptySlots && !hasContent)
+            {
+                slot.paperRect.gameObject.SetActive(false);
+                continue;
+            }
+
+            slot.paperRect.gameObject.SetActive(true);
 
             Graphic graphic = slot.paperRect.GetComponent<Graphic>();
             if (graphic != null)
@@ -149,7 +174,7 @@ public class CheatsheetUI : MonoBehaviour
         for (int i = 0; i < paperSlots.Length; i++)
         {
             CheatsheetSlot slot = paperSlots[i];
-            if (slot == null || slot.paperRect == null) continue;
+            if (slot == null || slot.paperRect == null || !slot.paperRect.gameObject.activeSelf) continue;
 
             Vector2 targetPos = slot.isHovered
                 ? slot.defaultPos + new Vector2(0f, -Mathf.Abs(hoverDropOffset))
@@ -234,9 +259,9 @@ public class CheatsheetUI : MonoBehaviour
 
         string contentToShow = "Belum ada isi catatan untuk lembar ini.";
 
-        if (index < CollectedNotesFromLibrary.Count && !string.IsNullOrEmpty(CollectedNotesFromLibrary[index]))
+        if (index < activeNotes.Length && !string.IsNullOrWhiteSpace(activeNotes[index]))
         {
-            contentToShow = CollectedNotesFromLibrary[index];
+            contentToShow = activeNotes[index];
         }
 
         if (txtLargeContent != null)
@@ -275,12 +300,6 @@ public class CheatsheetUI : MonoBehaviour
         {
             if (paperSlots[i] != null) paperSlots[i].isHovered = false;
         }
-    }
-
-    // Method statis untuk dipanggil dari scene Library sebelum pindah ke scene gameplay
-    public static void SetNotesFromLibrary(List<string> notes)
-    {
-        CollectedNotesFromLibrary = notes != null ? new List<string>(notes) : new List<string>();
     }
 }
 

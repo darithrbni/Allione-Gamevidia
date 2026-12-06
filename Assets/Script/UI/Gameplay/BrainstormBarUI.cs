@@ -13,6 +13,12 @@ public class BrainstormBarUI : MonoBehaviour
     public Image imgBrainstormStatus;           // Objek Image untuk tulisan status di tengah bar
     public TMP_Text txtPressSpaceHint;          // Teks "Press Space to start thinking" di atas bar
 
+    [Header("Layer & Dimmer Bypass")]
+    [Tooltip("Otomatis mengangkat Brainstorm Bar ke atas Dimmer saat Brainstorm aktif, lalu mengembalikannya setelah selesai.")]
+    public bool bringToFrontOnActivate = true;
+    [Tooltip("Sort Order yang dipakai saat aktif (harus lebih tinggi dari Sort Order Dimmer).")]
+    public int activeSortOrder = 60;
+
     [Header("Sprite Cairan (Grey -> Rainbow)")]
     public Sprite greyFluidSprite;              // Gambar cairan abu-abu saat masih charging
     public Sprite rainbowFluidSprite;           // Gambar cairan pelangi setelah bar penuh (charged)
@@ -82,6 +88,12 @@ public class BrainstormBarUI : MonoBehaviour
     private Color defaultBorderColor = Color.white;
     private Sprite defaultBorderSprite;
 
+    // Referensi sorting untuk menembus Dimmer
+    private Canvas overrideCanvas;
+    private bool addedCanvasAtRuntime = false;
+    private bool prevOverrideSorting = false;
+    private int prevSortingOrder = 0;
+
     // State animasi skala manual
     private bool isPlayingSinglePulse = false;
     private float singlePulseTimer = 0f;
@@ -109,6 +121,21 @@ public class BrainstormBarUI : MonoBehaviour
         if (txtPressSpaceHint != null)
         {
             txtPressSpaceHint.text = pressSpaceMessage;
+        }
+
+        if (bringToFrontOnActivate && barContainer != null)
+        {
+            overrideCanvas = barContainer.GetComponent<Canvas>();
+            if (overrideCanvas == null)
+            {
+                overrideCanvas = barContainer.gameObject.AddComponent<Canvas>();
+                addedCanvasAtRuntime = true;
+            }
+            else
+            {
+                prevOverrideSorting = overrideCanvas.overrideSorting;
+                prevSortingOrder = overrideCanvas.sortingOrder;
+            }
         }
     }
 
@@ -153,7 +180,8 @@ public class BrainstormBarUI : MonoBehaviour
 
             if (activeDuration > 0f)
             {
-                currentActiveTime -= Time.deltaTime;
+                // Menggunakan unscaledDeltaTime agar kebal terhadap efek slow-motion ScientiaAbility
+                currentActiveTime -= Time.unscaledDeltaTime;
                 float remainingRatio = Mathf.Clamp01(currentActiveTime / activeDuration);
 
                 if (imgBrainstormFillMask != null)
@@ -163,12 +191,14 @@ public class BrainstormBarUI : MonoBehaviour
 
                 if (remainingRatio <= 0f)
                 {
+                    SetFrontLayer(false);
                     onBrainstormEnded?.Invoke();
                     ResetCharge(true);
                 }
             }
             else
             {
+                SetFrontLayer(false);
                 onBrainstormEnded?.Invoke();
                 ResetCharge(true);
             }
@@ -177,7 +207,8 @@ public class BrainstormBarUI : MonoBehaviour
         {
             if (autoCharge && chargeDuration > 0f)
             {
-                currentChargeTime += Time.deltaTime;
+                // Menggunakan unscaledDeltaTime agar pengisian juga konsisten dengan waktu nyata
+                currentChargeTime += Time.unscaledDeltaTime;
                 float ratio = Mathf.Clamp01(currentChargeTime / chargeDuration);
 
                 if (imgBrainstormFillMask != null)
@@ -199,6 +230,29 @@ public class BrainstormBarUI : MonoBehaviour
             if (Input.GetKeyDown(activateKey))
             {
                 BeginHoldBrainstorm();
+            }
+        }
+    }
+
+    private void SetFrontLayer(bool inFront)
+    {
+        if (!bringToFrontOnActivate || overrideCanvas == null) return;
+
+        if (inFront)
+        {
+            overrideCanvas.overrideSorting = true;
+            overrideCanvas.sortingOrder = activeSortOrder;
+        }
+        else
+        {
+            if (addedCanvasAtRuntime)
+            {
+                overrideCanvas.overrideSorting = false;
+            }
+            else
+            {
+                overrideCanvas.overrideSorting = prevOverrideSorting;
+                overrideCanvas.sortingOrder = prevSortingOrder;
             }
         }
     }
@@ -367,6 +421,7 @@ public class BrainstormBarUI : MonoBehaviour
 
         isReady = false;
         isHoldingActivateKey = true;
+        SetFrontLayer(true);
 
         if (imgBrainstormFillMask != null)
         {
@@ -379,6 +434,7 @@ public class BrainstormBarUI : MonoBehaviour
         isActive = true;
         currentActiveTime = activeDuration;
         HidePressSpaceHint();
+        SetFrontLayer(true);
 
         if (imgBrainstormFillMask != null)
         {
@@ -407,6 +463,7 @@ public class BrainstormBarUI : MonoBehaviour
         currentActiveTime = 0f;
         readyElapsedTime = 0f;
 
+        SetFrontLayer(false);
         HidePressSpaceHint();
 
         if (imgBrainstormFillMask != null)

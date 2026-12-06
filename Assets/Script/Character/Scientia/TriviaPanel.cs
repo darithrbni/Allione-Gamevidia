@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace SchoolTheTeach.Scientia
@@ -19,17 +20,10 @@ namespace SchoolTheTeach.Scientia
         [SerializeField] private TMP_Text questionText = null;
         [SerializeField] private TMP_InputField answerInput = null;
         [SerializeField] private Graphic checkMark = null;
-        [SerializeField] private Image timerFill = null;
-        [SerializeField] private TMP_Text timerText = null;
 
         [Header("Warna")]
         [SerializeField] private Color correctColor = new Color(0.6f, 1f, 0.65f);
         [SerializeField] private Color wrongColor = new Color(1f, 0.45f, 0.45f);
-        [SerializeField] private Color timerFullColor = new Color(0.4f, 0.85f, 1f);
-        [SerializeField] private Color timerEmptyColor = new Color(1f, 0.35f, 0.35f);
-
-        [Tooltip("Sisa detik saat angka timer mulai berdenyut merah.")]
-        [SerializeField, Min(0f)] private float warningTime = 3f;
 
         public event Action AnsweredCorrectly;
         public event Action Finished;
@@ -37,28 +31,41 @@ namespace SchoolTheTeach.Scientia
         private CanvasGroup canvasGroup;
         private Color cardColor;
         private Vector2 cardPosition;
-        private Color timerTextColor;
         private QuestionBankSO questionBank;
         private Question currentQuestion;
         private Coroutine feedback;
-        private float duration;
         private float timeLeft;
         private bool isRunning;
+        private bool isChangingQuestion;
+        private bool isInitialized;
 
         /// <summary>Dipakai GameUi untuk menolak pause selama minigame berjalan.</summary>
         public bool IsRunning => isRunning;
-        private bool isChangingQuestion;
 
         // ------------------------------------------------------------------
         // API publik
         // ------------------------------------------------------------------
 
+        private void EnsureInitialized()
+        {
+            if (isInitialized) return;
+            isInitialized = true;
+
+            canvasGroup = GetComponent<CanvasGroup>();
+            cardColor = questionCard.color;
+            cardPosition = questionCard.rectTransform.anchoredPosition;
+
+            answerInput.lineType = TMP_InputField.LineType.SingleLine;
+            answerInput.onSubmit.RemoveListener(Submit);
+            answerInput.onSubmit.AddListener(Submit);
+        }
+
         public void Open(QuestionBankSO bank, float seconds)
         {
+            EnsureInitialized();
             gameObject.SetActive(true);
 
             questionBank = bank;
-            duration = seconds;
             timeLeft = seconds;
             isRunning = true;
             isChangingQuestion = false;
@@ -68,6 +75,7 @@ namespace SchoolTheTeach.Scientia
             ResetCard();
             ShowQuestion(bank.GetRandom());
             SetInteractable(true);
+            FocusInput();
             StartCoroutine(PlayOpen());
         }
 
@@ -77,14 +85,12 @@ namespace SchoolTheTeach.Scientia
 
         private void Awake()
         {
-            canvasGroup = GetComponent<CanvasGroup>();
-            cardColor = questionCard.color;
-            cardPosition = questionCard.rectTransform.anchoredPosition;
-            timerTextColor = timerText.color;
-
-            answerInput.onSubmit.AddListener(Submit);
-            canvasGroup.alpha = 0f;
-            SetInteractable(false);
+            EnsureInitialized();
+            if (!isRunning)
+            {
+                canvasGroup.alpha = 0f;
+                SetInteractable(false);
+            }
         }
 
         private void Update()
@@ -93,11 +99,15 @@ namespace SchoolTheTeach.Scientia
                 return;
 
             timeLeft = Mathf.Max(timeLeft - Time.unscaledDeltaTime, 0f);
-            UpdateTimer();
 
             // Input lepas fokus setiap Enter ditekan; fokuskan lagi supaya player bisa langsung mengetik.
             if (!answerInput.isFocused)
-                answerInput.ActivateInputField();
+                FocusInput();
+
+            if (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter))
+            {
+                Submit(answerInput.text);
+            }
 
             if (timeLeft <= 0f)
                 Finish();
@@ -106,6 +116,16 @@ namespace SchoolTheTeach.Scientia
         // ------------------------------------------------------------------
         // Alur soal
         // ------------------------------------------------------------------
+
+        private void FocusInput()
+        {
+            if (EventSystem.current != null)
+            {
+                EventSystem.current.SetSelectedGameObject(answerInput.gameObject);
+            }
+            answerInput.Select();
+            answerInput.ActivateInputField();
+        }
 
         private void Submit(string answer)
         {
@@ -134,20 +154,6 @@ namespace SchoolTheTeach.Scientia
             Finished?.Invoke();
         }
 
-        private void UpdateTimer()
-        {
-            float ratio = timeLeft / duration;
-            timerFill.fillAmount = ratio;
-            timerFill.color = Color.Lerp(timerEmptyColor, timerFullColor, ratio);
-            timerText.text = Mathf.CeilToInt(timeLeft).ToString();
-
-            // Saat waktu hampir habis, angka membesar di tiap pergantian detik lalu mengecil lagi.
-            bool isWarning = timeLeft <= warningTime;
-            float pulse = isWarning ? 1f + 0.3f * (timeLeft % 1f) : 1f;
-            timerText.rectTransform.localScale = Vector3.one * pulse;
-            timerText.color = isWarning ? timerEmptyColor : timerTextColor;
-        }
-
         private void SetInteractable(bool value)
         {
             canvasGroup.interactable = value;
@@ -174,6 +180,7 @@ namespace SchoolTheTeach.Scientia
                 canvasGroup.alpha = Tween.EaseOutCubic(t);
                 content.localScale = Vector3.one * Mathf.LerpUnclamped(0.6f, 1f, Tween.EaseOutBack(t));
             });
+            FocusInput();
         }
 
         private IEnumerator PlayClose()
@@ -208,6 +215,7 @@ namespace SchoolTheTeach.Scientia
 
             answerInput.readOnly = false;
             isChangingQuestion = false;
+            FocusInput();
         }
 
         private IEnumerator PlayWrong()
@@ -222,6 +230,7 @@ namespace SchoolTheTeach.Scientia
                 questionCard.color = Color.Lerp(cardColor, wrongColor, blink);
                 questionCard.rectTransform.anchoredPosition = cardPosition + new Vector2(shake, 0f);
             });
+            FocusInput();
         }
 
         private void ResetCard()

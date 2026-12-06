@@ -16,5 +16,5 @@ EditorBuildSettings:
     guid: 6178e06271dc74d46a024fa70f9bf71d
   - enabled: 1
     path: Assets/Scenes/Build Scene/Gameplay.unity
-    guid: 759adfc05fd35684a8a1b62678821212
+    guid: d0e40a5de5878004095d7f97185ce03e
   m_configObjects: {}

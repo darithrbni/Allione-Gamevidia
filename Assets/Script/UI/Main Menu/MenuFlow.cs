@@ -48,9 +48,14 @@ public class MenuFlow : MonoBehaviour
 
     public void BackToGameMode()
     {
+        BackFromInputNameToMainMenu();
+    }
+
+    public void BackFromInputNameToMainMenu()
+    {
         if (isTransitioning) return;
         if (inputNameAnimator != null) inputNameAnimator.SlideOutAll();
-        activeTransition = StartCoroutine(DelayedSlideIn(gameModeAnimator, transitionDelay));
+        activeTransition = StartCoroutine(DelayedSlideIn(mainMenuAnimator, transitionDelay));
     }
 
     public void BackToMainMenu()

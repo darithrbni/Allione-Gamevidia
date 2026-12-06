@@ -5,22 +5,34 @@ namespace SchoolTheTeach.Enemy
 {
     public class ChalkThrowBehaviour : EnemyBehaviour
     {
-        // ditulis "Combat." karena tanpa itu nama Projectile tertimpa class Projectile milik player di global namespace
         [SerializeField] Combat.Projectile chalkPrefab;
         [SerializeField] float spawnOffset = 0.4f;
         [Tooltip("Lama musuh diam setelah melempar, selaras dengan akhir clip Guru_ThrowChalk.")]
-        [SerializeField] float holdDuration = 0.14f;
+        [SerializeField] float holdDuration = 0.25f;
 
-        [Tooltip("Ancang-ancang sebelum kapur lepas (0.80s / 1.6x = 0.50s di frame pelemparan).")]
-        [SerializeField] float windup = 0.50f;
+        [Tooltip("Ancang-ancang sebelum kapur lepas.")]
+        [SerializeField] float windup = 0.65f;
+
+        [Header("Pengaturan Tempo Serangan")]
+        [Tooltip("Pengali cooldown dasar dari EnemyDataSO (misal 2.5 = 2.5x lebih lambat).")]
+        [SerializeField] float cooldownMultiplier = 2.6f;
+        [Tooltip("Tambahan jeda ekstra (detik) setelah setiap lemparan.")]
+        [SerializeField] float extraCooldownDelay = 1.5f;
+        [Tooltip("Jeda acak saat pertama kali melihat player agar guru tidak lempar serentak.")]
+        [SerializeField] Vector2 initialAggroDelayRange = new Vector2(0.8f, 2.2f);
+        [Tooltip("Jeda minimal antar lemparan guru yang berbeda.")]
+        [SerializeField] float globalStaggerInterval = 1.2f;
 
         [Header("VFX")]
         [SerializeField] GameObject telegraphGlowPrefab;
         [SerializeField] Vector2 glowOffset = new Vector2(0.42f, 1.65f);
 
+        static float nextGlobalWindupAllowedTime;
+
         float nextAttack;
         float throwAt;
         bool windingUp;
+        bool wasAware;
 
         public override void Tick(EnemyContext ctx)
         {
@@ -33,13 +45,29 @@ namespace SchoolTheTeach.Enemy
                 return;
             }
 
-            if (!ctx.Brain.Aware || ctx.Data == null || ctx.Target == null || chalkPrefab == null) return;
-            if (Time.time < nextAttack) return;
+            if (ctx.Brain == null || !ctx.Brain.Aware)
+            {
+                wasAware = false;
+                return;
+            }
+
+            if (!wasAware)
+            {
+                wasAware = true;
+                nextAttack = Mathf.Max(nextAttack, Time.time + Random.Range(initialAggroDelayRange.x, initialAggroDelayRange.y));
+            }
+
+            if (ctx.Data == null || ctx.Target == null || chalkPrefab == null) return;
+            if (Time.time < nextAttack || Time.time < nextGlobalWindupAllowedTime) return;
 
             Vector2 toTarget = (Vector2)ctx.Target.position - (Vector2)ctx.Self.position;
             if (toTarget.magnitude > ctx.Data.attackRange) return;
 
-            nextAttack = Time.time + ctx.Data.attackCooldown;
+            float baseCd = Mathf.Max(0.5f, ctx.Data.attackCooldown);
+            float finalCooldown = (baseCd * cooldownMultiplier) + extraCooldownDelay;
+
+            nextGlobalWindupAllowedTime = Time.time + globalStaggerInterval;
+            nextAttack = Time.time + finalCooldown * Random.Range(0.9f, 1.25f);
 
             if (windup <= 0f)
             {
@@ -47,7 +75,6 @@ namespace SchoolTheTeach.Enemy
                 return;
             }
 
-            // ancang-ancang: musuh diam dulu, kapur baru lepas setelah windup habis
             windingUp = true;
             throwAt = Time.time + windup;
             ctx.HoldUntil = throwAt;
@@ -68,8 +95,6 @@ namespace SchoolTheTeach.Enemy
             Vector2 selfPos = ctx.Self.position;
             Vector2 toTarget = (Vector2)ctx.Target.position - selfPos;
 
-            // GDD: separuh lemparan lurus ke arah sisi player, separuh dibidikkan langsung.
-            // Yang lurus bisa dihindari dengan pindah naik/turun, yang dibidik harus di-dash.
             float signX = toTarget.x < 0f ? -1f : 1f;
             Vector2 straight = new Vector2(signX, 0f);
             Vector2 aimed = toTarget.sqrMagnitude > 0.0001f ? toTarget.normalized : straight;

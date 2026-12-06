@@ -16,4 +16,84 @@ MonoBehaviour:
   closedSprite: {fileID: 21300000, guid: d935bbf5a9c172748ada2a81b06e0bb3, type: 3}
   hoverSprite: {fileID: 21300000, guid: 8dff8fb4504a9bf429331d480fdfc0f3, type: 3}
   openSprite: {fileID: 21300000, guid: 21b2331327338f44db8ba3d0cfb77ce1, type: 3}
-  spreads: []
+  spreads:
+  - leftPage: Mathematics helps us understand numbers, patterns, shapes, and quantities
+      in everyday life. One important concept in mathematics is the square root,
+      which is the opposite operation of squaring a number. For example, when a number
+      is multiplied by itself, the result is called a square number. The square root
+      of 64 is <b>8</b> because 8 multiplied by 8 equals 64. Square roots are commonly
+      used in geometry, measurements, and different mathematical problems. Besides
+      understanding square roots, multiplication is another basic operation that
+      helps us calculate quantities quickly.
+    rightPage: Multiplication is one of the basic operations in mathematics. It is
+      often used to calculate the total number of objects when several groups contain
+      the same amount. For example, if there are 25 boxes and each box contains four
+      items, we can multiply 25 by 4 to find the total. The result of 25 multiplied
+      by 4 is <b>100</b>. Multiplication can also be understood as repeated addition,
+      making it easier to solve everyday problems involving groups and quantities.
+      Another useful operation is subtraction, which helps us find the difference
+      between two numbers.
+  - leftPage: Subtraction is used to find the difference between two numbers or determine
+      how much remains after something is taken away. It is commonly applied when
+      calculating expenses, measuring changes, or comparing quantities. For example,
+      if we have 125 objects and remove 47 of them, the remaining amount is <b>78</b>.
+      Subtraction is closely related to addition because both operations can be used
+      to check each other's results. Mathematics also includes operations that involve
+      repeated multiplication. One of these is called exponentiation, which makes
+      calculations with large numbers easier to express.
+    rightPage: Exponentiation is a mathematical operation that represents repeated
+      multiplication of the same number. It consists of a base number and an exponent,
+      which tells us how many times the base is used as a factor. For example, two
+      raised to the power of five means multiplying five twos together. The result
+      of 2 to the power of 5 is <b>32</b>. This operation is useful in algebra, science,
+      and many other mathematical fields. Numbers can also be written in different
+      forms, including fractions and decimals, which help us represent parts of a
+      whole.
+  - leftPage: Fractions and decimals are two different ways of representing parts
+      of a whole. A fraction consists of a numerator and a denominator, while a decimal
+      uses a point or separator to represent parts smaller than one. For example,
+      the fraction three divided by four can be converted into decimal form by dividing
+      the numerator by the denominator. The result of 3 divided by 4 in decimal form
+      is <b>0,75</b>. Both fractions and decimals are useful when measuring quantities,
+      sharing objects, and calculating prices. They also help us understand different
+      units of measurement, including time.
+    rightPage: Time is an important measurement used in everyday activities, such
+      as studying, working, traveling, and playing. It helps us organize activities
+      and understand how long an event takes. Time can be measured using seconds,
+      minutes, and hours. These units are related to one another through standard
+      conversions. One hour contains <b>60</b> minutes, while one minute contains
+      60 seconds. Understanding these conversions makes it easier to calculate the
+      duration of different activities. Mathematics also helps us organize objects
+      into groups of equal quantities, which is useful when counting and arranging
+      items.
+  - leftPage: Grouping objects makes counting easier, especially when dealing with
+      large quantities. In everyday life, people often use special terms to represent
+      groups of objects. One common example is a dozen, which is a group containing
+      <b>12</b> items. Eggs, for instance, are often sold in packages of twelve.
+      Grouping numbers is also useful when studying number patterns and mathematical
+      properties. Some numbers can only be divided evenly by themselves and one.
+      These special numbers are known as prime numbers and have an important role
+      in mathematics.
+    rightPage: 'Prime numbers are whole numbers greater than one that have exactly
+      two factors: one and the number itself. Examples include 2, 3, 5, and 7. These
+      numbers cannot be divided evenly by other positive whole numbers. When counting
+      prime numbers in order, the next prime number after 7 is <b>11</b>. Prime numbers
+      are important in mathematics because they are the basic building blocks of
+      larger whole numbers. Numbers can also be studied through ratios and percentages,
+      which help us understand proportions and compare quantities in everyday situations.'
+  - leftPage: Percentages are used to describe parts of a whole using a value based
+      on one hundred. They are commonly found in discounts, school scores, statistics,
+      and financial calculations. The word percent means per hundred, making it easier
+      to compare different quantities. For example, if we calculate 20 percent of
+      100, the result is <b>20</b>. This means that twenty out of every hundred represents
+      the given percentage. Understanding percentages helps us interpret information
+      and solve practical problems. Mathematics also explores shapes and measurements,
+      including how to calculate the distance around a geometric figure.
+    rightPage: Geometry is a branch of mathematics that studies shapes, sizes, angles,
+      and measurements. One basic geometric shape is a square, which has four equal
+      sides and four right angles. To find the distance around a square, we calculate
+      its perimeter by adding the lengths of all four sides. For a square with each
+      side measuring 5 centimeters, the perimeter is <b>20 cm</b>. Understanding
+      perimeter is useful when measuring fences, room boundaries, and other objects.
+      From numbers and calculations to shapes and measurements, mathematics helps
+      us understand and solve problems in everyday life.

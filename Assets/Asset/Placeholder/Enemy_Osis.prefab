@@ -23,6 +23,7 @@ GameObject:
   - component: {fileID: 9187257061462274025}
   - component: {fileID: 1601481053479353876}
   - component: {fileID: 6786805371892768530}
+  - component: {fileID: -3788269488168241557}
   m_Layer: 0
   m_Name: Enemy_Osis
   m_TagString: Untagged
@@ -198,7 +199,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   interval: 1.2
   verticalBias: 0.7
+  idleChance: 0.25
   edgeMargin: 0.6
+  lockToRoamArea: 1
+  separationRadius: 1.15
+  separationWeight: 0.85
+  moveDeadzone: 0.18
 --- !u!114 &7442655624733620819
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -308,7 +314,7 @@ BoxCollider2D:
   m_IsTrigger: 0
   m_UsedByEffector: 0
   m_UsedByComposite: 0
-  m_Offset: {x: 0, y: 0.72}
+  m_Offset: {x: 0, y: 0.9}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5172414, y: 0.032258056}
@@ -319,7 +325,7 @@ BoxCollider2D:
     adaptiveTiling: 0
   m_AutoTiling: 0
   serializedVersion: 2
-  m_Size: {x: 0.55, y: 1.35}
+  m_Size: {x: 0.55, y: 1.8}
   m_EdgeRadius: 0
 --- !u!114 &1601481053479353876
 MonoBehaviour:
@@ -353,3 +359,18 @@ MonoBehaviour:
   flashMaterial: {fileID: 2100000, guid: cae229e5aedc1e585ac5c564fa80e3fd, type: 2}
   flashDuration: 0.07
   flashColor: {r: 1, g: 1, b: 1, a: 1}
+--- !u!114 &-3788269488168241557
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4724298494828582239}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 64639a40bec7f0147a2a51498484d102, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  yOffset: 0
+  baseOrder: 1000
+  precision: 100

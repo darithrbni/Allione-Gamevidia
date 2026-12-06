@@ -11,75 +11,162 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 05869b0aa40c4d2482d641b2bd5d7dde, type: 3}
   m_Name: QuestionBank_Default
-  m_EditorClassIdentifier:
+  m_EditorClassIdentifier: 
   questions:
-  - text: "5 × 6 ="
+  - text: What is the chemical symbol for Sodium?
     acceptedAnswers:
-    - "30"
-  - text: "7 × 8 ="
+    - Na
+  - text: What is the chemical symbol for Oxygen?
     acceptedAnswers:
-    - "56"
-  - text: "9 × 9 ="
+    - O
+  - text: What is the chemical symbol for Hydrogen?
     acceptedAnswers:
-    - "81"
-  - text: "15 × 4 ="
+    - H
+  - text: What is the chemical symbol for Carbon?
     acceptedAnswers:
-    - "60"
-  - text: "12 + 19 ="
+    - C
+  - text: What is the chemical symbol for Iron?
     acceptedAnswers:
-    - "31"
-  - text: "45 - 18 ="
+    - Fe
+  - text: What is the chemical symbol for Gold?
     acceptedAnswers:
-    - "27"
-  - text: "100 - 37 ="
+    - Au
+  - text: What is the chemical symbol for Silver?
     acceptedAnswers:
-    - "63"
-  - text: "81 ÷ 9 ="
+    - Ag
+  - text: What is the neutral pH value?
     acceptedAnswers:
-    - "9"
-  - text: "Ibu kota Indonesia?"
+    - 7
+    - seven
+  - text: What is the name of the gas with the formula CO2?
     acceptedAnswers:
-    - "Jakarta"
-    - "DKI Jakarta"
-  - text: "Planet terbesar di tata surya?"
+    - Carbon dioxide
+    - CO2
+  - text: What is the chemical symbol for Potassium?
     acceptedAnswers:
-    - "Jupiter"
-    - "Yupiter"
-  - text: "Presiden pertama Indonesia?"
+    - K
+  - text: What is the unit of force?
     acceptedAnswers:
-    - "Soekarno"
-    - "Sukarno"
-    - "Ir. Soekarno"
-    - "Ir Soekarno"
-    - "Bung Karno"
-  - text: "Rumus kimia air?"
+    - Newton
+    - N
+  - text: What is the unit of energy?
     acceptedAnswers:
-    - "H2O"
-  - text: "Benua terbesar di dunia?"
+    - Joule
+    - J
+  - text: What is the unit of electric current?
     acceptedAnswers:
-    - "Asia"
-  - text: "Lagu kebangsaan Indonesia?"
+    - Ampere
+    - A
+    - Amp
+  - text: What is the SI unit of mass?
     acceptedAnswers:
-    - "Indonesia Raya"
-  - text: "Mata uang Jepang?"
+    - Kilogram
+    - kg
+  - text: What force pulls objects toward Earth?
     acceptedAnswers:
-    - "Yen"
-  - text: "Planet terdekat dari Matahari?"
+    - Gravity
+    - Gravitational force
+  - text: What is the result of dividing distance by time?
     acceptedAnswers:
-    - "Merkurius"
-    - "Mercury"
-  - text: "Gas yang kita hirup saat bernapas?"
+    - Speed
+    - Velocity
+  - text: What is the SI unit of time?
     acceptedAnswers:
-    - "Oksigen"
-    - "O2"
-  - text: "Jumlah sila dalam Pancasila?"
+    - Second
+    - s
+    - sec
+  - text: What is the main source of energy for Earth?
     acceptedAnswers:
-    - "5"
-    - "Lima"
-  - text: "Satuan kuat arus listrik?"
+    - Sun
+    - The Sun
+    - Solar energy
+  - text: What is the unit of electric power?
     acceptedAnswers:
-    - "Ampere"
-  - text: "Hewan darat tercepat?"
+    - Watt
+    - W
+  - text: What makes objects fall to the ground?
     acceptedAnswers:
-    - "Cheetah"
-    - "Citah"
+    - Gravity
+    - Gravitational force
+  - text: Which organ controls the activities of the human body?
+    acceptedAnswers:
+    - Brain
+    - The brain
+  - text: Which organ filters blood and produces urine?
+    acceptedAnswers:
+    - Kidney
+    - Kidneys
+  - text: Which blood cells fight infections?
+    acceptedAnswers:
+    - Leukocytes
+    - White blood cells
+    - WBC
+  - text: Which organ digests food after it is swallowed?
+    acceptedAnswers:
+    - Stomach
+    - The stomach
+  - text: Which organ absorbs most of the nutrients from food?
+    acceptedAnswers:
+    - Small intestine
+    - The small intestine
+  - text: How many chromosomes does a normal human have?
+    acceptedAnswers:
+    - 46
+    - forty-six
+  - text: What are animals that nurse their young called?
+    acceptedAnswers:
+    - Mammals
+    - Mammal
+  - text: What gas do plants produce during photosynthesis?
+    acceptedAnswers:
+    - Oxygen
+    - O2
+  - text: What are organisms that make their own food called?
+    acceptedAnswers:
+    - Producers
+    - Producer
+    - Autotrophs
+    - Autotroph
+  - text: What is the process of pollen reaching the stigma called?
+    acceptedAnswers:
+    - Pollination
+  - text: What is the square root of 64?
+    acceptedAnswers:
+    - 8
+    - eight
+  - text: What is 25 multiplied by 4?
+    acceptedAnswers:
+    - 100
+    - one hundred
+  - text: What is 125 minus 47?
+    acceptedAnswers:
+    - 78
+    - seventy-eight
+  - text: What is 2 to the power of 5?
+    acceptedAnswers:
+    - 32
+    - thirty-two
+  - text: What is 3 divided by 4 in decimal form?
+    acceptedAnswers:
+    - 0.75
+    - 0,75
+  - text: How many minutes are there in 1 hour?
+    acceptedAnswers:
+    - 60
+    - sixty
+  - text: How many items are in one dozen?
+    acceptedAnswers:
+    - 12
+    - twelve
+  - text: What is the next prime number after 7?
+    acceptedAnswers:
+    - 11
+    - eleven
+  - text: What is 20 percent of 100?
+    acceptedAnswers:
+    - 20
+    - twenty
+  - text: What is the perimeter of a square with a side length of 5 cm?
+    acceptedAnswers:
+    - 20 cm
+    - 20

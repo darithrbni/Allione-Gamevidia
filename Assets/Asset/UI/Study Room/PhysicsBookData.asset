@@ -16,4 +16,83 @@ MonoBehaviour:
   closedSprite: {fileID: 21300000, guid: c59d7f9f74f74894882fe17711f56da7, type: 3}
   hoverSprite: {fileID: 21300000, guid: 5064b5bb939026e41a857cd0b9c8b57f, type: 3}
   openSprite: {fileID: 21300000, guid: 072b128004cdfce4f95d346ff67f77b3, type: 3}
-  spreads: []
+  spreads:
+  - leftPage: Physics is the study of matter, energy, motion, and the forces that
+      affect objects around us. One of the most basic concepts in physics is force.
+      Force describes a push or pull that can change an object's motion, direction,
+      or shape. It can make a stationary object move or cause a moving object to
+      slow down. The standard unit used to measure force is the <b>Newton</b>, named
+      after scientist Isaac Newton. Force can be observed in everyday activities,
+      such as pushing a door or kicking a ball. Another important concept is energy.
+    rightPage: Energy is the ability to do work or cause changes in an object or
+      its surroundings. It exists in many forms, including heat, light, sound, chemical
+      energy, and electrical energy. Energy can move between objects or change from
+      one form into another. For example, a lamp changes electrical energy into light
+      and heat. The standard unit used to measure energy is the <b>Joule</b>, named
+      after scientist James Prescott Joule. One common form of energy used in modern
+      life is electrical energy, which allows many household devices to operate through
+      electric current.
+  - leftPage: "Electricity is an important part of modern life because it provides
+      energy for lights, computers, and many other devices. One important concept
+      in electricity is electric current, which describes the flow of electric charges
+      through a conductor such as a metal wire. The standard unit used to measure
+      electric current is the <b>Ampere</b>, named after scientist Andr\xE9-Marie
+      Amp\xE8re. Electric current works together with other electrical properties,
+      including voltage and resistance. Physics also studies many other properties
+      of our surroundings, including temperature, which describes how hot or cold
+      an object is."
+    rightPage: Temperature describes how hot or cold an object is. It is related
+      to the average kinetic energy of particles inside a substance. When a material
+      receives heat, its particles generally move more actively, which can cause
+      changes in temperature or physical state. An instrument commonly used to measure
+      temperature is a <b>Thermometer</b>. Common temperature scales include Celsius,
+      Fahrenheit, and Kelvin. Temperature is important in everyday activities, from
+      checking body temperature to measuring the weather. Another natural force that
+      influences how objects move and interact is gravity.
+  - leftPage: Gravity is a natural force of attraction between objects that have
+      mass. On Earth, it pulls objects toward the planet's center, which explains
+      why dropped objects fall to the ground. The force that attracts objects toward
+      Earth is called <b>Gravity</b>. It also helps keep the Moon in orbit around
+      Earth and planets around the Sun. Gravity affects how objects fall, move, and
+      interact with one another. To understand movement more clearly, scientists
+      also study speed and the relationship between the distance an object travels
+      and the time it takes.
+    rightPage: Speed is a physical quantity that describes how fast an object moves
+      from one place to another. It tells us how much distance an object travels
+      during a certain amount of time. The formula used to calculate speed is <b>Distance
+      Divided by Time</b>. For example, a car traveling a long distance in a short
+      period has a higher speed than one taking longer to travel the same distance.
+      Speed is commonly used to describe the movement of cars, bicycles, and runners.
+      To calculate speed correctly, we must understand distance and time.
+  - leftPage: Time is a physical quantity used to measure how long an event or activity
+      takes. It helps us understand motion, calculate speed, and compare different
+      activities. In the International System of Units, the standard unit of time
+      is the <b>Second</b>. Time can be measured using clocks, watches, and stopwatches.
+      One minute contains sixty seconds, while one hour contains sixty minutes. Measuring
+      time is important in science, sports, and transportation. Physics also studies
+      natural sources of energy, including sunlight, which comes from the Sun and
+      supports life on Earth.
+    rightPage: The Sun is a star located at the center of our solar system. It provides
+      the light and heat needed to support life on Earth. Plants use sunlight for
+      photosynthesis, while solar panels can convert sunlight into electrical energy.
+      The <b>Sun</b> is considered the main natural energy source for Earth because
+      it influences climate, weather, and many natural processes. Its light travels
+      through space before reaching our planet. When light reaches an object or surface,
+      it may be absorbed, pass through, or change direction. One interesting behavior
+      of light is reflection.
+  - leftPage: 'Reflection happens when light reaches a surface and bounces back into
+      the surrounding space. This process allows us to see objects and recognize
+      images in mirrors. Smooth surfaces, such as flat mirrors, usually produce clear
+      reflections because light bounces in an organized direction. Rough surfaces,
+      on the other hand, scatter light in many directions. The process of light bouncing
+      off a surface is called <b>Reflection</b>. This phenomenon is useful in everyday
+      objects, including mirrors and optical instruments. Light also has another
+      remarkable property: it travels extremely fast through space.'
+    rightPage: Light travels extremely fast through space and allows us to see objects
+      from very far away. It comes from natural sources, such as the Sun and distant
+      stars, as well as artificial sources like lamps. In a vacuum, light travels
+      at approximately <b>300,000 km/s</b>. This means sunlight can reach Earth in
+      only a few minutes, even though the distance between the Sun and our planet
+      is very large. The speed of light helps scientists understand space, time,
+      and the universe. Through force, energy, motion, and light, physics explains
+      many natural events around us.

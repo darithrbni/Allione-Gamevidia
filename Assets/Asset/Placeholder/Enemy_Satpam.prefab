@@ -22,6 +22,7 @@ GameObject:
   - component: {fileID: 6052302429995277779}
   - component: {fileID: 6563235287572885349}
   - component: {fileID: 4422265057520756668}
+  - component: {fileID: 4879297245859444334}
   - component: {fileID: 1591140141966709455}
   m_Layer: 0
   m_Name: Enemy_Satpam
@@ -197,6 +198,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   stopMargin: 0.9
+  alignToleranceY: 0.45
+  verticalSpread: 0.9
+  rangeJitter: 0.25
+  reactionDelayRange: {x: 0.05, y: 0.45}
+  separationRadius: 1.2
+  separationWeight: 1.15
 --- !u!114 &4670487256200560288
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -229,6 +236,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   duration: 0.8
+  desiredRetreatDistance: 4.5
+  retreatSpeedMultiplier: 1.3
+  separationRadius: 1.15
+  separationWeight: 1
 --- !u!95 &3547390999784777764
 Animator:
   serializedVersion: 5
@@ -306,7 +317,7 @@ BoxCollider2D:
   m_IsTrigger: 0
   m_UsedByEffector: 0
   m_UsedByComposite: 0
-  m_Offset: {x: 0, y: 0.72}
+  m_Offset: {x: 0, y: 1}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.375, y: 0.04347826}
@@ -317,7 +328,7 @@ BoxCollider2D:
     adaptiveTiling: 0
   m_AutoTiling: 0
   serializedVersion: 2
-  m_Size: {x: 0.55, y: 1.35}
+  m_Size: {x: 0.55, y: 2}
   m_EdgeRadius: 0
 --- !u!114 &4422265057520756668
 MonoBehaviour:
@@ -335,6 +346,21 @@ MonoBehaviour:
   animator: {fileID: 3547390999784777764}
   dissolveMaterial: {fileID: 2100000, guid: cae229e5aedc1e585ac5c564fa80e3fd, type: 2}
   dissolveDuration: 0.6
+--- !u!114 &4879297245859444334
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2399184644881514510}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 64639a40bec7f0147a2a51498484d102, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  yOffset: 0
+  baseOrder: 1000
+  precision: 100
 --- !u!114 &1591140141966709455
 MonoBehaviour:
   m_ObjectHideFlags: 0
