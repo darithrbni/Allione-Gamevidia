@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 3096928298401434955}
   - component: {fileID: 1263481215872696591}
   - component: {fileID: 5009379471912419640}
+  - component: {fileID: 3470550800236219306}
   m_Layer: 0
   m_Name: Chalk
   m_TagString: Untagged
@@ -74,8 +75,8 @@ SpriteRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 3
-  m_Sprite: {fileID: 21300000, guid: a8b18db9e77447b4492536493733e16b, type: 3}
-  m_Color: {r: 1, g: 0.95, b: 0.6, a: 1}
+  m_Sprite: {fileID: 3944055423628855198, guid: d23e7824f0209c296ac410f9f8c37a4f, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -101,3 +102,25 @@ MonoBehaviour:
   lifetime: 2.5
   hitRadius: 0.2
   depthTolerance: 0.6
+  collideDelay: 0.3
+--- !u!95 &3470550800236219306
+Animator:
+  serializedVersion: 5
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7294904291438337873}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 9a163c9d671ea674393de2dc6a59d874, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0

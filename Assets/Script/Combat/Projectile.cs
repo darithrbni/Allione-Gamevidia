@@ -10,6 +10,14 @@ namespace SchoolTheTeach.Combat
         [SerializeField] float hitRadius = 0.2f;
         [SerializeField] float depthTolerance = 0.6f;
 
+        [Tooltip("Jeda sebelum object dihapus setelah animasi pecah dimainkan.")]
+        [SerializeField] float collideDelay = 0.3f;
+
+        static readonly int CollideId = Animator.StringToHash("Collide");
+
+        Animator animator;
+        bool? hasCollide;
+
         Vector2 direction;
         GameObject owner;
         float damage;
@@ -23,6 +31,49 @@ namespace SchoolTheTeach.Combat
             damage = amount;
             dieAt = Time.time + lifetime;
             transform.right = direction;
+        }
+
+        void Awake()
+        {
+            animator = GetComponentInChildren<Animator>();
+        }
+
+        // Dicek lewat daftar parameter, bukan HasState: HasState butuh Animator yang sudah ter-bind,
+        // dan di frame pertama projectile masih belum ter-bind sehingga hasilnya false.
+        bool HasCollide()
+        {
+            if (hasCollide == null)
+            {
+                hasCollide = false;
+                if (animator != null)
+                {
+                    foreach (var parameter in animator.parameters)
+                    {
+                        if (parameter.type != AnimatorControllerParameterType.Trigger) continue;
+                        if (parameter.name != "Collide") continue;
+
+                        hasCollide = true;
+                        break;
+                    }
+                }
+            }
+
+            return hasCollide.Value;
+        }
+
+        // Kena sesuatu: kapur pecah dulu, baru object-nya hilang.
+        void Consume()
+        {
+            consumed = true;
+
+            if (!HasCollide())
+            {
+                Destroy(gameObject);
+                return;
+            }
+
+            animator.SetTrigger(CollideId);
+            Destroy(gameObject, collideDelay);
         }
 
         void Update()
@@ -47,8 +98,7 @@ namespace SchoolTheTeach.Combat
                 if (target is Health immune && immune.IsInvulnerable) continue;
 
                 target.TakeDamage(new DamageInfo(damage, owner, transform.position, direction * 2f));
-                consumed = true;
-                Destroy(gameObject);
+                Consume();
                 return;
             }
         }

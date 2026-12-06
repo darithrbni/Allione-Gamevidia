@@ -768,6 +768,7 @@ MonoBehaviour:
   aimInput: {fileID: 124025924585611901}
   brain: {fileID: 0}
   attackTrigger: Attack
+  deathTrigger: 
   spriteFacesRight: 1
 --- !u!1 &7814458453082105376
 GameObject:

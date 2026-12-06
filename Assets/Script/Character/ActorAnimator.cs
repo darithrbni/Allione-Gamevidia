@@ -32,6 +32,9 @@ namespace SchoolTheTeach.Character
         [Tooltip("Nama trigger serangan di controller. Guru memakai \"Throw\", Satpam dan Osis memakai \"Attack\".")]
         [SerializeField] string attackTrigger = "Attack";
 
+        [Tooltip("Trigger animasi saat musuh mati. Kosongkan kalau controller-nya tidak punya animasi mati.")]
+        [SerializeField] string deathTrigger = "";
+
         [Tooltip("Sprite aslinya menghadap kanan. Kalau arah badan terbalik, matikan centang ini.")]
         [SerializeField] bool spriteFacesRight = true;
 
@@ -39,6 +42,7 @@ namespace SchoolTheTeach.Character
         static readonly int DashId = Animator.StringToHash("Dash");
         static readonly int ThrowId = Animator.StringToHash("Throw");
         static readonly int ThinkId = Animator.StringToHash("Think");
+        static readonly int ThinkingId = Animator.StringToHash("Thinking");
         static readonly int PointId = Animator.StringToHash("Point");
         static readonly int TakeHitId = Animator.StringToHash("TakeHit");
         static readonly int DeathId1 = Animator.StringToHash("Deadahh1");
@@ -49,6 +53,7 @@ namespace SchoolTheTeach.Character
         bool wasAiming;
         bool wasThinking;
         bool wasDead;
+        bool hasThinkingParam;
         int lastHealth;
         SpriteRenderer sprite;
 
@@ -66,14 +71,23 @@ namespace SchoolTheTeach.Character
             if (brain == null) brain = GetComponentInParent<EnemyBrain>();
 
             sprite = GetComponent<SpriteRenderer>();
+
+            // hanya controller player yang punya parameter Thinking
+            if (animator != null)
+                foreach (var parameter in animator.parameters)
+                    if (parameter.nameHash == ThinkingId) hasThinkingParam = true;
         }
 
         void OnEnable()
         {
-            if (health == null) return;
+            if (health != null)
+            {
+                health.HealthChanged += OnHealthChanged;
+                health.Died += OnDied;
+            }
 
-            health.HealthChanged += OnHealthChanged;
-            health.Died += OnDied;
+            // Musuh memakai HealthComponent, bukan Health, jadi kematiannya lewat EnemyBrain.
+            if (brain != null && brain.Health != null) brain.Health.Died += OnBrainDied;
         }
 
         // Dibaca di Start, karena OnEnable bisa jalan sebelum Health.Awake mengisi darah awal.
@@ -84,10 +98,13 @@ namespace SchoolTheTeach.Character
 
         void OnDisable()
         {
-            if (health == null) return;
+            if (health != null)
+            {
+                health.HealthChanged -= OnHealthChanged;
+                health.Died -= OnDied;
+            }
 
-            health.HealthChanged -= OnHealthChanged;
-            health.Died -= OnDied;
+            if (brain != null && brain.Health != null) brain.Health.Died -= OnBrainDied;
         }
 
         // HealthChanged juga terpicu saat heal, jadi animasi kena hit hanya untuk darah yang turun.
@@ -106,6 +123,13 @@ namespace SchoolTheTeach.Character
         }
 
         void OnDied() => PlayDeath();
+
+        void OnBrainDied()
+        {
+            if (string.IsNullOrEmpty(deathTrigger)) return;
+
+            animator.SetTrigger(deathTrigger);
+        }
 
         void PlayDeath()
         {
@@ -152,6 +176,12 @@ namespace SchoolTheTeach.Character
 
             animator.SetFloat(SpeedId, CurrentSpeed());
 
+            bool thinking = scientia != null && scientia.IsActive;
+            if (hasThinkingParam) animator.SetBool(ThinkingId, thinking);
+
+            // Ulti menang atas pose bidik: aim dibatalkan tanpa melempar.
+            if (thinking && aimInput != null) aimInput.CancelAim();
+
             // membidik: pose Point, tapi dash tetap menang. Setelah dash selesai kembali ke Point.
             bool aiming = aimInput != null && aimInput.IsAiming;
             bool dashing = dash != null && dash.IsDashing;
@@ -163,13 +193,13 @@ namespace SchoolTheTeach.Character
             // dash baru saja selesai dan tombol serang masih ditahan: balik ke pose bidik
             if (aiming && wasDashing && !dashing) animator.SetTrigger(PointId);
 
-            if (!aiming && wasAiming && attack != null) animator.SetTrigger(ThrowId);
+            // Bidik yang batal karena ulti tidak boleh berubah jadi lemparan.
+            if (!aiming && wasAiming && attack != null && !thinking) animator.SetTrigger(ThrowId);
 
             wasDashing = dashing;
             wasAiming = aiming;
 
             // sekali saja per aktivasi, kalau tidak trigger-nya menahan state Think selamanya
-            bool thinking = scientia != null && scientia.IsActive;
             if (thinking && !wasThinking) animator.SetTrigger(ThinkId);
             wasThinking = thinking;
 

@@ -273,6 +273,10 @@ Collider musuh berupa kotak 0.55 x 1.35 dengan titik tengah 0.72 unit di atas ka
 
 Pose membidik memakai state `Point` dan ditahan selama tombol serang masih ditekan. `Point` sengaja tidak punya transisi keluar, dan clip-nya di-set tidak loop lalu dipotong sampai detik 1.175, jadi animasinya berhenti di Frame_28 dan bertahan di situ. `Throw` baru dipicu saat tombol dilepas. Mengubah arah bidik hanya membalik sprite, animasinya tidak diulang.
 
+Ulti menang atas pose bidik. Kalau tombol serang masih ditahan saat ulti dimulai, bidikannya dibatalkan lewat `PlayerAttackInput.CancelAim` sehingga tidak ada lemparan, lalu animasi langsung pindah ke `Think`. Karena itu `Point` dan `Walk` punya transisi ke `Think`.
+
+`ThinkIdle` berulang selama ulti masih jalan dan baru lepas ke `Idle` saat parameter bool `Thinking` jadi false, jadi animasinya tidak kembali berdiri di tengah brainstorming.
+
 Urutan prioritas animasi saat menahan bidik: `Point` dulu, lalu `Dash` kalau dash dimulai, dan setelah dash selesai kembali ke `Point` kalau tombol masih ditahan. Karena itu controller punya transisi `Point -> Dash`, `Dash -> Point`, dan `Point -> Throw`.
 
 Selama menahan tombol serang, `SpriteRenderer.flipX` mengikuti arah bidik di `LateUpdate`, supaya tidak dilawan oleh `CharacterMovement2D` yang mengubah arah hadap saat berjalan. Sprite aslinya menghadap kanan, jadi bidik ke kanan berarti `flipX` mati.
@@ -294,6 +298,18 @@ Varian mati dipilih dari arah datangnya pukulan, bukan acak. `Health.LastHitFrom
 Panel kalah di `GameUi` diberi jeda `loseDelay` 1.2 detik. Tanpa jeda itu, panel menutupi animasi mati player yang baru berjalan.
 
 Darah awal dibaca di `Start`, bukan `OnEnable`, karena `OnEnable` bisa jalan sebelum `Health.Awake` mengisi nilai awalnya. Kalau dibaca terlalu awal, nilai awalnya nol dan setiap damage dianggap heal sehingga animasi kena hit tidak pernah muncul.
+
+## Animasi efek: kapur dan buff
+
+Empat clip efek dari aset Guru dipakai lewat dua controller terpisah, bukan di controller karakter.
+
+`Chalk_Animator` punya dua state: `Idle` (loop, kapur terbang) dan `Collide` (sekali, kapur pecah). Prefab `Chalk` memakainya lewat `Combat.Projectile`. Saat mengenai sasaran, projectile memicu `Collide` lalu menghapus dirinya setelah `collideDelay` 0.3 detik. Kalau controller tidak punya state `Collide` (misalnya pesawat kertas milik player), projectile langsung hilang seperti sebelumnya.
+
+Pengecekan state itu lewat daftar parameter Animator, bukan `Animator.HasState`. `HasState` butuh Animator yang sudah ter-bind ke controller, dan di frame pertama projectile belum ter-bind sehingga hasilnya selalu false.
+
+Clip `Buff` dipakai sebagai animasi mati Guru. Isinya bukan aura lepas, tapi badan Guru beserta efek biru di sekitarnya, jadi tidak bisa ditempel sebagai anak ke musuh lain. Karena itu `Buff` jadi state di `Guru_Animator`, bukan prefab efek terpisah.
+
+Alurnya: `ActorAnimator` mendengarkan `EnemyBrain.Health.Died`, lalu mengirim trigger `deathTrigger` (diisi `Buff` hanya untuk Guru). `deathDelay` di prefab Guru dinaikkan ke 1 detik supaya animasinya sempat tampil sebelum object-nya dihapus. Clip `Buff_Idle` belum dipakai karena sifatnya berulang.
 
 Animasi Hit dan Dead belum ada di file aseprite mana pun. Total frame per karakter: Arizal 32, Guru 16, Satpam 16, Osis 25, dan semuanya sudah terpakai oleh clip yang ada.
 

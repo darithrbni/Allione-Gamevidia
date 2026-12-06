@@ -40,6 +40,7 @@ namespace SchoolTheTeach.EditorTools
             SetupController("Osis_Animator");
 
             CreatePlayerPrefab();
+            SetupEffectAnimators.Setup();
 
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
@@ -92,6 +93,8 @@ namespace SchoolTheTeach.EditorTools
             TriggerFrom(machine, idle, "Throw", "Throw");
             TriggerFrom(machine, idle, "ThrowChalk", "Throw");
             TriggerFrom(machine, idle, "Think", "Think");
+            TriggerFrom(machine, walk, "Think", "Think");
+            TriggerFrom(machine, FindState(machine, "Point"), "Think", "Think");
             TriggerFrom(machine, idle, "Attack", "Attack");
             TriggerFrom(machine, walk, "Dash", "Dash");
             TriggerFrom(machine, idle, "Point", "Point");
@@ -102,7 +105,10 @@ namespace SchoolTheTeach.EditorTools
             BackToIdle(machine, "Throw");
             BackToIdle(machine, "Dash");
             ExitTo(machine, "Think", "ThinkIdle");
-            ExitTo(machine, "ThinkIdle", "Idle");
+
+            // ThinkIdle berulang selama ulti masih jalan, baru lepas ke Idle setelah selesai.
+            EnsureParameter(controller, "Thinking", AnimatorControllerParameterType.Bool);
+            WhenFalse(machine, "ThinkIdle", "Idle", "Thinking");
 
             // Serangan musuh bisa dipicu sambil berjalan, dan harus lepas lagi setelah animasinya habis.
             // Tanpa transisi keluar, musuh yang sekali menyerang akan diam di frame terakhir selamanya.
@@ -116,6 +122,22 @@ namespace SchoolTheTeach.EditorTools
             TriggerFrom(machine, walk, "Support", "Support");
             ExitTo(machine, "Support", "SupportIdle");
             ExitTo(machine, "SupportIdle", "Idle");
+
+            // Guru punya clip Buff dari aset: dipakai sebagai animasi saat Guru mati.
+            if (FindState(machine, "Buff") == null && controllerName == "Guru_Animator")
+            {
+                var buffClip = AssetDatabase.LoadAssetAtPath<AnimationClip>($"{ClipFolder}/Guru_Buff.anim");
+                if (buffClip != null)
+                {
+                    var buffState = machine.AddState("Buff", new Vector3(300f, 300f, 0f));
+                    buffState.motion = buffClip;
+
+                    EnsureParameter(controller, "Buff", AnimatorControllerParameterType.Trigger);
+                    TriggerFrom(machine, idle, "Buff", "Buff");
+                    TriggerFrom(machine, walk, "Buff", "Buff");
+                    // tanpa transisi keluar: pose terakhir bertahan sampai object-nya dihapus
+                }
+            }
 
             // Kena hit dan mati hanya ada di controller player.
             // Mati sengaja tanpa transisi keluar, jadi pose terakhirnya bertahan.
@@ -304,6 +326,22 @@ namespace SchoolTheTeach.EditorTools
             transition.duration = 0f;
         }
 
+        // Transisi yang jalan saat parameter bool bernilai false.
+        static void WhenFalse(AnimatorStateMachine machine, string fromName, string toName, string parameter)
+        {
+            AnimatorState from = FindState(machine, fromName);
+            AnimatorState to = FindState(machine, toName);
+            if (from == null || to == null) return;
+
+            foreach (var existing in from.transitions)
+                if (existing.destinationState == to) return;
+
+            AnimatorStateTransition transition = from.AddTransition(to);
+            transition.hasExitTime = false;
+            transition.duration = 0f;
+            transition.AddCondition(AnimatorConditionMode.IfNot, 0f, parameter);
+        }
+
         static void RemoveExitTransition(AnimatorStateMachine machine, string stateName)
         {
             AnimatorState state = FindState(machine, stateName);
@@ -378,7 +416,25 @@ namespace SchoolTheTeach.EditorTools
             var animSo = new SerializedObject(actorAnimator);
             animSo.FindProperty("attackTrigger").stringValue =
                 prefabName == "Enemy_Guru" ? "Throw" : prefabName == "Enemy_Osis" ? "Support" : "Attack";
+
+            // Guru memakai clip Buff sebagai animasi mati, jadi object-nya ditahan lebih lama.
+            animSo.FindProperty("deathTrigger").stringValue = prefabName == "Enemy_Guru" ? "Buff" : "";
             animSo.ApplyModifiedPropertiesWithoutUndo();
+
+            if (prefabName == "Enemy_Guru")
+            {
+                var brain = root.GetComponent<EnemyBrain>();
+                if (brain != null)
+                {
+                    var brainSo = new SerializedObject(brain);
+                    var delay = brainSo.FindProperty("deathDelay");
+                    if (delay != null)
+                    {
+                        delay.floatValue = 1f;
+                        brainSo.ApplyModifiedPropertiesWithoutUndo();
+                    }
+                }
+            }
 
             PrefabUtility.SaveAsPrefabAsset(root, prefabPath);
             PrefabUtility.UnloadPrefabContents(root);

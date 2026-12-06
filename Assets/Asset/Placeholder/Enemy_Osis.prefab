@@ -269,6 +269,7 @@ MonoBehaviour:
   aimInput: {fileID: 0}
   brain: {fileID: 0}
   attackTrigger: Support
+  deathTrigger: 
   spriteFacesRight: 1
 --- !u!61 &9187257061462274025
 BoxCollider2D:

@@ -179,7 +179,7 @@ MonoBehaviour:
   data: {fileID: 11400000, guid: ce442748ddd070842a85829a2f602755, type: 2}
   stats: {fileID: 0}
   roamSize: {x: 4, y: 2.4}
-  deathDelay: 0.4
+  deathDelay: 1
 --- !u!114 &3701165418289052621
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -254,6 +254,7 @@ MonoBehaviour:
   aimInput: {fileID: 0}
   brain: {fileID: 0}
   attackTrigger: Throw
+  deathTrigger: Buff
   spriteFacesRight: 1
 --- !u!61 &5940912593389488828
 BoxCollider2D:
