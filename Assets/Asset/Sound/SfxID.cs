@@ -5,5 +5,23 @@ public enum SfxID
     UI_PaperCrumbleClick,
     UI_PaperSlide,
     UI_BackClick,
-    UI_OkClick
+    UI_OkClick,
+
+    // Player
+    PlayerDash,
+    PlayerHurt,
+
+    // Scientia
+    BrainstormStart,
+    OrbSpawn,
+    AnswerCorrect,
+    AnswerWrong,
+    ThrowOrb,
+
+    // Enemy
+    EnemyBatonSwing,
+    OsisSupport,
+
+    // Proyektil
+    PaperThrow
 }

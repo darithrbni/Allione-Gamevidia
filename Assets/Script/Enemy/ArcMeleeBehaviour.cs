@@ -69,6 +69,8 @@ namespace SchoolTheTeach.Enemy
 
         void Strike(EnemyContext ctx)
         {
+            SoundManager.Play(SfxID.EnemyBatonSwing);
+
             Vector2 selfPos = ctx.Self.position;
             Vector2 toTarget = (Vector2)ctx.Target.position - selfPos;
             Vector2 facing = toTarget.normalized;

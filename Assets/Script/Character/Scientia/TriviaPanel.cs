@@ -196,6 +196,7 @@ namespace SchoolTheTeach.Scientia
         {
             isChangingQuestion = true;
             answerInput.readOnly = true;
+            SoundManager.Play(SfxID.AnswerCorrect);
             AnsweredCorrectly?.Invoke();
 
             yield return Tween.Run(0.3f, t =>
@@ -221,6 +222,7 @@ namespace SchoolTheTeach.Scientia
         private IEnumerator PlayWrong()
         {
             answerInput.text = string.Empty;
+            SoundManager.Play(SfxID.AnswerWrong);
 
             yield return Tween.Run(0.45f, t =>
             {

@@ -52,6 +52,7 @@ namespace SchoolTheTeach.Scientia
             WonderOrb orb = Instantiate(orbPrefab, transform.position, Quaternion.identity);
             orb.Initialize(this, ownerObject);
             orbs.Add(orb);
+            SoundManager.Play(SfxID.OrbSpawn);
         }
 
         public void HoldFire() => canFire = false;
@@ -147,6 +148,7 @@ namespace SchoolTheTeach.Scientia
                 firedThisVolley = 0;
 
             orb.Launch(target, transform.position);
+            SoundManager.Play(SfxID.ThrowOrb);
 
             if (isFirstInVolley)
                 TargetLocked?.Invoke(target.AimPoint);

@@ -48,6 +48,7 @@ public class Health : MonoBehaviour, IDamageable
             return;
 
         CurrentHealth = Mathf.Max(CurrentHealth - amount, 0);
+        SoundManager.Play(SfxID.PlayerHurt);
         HealthChanged?.Invoke();
 
         if (IsDead)

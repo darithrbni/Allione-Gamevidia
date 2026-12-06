@@ -100,6 +100,7 @@ namespace SchoolTheTeach.Enemy
             Vector2 aimed = toTarget.sqrMagnitude > 0.0001f ? toTarget.normalized : straight;
             Vector2 dir = Random.value < 0.5f ? straight : aimed;
 
+            SoundManager.Play(SfxID.PaperThrow);
             var shot = Instantiate(chalkPrefab, selfPos + dir * spawnOffset, Quaternion.identity);
             shot.Launch(dir, ctx.Brain.gameObject, ctx.Stats != null ? ctx.Stats.Damage : ctx.Data.damage);
 

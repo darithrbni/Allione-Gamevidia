@@ -74,6 +74,7 @@ namespace SchoolTheTeach.Scientia
             }
 
             IsActive = true;
+            SoundManager.Play(SfxID.BrainstormStart);
             SetControlsEnabled(false);
             orbRing.HoldFire();
             TimeDirector.SetTimeScale(slowMotionScale);

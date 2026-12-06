@@ -130,6 +130,7 @@ public class PlayerAttackInput : MonoBehaviour
     private void Throw()
     {
         HideAim();
+        SoundManager.Play(SfxID.PaperThrow);
         attack.TryAttack(GetAimDirection());
     }
 

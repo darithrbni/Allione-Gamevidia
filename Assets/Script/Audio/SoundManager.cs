@@ -54,6 +54,12 @@ public class SoundManager : MonoBehaviour
         ApplyVolumes();
     }
 
+    // Pemanggilan singkat dari script lain, aman walau SoundManager belum ada di scene.
+    public static void Play(SfxID id)
+    {
+        if (Instance != null) Instance.PlaySFX(id);
+    }
+
     // --- FUNGSI SFX ---
     public void PlaySFX(SfxID id)
     {

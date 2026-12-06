@@ -74,6 +74,7 @@ public class CharacterDash2D : MonoBehaviour
         IsDashing = true;
         dashEndTime = Time.time + dashDuration;
         movement.StartForcedMove(direction, dashDistance / dashDuration);
+        SoundManager.Play(SfxID.PlayerDash);
 
         if (dashDustPrefab != null)
         {

@@ -33,6 +33,7 @@ namespace SchoolTheTeach.Enemy
             if (ally == null) return;
 
             ally.Heal(ctx.Data.healAmount);
+            SoundManager.Play(SfxID.OsisSupport);
 
             var allyStats = ally.GetComponent<CombatStats>();
             if (allyStats != null) allyStats.AddDamageBuff(ctx.Data.buffDamage, ctx.Data.buffDuration);
