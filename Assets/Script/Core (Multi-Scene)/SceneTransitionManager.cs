@@ -17,8 +17,8 @@ public class SceneTransitionManager : MonoBehaviour
     public GameObject loadingContentGroup;
     public TMP_Text loadingText;
     public RectTransform spinnerIcon;
-    public float dotInterval = 0.35f;      // Kecepatan perubahan titik (Loading -> Loading...)
-    public float spinSpeed = 300f;         // Kecepatan putar lingkaran (derajat per detik)
+    public float dotInterval = 0.35f;
+    public float spinSpeed = 300f;
     public float minLoadingTime = 1.0f;
 
     private Vector2 topRightOpenPos;
@@ -51,7 +51,6 @@ public class SceneTransitionManager : MonoBehaviour
     {
         isTransitioning = true;
 
-        // 1. Tutup layar dengan tirai diagonal
         yield return StartCoroutine(AnimateCurtains(
             topRightOpenPos, Vector2.zero,
             bottomLeftOpenPos, Vector2.zero,
@@ -60,7 +59,6 @@ public class SceneTransitionManager : MonoBehaviour
 
         AudioListener.pause = true;
 
-        // 2. Tampilkan Loading Screen & mulai animasi titik + putaran
         if (loadingContentGroup != null) loadingContentGroup.SetActive(true);
         if (spinnerIcon != null) spinnerIcon.localRotation = Quaternion.identity;
 
@@ -79,17 +77,15 @@ public class SceneTransitionManager : MonoBehaviour
             elapsedLoading += dt;
             dotTimer += dt;
 
-            // Putar lingkaran searah jarum jam (-Z)
             if (spinnerIcon != null)
             {
                 spinnerIcon.Rotate(0f, 0f, -spinSpeed * dt);
             }
 
-            // Ganti teks: Loading -> Loading. -> Loading.. -> Loading...
             if (loadingText != null && dotTimer >= dotInterval)
             {
                 dotTimer = 0f;
-                dotCount = (dotCount + 1) % 5;
+                dotCount = (dotCount + 1) % 4;
                 loadingText.text = "LOADING" + new string('.', dotCount);
             }
 
@@ -101,7 +97,6 @@ public class SceneTransitionManager : MonoBehaviour
             yield return null;
         }
 
-        // 3. Scene baru siap -> hidupkan audio, sembunyikan loading, buka tirai
         AudioListener.pause = false;
         if (loadingContentGroup != null) loadingContentGroup.SetActive(false);
         UIHoverEffect.IsGlobalUIActionLocked = false;
