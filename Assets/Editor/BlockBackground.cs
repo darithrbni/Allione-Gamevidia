@@ -54,6 +54,8 @@ namespace SchoolTheTeach.EditorTools
             Sprite baseSprite = LoadCrispSprite("BG_Corridor_Base.png");
             Sprite windowFull = LoadCrispSprite("BG_Window_Full.png");
             Sprite windowDoor = LoadCrispSprite("BG_Window_Door.png");
+            Material sunbeamFullMat = AssetDatabase.LoadAssetAtPath<Material>("Assets/Materials/Mat_WindowSunbeam_Full.mat");
+            Material sunbeamDoorMat = AssetDatabase.LoadAssetAtPath<Material>("Assets/Materials/Mat_WindowSunbeam_Door.mat");
             Sprite shoeRack = LoadCrispSprite("BG_Shoe_Rack.png");
             Sprite trashBin = LoadCrispSprite("BG_Trash_Bin.png");
             Sprite shoeRackBack = LoadCrispSprite("BG_Shoe_Rack_Back.png");
@@ -82,8 +84,8 @@ namespace SchoolTheTeach.EditorTools
                 bg.transform.localPosition = new Vector3(HalfWidth, 0f, 0f);
 
                 var (left, right) = BlockLayouts[i];
-                BuildPanel(bg.transform, "BG Left", -HalfWidth * 0.5f, left, baseSprite, windowFull, windowDoor, shoeRack, trashBin, shoeRackBack);
-                BuildPanel(bg.transform, "BG Right", HalfWidth * 0.5f, right, baseSprite, windowFull, windowDoor, shoeRack, trashBin, shoeRackBack);
+                BuildPanel(bg.transform, "BG Left", -HalfWidth * 0.5f, left, baseSprite, windowFull, windowDoor, sunbeamFullMat, sunbeamDoorMat, shoeRack, trashBin, shoeRackBack);
+                BuildPanel(bg.transform, "BG Right", HalfWidth * 0.5f, right, baseSprite, windowFull, windowDoor, sunbeamFullMat, sunbeamDoorMat, shoeRack, trashBin, shoeRackBack);
 
                 PrefabUtility.SaveAsPrefabAsset(root, path);
                 PrefabUtility.UnloadPrefabContents(root);
@@ -96,15 +98,25 @@ namespace SchoolTheTeach.EditorTools
 
         static void BuildPanel(
             Transform parent, string panelName, float localX, PanelLayout layout,
-            Sprite baseSprite, Sprite windowFull, Sprite windowDoor, Sprite shoeRack, Sprite trashBin, Sprite shoeRackBack)
+            Sprite baseSprite, Sprite windowFull, Sprite windowDoor,
+            Material sunbeamFullMat, Material sunbeamDoorMat,
+            Sprite shoeRack, Sprite trashBin, Sprite shoeRackBack)
         {
             var panel = new GameObject(panelName);
             panel.transform.SetParent(parent, false);
             panel.transform.localPosition = new Vector3(localX, 0f, 0f);
 
             AddLayer(panel.transform, "CorridorBase", baseSprite, -10);
-            if (layout.WindowFull && windowFull != null) AddLayer(panel.transform, "WindowFull", windowFull, -9);
-            if (layout.WindowDoor && windowDoor != null) AddLayer(panel.transform, "WindowDoor", windowDoor, -9);
+            if (layout.WindowFull && windowFull != null)
+            {
+                AddLayer(panel.transform, "WindowFull", windowFull, -9);
+                if (sunbeamFullMat != null) AddSunbeamLayer(panel.transform, "WindowSunbeam_Full", baseSprite, sunbeamFullMat);
+            }
+            if (layout.WindowDoor && windowDoor != null)
+            {
+                AddLayer(panel.transform, "WindowDoor", windowDoor, -9);
+                if (sunbeamDoorMat != null) AddSunbeamLayer(panel.transform, "WindowSunbeam_Door", baseSprite, sunbeamDoorMat);
+            }
 
             if (layout.ShoeRack && shoeRack != null)
             {
@@ -132,7 +144,19 @@ namespace SchoolTheTeach.EditorTools
             var sr = go.AddComponent<SpriteRenderer>();
             sr.sprite = sprite;
             sr.sortingOrder = sortingOrder;
+            sr.color = Color.white;
             return go;
+        }
+
+        static void AddSunbeamLayer(Transform parent, string name, Sprite sprite, Material mat)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            var sr = go.AddComponent<SpriteRenderer>();
+            sr.sprite = sprite;
+            sr.sortingOrder = -6;
+            sr.color = new Color(1f, 0.85f, 0.48f, 0.27f);
+            if (mat != null) sr.sharedMaterial = mat;
         }
 
         static void AddBoxCollider(GameObject go, Vector2 offset, Vector2 size)
