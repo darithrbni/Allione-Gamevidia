@@ -21,6 +21,7 @@ GameObject:
   - component: {fileID: 789360949432016869}
   - component: {fileID: 3241773850072989772}
   - component: {fileID: 9187257061462274025}
+  - component: {fileID: 1601481053479353876}
   m_Layer: 0
   m_Name: Enemy_Osis
   m_TagString: Untagged
@@ -180,7 +181,7 @@ MonoBehaviour:
   data: {fileID: 11400000, guid: 55de903354c9b884690fb9f3a96b075c, type: 2}
   stats: {fileID: 0}
   roamSize: {x: 4, y: 2.4}
-  deathDelay: 0.4
+  deathDelay: 0.65
 --- !u!114 &7370926900206837446
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -316,3 +317,19 @@ BoxCollider2D:
   serializedVersion: 2
   m_Size: {x: 0.55, y: 1.35}
   m_EdgeRadius: 0
+--- !u!114 &1601481053479353876
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4724298494828582239}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d1f038ad919281cf18e3b1007836bcbf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  spriteRenderer: {fileID: 5223112723499113572}
+  animator: {fileID: 789360949432016869}
+  dissolveMaterial: {fileID: 2100000, guid: cae229e5aedc1e585ac5c564fa80e3fd, type: 2}
+  dissolveDuration: 0.6

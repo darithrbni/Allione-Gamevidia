@@ -138,11 +138,18 @@ namespace SchoolTheTeach.EditorTools
         [MenuItem("Tools/School the Teach/Setup Guru Effects")]
         public static void SetupGuruEffects()
         {
+            RefreshGuruClips();
+            AssetDatabase.SaveAssets();
+        }
+
+        // Mengekstrak klip karakter dan efek Guru dari Guru.aseprite agar tetap tersinkron.
+        public static void RefreshGuruClips()
+        {
             EnsureFolder(AnimatedRootFolder);
             EnsureFolder(ClipsFolder);
             ConfigureImporter(GuruSpec.asepritePath);
+            ExtractAndSaveClips(GuruSpec, AssetDatabase.LoadAllAssetsAtPath(GuruSpec.asepritePath));
             ExtractGuruEffects();
-            AssetDatabase.SaveAssets();
         }
 
         static void ExtractGuruEffects()

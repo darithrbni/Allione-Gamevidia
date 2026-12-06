@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using SchoolTheTeach.Actor;
 using SchoolTheTeach.Character;
 using SchoolTheTeach.Enemy;
 using UnityEditor;
@@ -15,6 +16,8 @@ namespace SchoolTheTeach.EditorTools
         const string ControllerFolder = "Assets/Prefabs/AnimatedSprites";
         const string ClipFolder = "Assets/Prefabs/AnimatedSprites/Clips";
         const string PlayerPrefabFolder = "Assets/Prefabs/Character";
+        const string DissolveShaderName = "SchoolTheTeach/SpriteDissolve2D";
+        const string DissolveMaterialPath = "Assets/Materials/Mat_EnemyDissolve.mat";
 
         static readonly Dictionary<string, string> EnemyControllers = new Dictionary<string, string>
         {
@@ -26,8 +29,7 @@ namespace SchoolTheTeach.EditorTools
         [MenuItem("Tools/School the Teach/Setup Character Animators")]
         public static void Setup()
         {
-            foreach (var pair in EnemyControllers)
-                SetupEnemy(pair.Key, pair.Value);
+            SetupEnemiesInternal();
 
             // Point dimainkan sekali lalu berhenti di pose menunjuk selama tombol ditahan.
             // Dua frame terakhir clip-nya bikin pose goyang, jadi dipotong supaya berhenti di Frame_28.
@@ -35,16 +37,36 @@ namespace SchoolTheTeach.EditorTools
             TrimClip("Arizal_Point", 1.175f);
 
             SetupController("Arizal_Animator");
-            SetupController("Guru_Animator");
-            SetupController("Satpam_Animator");
-            SetupController("Osis_Animator");
-
             CreatePlayerPrefab();
             SetupEffectAnimators.Setup();
 
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
             Debug.Log("[Anim] selesai. Musuh dan player sudah punya Animator.");
+        }
+
+        // Aman dipanggil dari batchmode tanpa scene terbuka untuk setup musuh & efek.
+        public static void SetupEnemiesAndEffects()
+        {
+            SetupEnemiesInternal();
+            SetupEffectAnimators.Setup();
+
+            AssetDatabase.SaveAssets();
+            AssetDatabase.Refresh();
+            Debug.Log("[Anim] selesai: setup musuh, dissolve material, dan Chalk selesai.");
+        }
+
+        static void SetupEnemiesInternal()
+        {
+            AsepriteSetupBuilder.RefreshGuruClips();
+            EnsureDissolveMaterial();
+
+            foreach (var pair in EnemyControllers)
+                SetupEnemy(pair.Key, pair.Value);
+
+            SetupController("Guru_Animator");
+            SetupController("Satpam_Animator");
+            SetupController("Osis_Animator");
         }
 
         // ------------------------------------------------------------------
@@ -123,20 +145,12 @@ namespace SchoolTheTeach.EditorTools
             ExitTo(machine, "Support", "SupportIdle");
             ExitTo(machine, "SupportIdle", "Idle");
 
-            // Guru punya clip Buff dari aset: dipakai sebagai animasi saat Guru mati.
-            if (FindState(machine, "Buff") == null && controllerName == "Guru_Animator")
+            // Guru memakai shader dissolve saat mati; state Buff usang dihapus agar controller bersih.
+            if (controllerName == "Guru_Animator")
             {
-                var buffClip = AssetDatabase.LoadAssetAtPath<AnimationClip>($"{ClipFolder}/Guru_Buff.anim");
-                if (buffClip != null)
-                {
-                    var buffState = machine.AddState("Buff", new Vector3(300f, 300f, 0f));
-                    buffState.motion = buffClip;
-
-                    EnsureParameter(controller, "Buff", AnimatorControllerParameterType.Trigger);
-                    TriggerFrom(machine, idle, "Buff", "Buff");
-                    TriggerFrom(machine, walk, "Buff", "Buff");
-                    // tanpa transisi keluar: pose terakhir bertahan sampai object-nya dihapus
-                }
+                AnimatorState buff = FindState(machine, "Buff");
+                if (buff != null) machine.RemoveState(buff);
+                RemoveParameter(controller, "Buff");
             }
 
             // Kena hit dan mati hanya ada di controller player.
@@ -168,6 +182,25 @@ namespace SchoolTheTeach.EditorTools
 
             // Siklus walk Satpam dua kali lebih lambat dari musuh lain, dipercepat supaya seragam.
             if (controllerName == "Satpam_Animator" && walk != null) walk.speed = 2f;
+
+            if (controllerName == "Guru_Animator")
+            {
+                AnimatorState throwChalk = FindState(machine, "ThrowChalk");
+                if (throwChalk != null) throwChalk.speed = 1.6f;
+
+                var guruClips = new (string State, string Clip)[]
+                {
+                    ("Idle", "Guru_Idle"),
+                    ("Walk", "Guru_Walk"),
+                    ("ThrowChalk", "Guru_ThrowChalk"),
+                };
+                foreach (var pair in guruClips)
+                {
+                    AnimatorState st = FindState(machine, pair.State);
+                    var clip = AssetDatabase.LoadAssetAtPath<AnimationClip>($"{ClipFolder}/{pair.Clip}.anim");
+                    if (st != null && clip != null) st.motion = clip;
+                }
+            }
 
             // dash selesai tapi tombol serang masih ditahan: balik ke pose bidik
             TriggerFrom(machine, FindState(machine, "Dash"), "Point", "Point");
@@ -250,6 +283,13 @@ namespace SchoolTheTeach.EditorTools
                 if (parameter.name == name) return;
 
             controller.AddParameter(name, type);
+        }
+
+        static void RemoveParameter(AnimatorController controller, string name)
+        {
+            var parameters = controller.parameters;
+            for (int i = parameters.Length - 1; i >= 0; i--)
+                if (parameters[i].name == name) controller.RemoveParameter(i);
         }
 
         static AnimatorState FindState(AnimatorStateMachine machine, string name)
@@ -412,27 +452,44 @@ namespace SchoolTheTeach.EditorTools
             var actorAnimator = root.GetComponent<ActorAnimator>();
             if (actorAnimator == null) actorAnimator = root.AddComponent<ActorAnimator>();
 
-            // Guru punya state ThrowChalk, Satpam dan Osis punya Attack
+            // Guru punya state ThrowChalk, Satpam dan Osis punya Attack. Kematian memakai EnemyDeathDissolve.
             var animSo = new SerializedObject(actorAnimator);
             animSo.FindProperty("attackTrigger").stringValue =
                 prefabName == "Enemy_Guru" ? "Throw" : prefabName == "Enemy_Osis" ? "Support" : "Attack";
-
-            // Guru memakai clip Buff sebagai animasi mati, jadi object-nya ditahan lebih lama.
-            animSo.FindProperty("deathTrigger").stringValue = prefabName == "Enemy_Guru" ? "Buff" : "";
+            animSo.FindProperty("deathTrigger").stringValue = "";
             animSo.ApplyModifiedPropertiesWithoutUndo();
+
+            Material dissolveMaterial = EnsureDissolveMaterial();
+            var dissolve = root.GetComponent<EnemyDeathDissolve>();
+            if (dissolve == null) dissolve = root.AddComponent<EnemyDeathDissolve>();
+            var dissolveSo = new SerializedObject(dissolve);
+            dissolveSo.FindProperty("spriteRenderer").objectReferenceValue = renderer;
+            dissolveSo.FindProperty("animator").objectReferenceValue = animator;
+            dissolveSo.FindProperty("dissolveMaterial").objectReferenceValue = dissolveMaterial;
+            dissolveSo.FindProperty("dissolveDuration").floatValue = 0.6f;
+            dissolveSo.ApplyModifiedPropertiesWithoutUndo();
+
+            var brain = root.GetComponent<EnemyBrain>();
+            if (brain != null)
+            {
+                var brainSo = new SerializedObject(brain);
+                var delay = brainSo.FindProperty("deathDelay");
+                if (delay != null)
+                {
+                    delay.floatValue = 0.65f;
+                    brainSo.ApplyModifiedPropertiesWithoutUndo();
+                }
+            }
 
             if (prefabName == "Enemy_Guru")
             {
-                var brain = root.GetComponent<EnemyBrain>();
-                if (brain != null)
+                var chalkThrow = root.GetComponent<ChalkThrowBehaviour>();
+                if (chalkThrow != null)
                 {
-                    var brainSo = new SerializedObject(brain);
-                    var delay = brainSo.FindProperty("deathDelay");
-                    if (delay != null)
-                    {
-                        delay.floatValue = 1f;
-                        brainSo.ApplyModifiedPropertiesWithoutUndo();
-                    }
+                    var throwSo = new SerializedObject(chalkThrow);
+                    throwSo.FindProperty("windup").floatValue = 0.50f;
+                    throwSo.FindProperty("holdDuration").floatValue = 0.14f;
+                    throwSo.ApplyModifiedPropertiesWithoutUndo();
                 }
             }
 
@@ -508,6 +565,31 @@ namespace SchoolTheTeach.EditorTools
             }
 
             Debug.Log("[Anim] player jadi prefab: " + path);
+        }
+
+        static Material EnsureDissolveMaterial()
+        {
+            EnsureFolder("Assets/Materials");
+            var material = AssetDatabase.LoadAssetAtPath<Material>(DissolveMaterialPath);
+            Shader shader = Shader.Find(DissolveShaderName);
+            if (shader == null)
+            {
+                Debug.LogWarning("[Anim] Shader tidak ditemukan: " + DissolveShaderName);
+                return material;
+            }
+
+            if (material == null)
+            {
+                material = new Material(shader);
+                AssetDatabase.CreateAsset(material, DissolveMaterialPath);
+            }
+            else if (material.shader != shader)
+            {
+                material.shader = shader;
+                EditorUtility.SetDirty(material);
+            }
+
+            return material;
         }
 
         static void EnsureFolder(string path)

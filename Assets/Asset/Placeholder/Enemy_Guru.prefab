@@ -20,6 +20,7 @@ GameObject:
   - component: {fileID: 1658830584936628747}
   - component: {fileID: 3277213948516007513}
   - component: {fileID: 5940912593389488828}
+  - component: {fileID: 6438049322915768175}
   m_Layer: 0
   m_Name: Enemy_Guru
   m_TagString: Untagged
@@ -83,7 +84,7 @@ SpriteRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 2
-  m_Sprite: {fileID: -3612545808911387610, guid: d23e7824f0209c296ac410f9f8c37a4f, type: 3}
+  m_Sprite: {fileID: -7206502963902846054, guid: d23e7824f0209c296ac410f9f8c37a4f, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 1
   m_FlipY: 0
@@ -179,7 +180,7 @@ MonoBehaviour:
   data: {fileID: 11400000, guid: ce442748ddd070842a85829a2f602755, type: 2}
   stats: {fileID: 0}
   roamSize: {x: 4, y: 2.4}
-  deathDelay: 1
+  deathDelay: 0.65
 --- !u!114 &3701165418289052621
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -209,8 +210,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   chalkPrefab: {fileID: 5009379471912419640, guid: a0f306e320760424e9c65032197d0a62, type: 3}
   spawnOffset: 0.4
-  holdDuration: 0.4
-  windup: 0.35
+  holdDuration: 0.14
+  windup: 0.5
 --- !u!95 &1658830584936628747
 Animator:
   serializedVersion: 5
@@ -254,7 +255,7 @@ MonoBehaviour:
   aimInput: {fileID: 0}
   brain: {fileID: 0}
   attackTrigger: Throw
-  deathTrigger: Buff
+  deathTrigger: 
   spriteFacesRight: 1
 --- !u!61 &5940912593389488828
 BoxCollider2D:
@@ -291,8 +292,8 @@ BoxCollider2D:
   m_Offset: {x: 0, y: 0.72}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
-    pivot: {x: 0.49999997, y: 0.375}
-    oldSize: {x: 1, y: 0.25}
+    pivot: {x: 0.50000006, y: 0.02941176}
+    oldSize: {x: 1.0625, y: 2.125}
     newSize: {x: 1, y: 1}
     adaptiveTilingThreshold: 0.5
     drawMode: 0
@@ -301,3 +302,19 @@ BoxCollider2D:
   serializedVersion: 2
   m_Size: {x: 0.55, y: 1.35}
   m_EdgeRadius: 0
+--- !u!114 &6438049322915768175
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1724196165234526285}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d1f038ad919281cf18e3b1007836bcbf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  spriteRenderer: {fileID: 8995309001708472663}
+  animator: {fileID: 1658830584936628747}
+  dissolveMaterial: {fileID: 2100000, guid: cae229e5aedc1e585ac5c564fa80e3fd, type: 2}
+  dissolveDuration: 0.6

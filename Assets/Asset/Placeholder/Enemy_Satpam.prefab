@@ -21,6 +21,7 @@ GameObject:
   - component: {fileID: 3547390999784777764}
   - component: {fileID: 6052302429995277779}
   - component: {fileID: 6563235287572885349}
+  - component: {fileID: 4422265057520756668}
   m_Layer: 0
   m_Name: Enemy_Satpam
   m_TagString: Untagged
@@ -180,7 +181,7 @@ MonoBehaviour:
   data: {fileID: 11400000, guid: 4f84aa5cfada5d243b761589f4403cc6, type: 2}
   stats: {fileID: 0}
   roamSize: {x: 4, y: 2.4}
-  deathDelay: 0.4
+  deathDelay: 0.65
 --- !u!114 &6637393820289677964
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -314,3 +315,19 @@ BoxCollider2D:
   serializedVersion: 2
   m_Size: {x: 0.55, y: 1.35}
   m_EdgeRadius: 0
+--- !u!114 &4422265057520756668
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2399184644881514510}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d1f038ad919281cf18e3b1007836bcbf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  spriteRenderer: {fileID: 9208723477573088945}
+  animator: {fileID: 3547390999784777764}
+  dissolveMaterial: {fileID: 2100000, guid: cae229e5aedc1e585ac5c564fa80e3fd, type: 2}
+  dissolveDuration: 0.6
