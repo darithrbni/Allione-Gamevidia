@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6a3f36476b171d34b8a2526b51c495d2, type: 3}
+  m_Name: MTKBookData
+  m_EditorClassIdentifier: 
+  bookTitle: Mathematics
+  closedSprite: {fileID: 21300000, guid: d935bbf5a9c172748ada2a81b06e0bb3, type: 3}
+  hoverSprite: {fileID: 21300000, guid: 8dff8fb4504a9bf429331d480fdfc0f3, type: 3}
+  openSprite: {fileID: 21300000, guid: 21b2331327338f44db8ba3d0cfb77ce1, type: 3}
+  spreads: []

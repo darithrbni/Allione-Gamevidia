@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6a3f36476b171d34b8a2526b51c495d2, type: 3}
+  m_Name: ChemistryBookData
+  m_EditorClassIdentifier: 
+  bookTitle: Chemistry
+  closedSprite: {fileID: 21300000, guid: e9c1c035472de1d4eafb699376aa8e9a, type: 3}
+  hoverSprite: {fileID: 21300000, guid: f8fb08a689d452643a8eedc14ededbe4, type: 3}
+  openSprite: {fileID: 21300000, guid: f4965fc927f37904d947e71c39740148, type: 3}
+  spreads:
+  - leftPage: Ilmu kimia di tingkat Sekolah Menengah Atas (SMA) merupakan cabang
+      ilmu pengetahuan alam yang mempelajari susunan, struktur, sifat, serta perubahan
+      materi beserta energi yang menyertainya. Pada tahap awal pembelajaran, siswa
+      diajak untuk memahami dunia mikroskopis yang tidak kasatmata melalui pengenalan
+      struktur atom, mulai dari perkembangan teori atom Dalton, Thomson, Rutherford,
+      Bohr, hingga model mekanika kuantum modern.
+    rightPage: Dari struktur atom tersebut, pembahasan berlanjut pada bagaimana atom-atom
+      saling berinteraksi membentuk ikatan kimia demi mencapai kestabilan konfigurasi
+      gas mulia. Siswa mempelajari perbedaan mendasar antara ikatan ion yang terjadi
+      akibat serah terima elektron antara unsur logam dan nonlogam, ikatan kovalen
+      yang melibatkan pemakaian bersama pasangan elektron, hingga ikatan logam yang
+      membentuk lautan elektron bebas.
+  - leftPage: Setelah mengenal sifat dan struktur senyawa, kimia SMA masuk ke ranah
+      kuantitatif melalui konsep mol dan stoikiometri. Konsep mol berperan sebagai
+      jembatan penghitung yang menghubungkan massa zat, jumlah partikel, volume gas
+      pada berbagai kondisi suhu dan tekanan, serta konsentrasi larutan seperti molaritas.
+    rightPage: Di tingkat kelas yang lebih tinggi, fokus pembelajaran bergeser pada
+      dinamika energi dan kecepatan perubahan kimia melalui termokimia serta laju
+      reaksi. Dalam termokimia, perubahan entalpi ($\Delta H$) diamati untuk membedakan
+      reaksi eksoterm yang melepaskan kalor ke lingkungan dengan reaksi endoterm
+      yang menyerap kalor, yang kemudian dihitung menggunakan hukum Hess, data entalpi
+      pembentukan standar, maupun energi ikatan.
