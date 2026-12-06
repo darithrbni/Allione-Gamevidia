@@ -19,6 +19,8 @@ namespace SchoolTheTeach.Character
         [SerializeField] ActorMotor2D motor;
 
         [Header("Player (kosongkan untuk musuh)")]
+        [Tooltip("Kosongkan untuk mencari Health di object induk. Dipakai memicu animasi kena hit dan mati.")]
+        [SerializeField] Health health;
         [SerializeField] CharacterDash2D dash;
         [SerializeField] ProjectileAttack attack;
         [SerializeField] ScientiaAbility scientia;
@@ -38,11 +40,16 @@ namespace SchoolTheTeach.Character
         static readonly int ThrowId = Animator.StringToHash("Throw");
         static readonly int ThinkId = Animator.StringToHash("Think");
         static readonly int PointId = Animator.StringToHash("Point");
+        static readonly int TakeHitId = Animator.StringToHash("TakeHit");
+        static readonly int DeathId1 = Animator.StringToHash("Deadahh1");
+        static readonly int DeathId2 = Animator.StringToHash("Deadahh2");
 
         bool wasAttacking;
         bool wasDashing;
         bool wasAiming;
         bool wasThinking;
+        bool wasDead;
+        int lastHealth;
         SpriteRenderer sprite;
 
         void Awake()
@@ -51,6 +58,7 @@ namespace SchoolTheTeach.Character
             if (movement == null) movement = GetComponentInParent<CharacterMovement2D>();
             if (motor == null) motor = GetComponentInParent<ActorMotor2D>();
 
+            if (health == null) health = GetComponentInParent<Health>();
             if (dash == null) dash = GetComponentInParent<CharacterDash2D>();
             if (attack == null) attack = GetComponentInParent<ProjectileAttack>();
             if (scientia == null) scientia = GetComponentInParent<ScientiaAbility>();
@@ -58,6 +66,65 @@ namespace SchoolTheTeach.Character
             if (brain == null) brain = GetComponentInParent<EnemyBrain>();
 
             sprite = GetComponent<SpriteRenderer>();
+        }
+
+        void OnEnable()
+        {
+            if (health == null) return;
+
+            health.HealthChanged += OnHealthChanged;
+            health.Died += OnDied;
+        }
+
+        // Dibaca di Start, karena OnEnable bisa jalan sebelum Health.Awake mengisi darah awal.
+        void Start()
+        {
+            if (health != null) lastHealth = health.CurrentHealth;
+        }
+
+        void OnDisable()
+        {
+            if (health == null) return;
+
+            health.HealthChanged -= OnHealthChanged;
+            health.Died -= OnDied;
+        }
+
+        // HealthChanged juga terpicu saat heal, jadi animasi kena hit hanya untuk darah yang turun.
+        void OnHealthChanged()
+        {
+            if (health == null) return;
+
+            int now = health.CurrentHealth;
+            bool hurt = now < lastHealth;
+            lastHealth = now;
+
+            if (!hurt) return;
+
+            if (health.IsDead) PlayDeath();
+            else animator.SetTrigger(TakeHitId);
+        }
+
+        void OnDied() => PlayDeath();
+
+        void PlayDeath()
+        {
+            if (wasDead) return;
+
+            wasDead = true;
+
+            // Deadahh1 jatuh ke belakang (kena dari depan), Deadahh2 jatuh ke depan (kena dari belakang)
+            bool hitFromFront = true;
+            if (health != null && sprite != null)
+            {
+                float facing = sprite.flipX ? -1f : 1f;
+                if (!spriteFacesRight) facing = -facing;
+
+                float side = health.LastHitFrom.x - transform.position.x;
+                if (Mathf.Abs(side) > 0.01f) hitFromFront = Mathf.Sign(side) == facing;
+            }
+
+            animator.SetTrigger(hitFromFront ? DeathId1 : DeathId2);
         }
 
         // Musuh dibaca dari input gerak karena badannya kinematic; player dari velocity.

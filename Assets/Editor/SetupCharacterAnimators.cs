@@ -117,6 +117,33 @@ namespace SchoolTheTeach.EditorTools
             ExitTo(machine, "Support", "SupportIdle");
             ExitTo(machine, "SupportIdle", "Idle");
 
+            // Kena hit dan mati hanya ada di controller player.
+            // Mati sengaja tanpa transisi keluar, jadi pose terakhirnya bertahan.
+            if (FindState(machine, "TakeHit") != null)
+            {
+                EnsureParameter(controller, "TakeHit", AnimatorControllerParameterType.Trigger);
+                EnsureParameter(controller, "Deadahh1", AnimatorControllerParameterType.Trigger);
+                EnsureParameter(controller, "Deadahh2", AnimatorControllerParameterType.Trigger);
+
+                AnimatorState point = FindState(machine, "Point");
+                AnimatorState takeHit = FindState(machine, "TakeHit");
+
+                TriggerFrom(machine, idle, "TakeHit", "TakeHit");
+                TriggerFrom(machine, walk, "TakeHit", "TakeHit");
+                TriggerFrom(machine, point, "TakeHit", "TakeHit");
+                BackToIdle(machine, "TakeHit");
+
+                TriggerFrom(machine, idle, "Deadahh1", "Deadahh1");
+                TriggerFrom(machine, walk, "Deadahh1", "Deadahh1");
+                TriggerFrom(machine, point, "Deadahh1", "Deadahh1");
+                TriggerFrom(machine, takeHit, "Deadahh1", "Deadahh1");
+
+                TriggerFrom(machine, idle, "Deadahh2", "Deadahh2");
+                TriggerFrom(machine, walk, "Deadahh2", "Deadahh2");
+                TriggerFrom(machine, point, "Deadahh2", "Deadahh2");
+                TriggerFrom(machine, takeHit, "Deadahh2", "Deadahh2");
+            }
+
             // Siklus walk Satpam dua kali lebih lambat dari musuh lain, dipercepat supaya seragam.
             if (controllerName == "Satpam_Animator" && walk != null) walk.speed = 2f;
 

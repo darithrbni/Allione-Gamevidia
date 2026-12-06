@@ -6362,6 +6362,7 @@ MonoBehaviour:
   triviaPanel: {fileID: 1016452705}
   cheatsheet: {fileID: 1272959819}
   pauseKey: 27
+  loseDelay: 1.2
   mainMenuScene: 
 --- !u!114 &1822878562
 MonoBehaviour:

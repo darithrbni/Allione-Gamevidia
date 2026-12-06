@@ -285,6 +285,16 @@ Musuh memakai pola yang sama. Serangan (`ThrowChalk` untuk Guru, `Attack` untuk 
 
 Siklus walk Satpam dua kali lebih lambat dari musuh lain di file aslinya, jadi state Walk-nya diberi speed 2 supaya seragam.
 
+## Kena hit dan mati
+
+Player punya tiga state tambahan dari aset Arizal: `TakeHit`, `Deadahh1`, dan `Deadahh2`. Ketiganya bisa dipicu dari Idle, Walk, maupun Point, karena player bisa kena pukulan saat diam, jalan, atau sedang membidik. `TakeHit` kembali sendiri ke Idle, sedangkan kedua state mati sengaja tidak punya transisi keluar supaya pose terakhirnya bertahan.
+
+Varian mati dipilih dari arah datangnya pukulan, bukan acak. `Health.LastHitFrom` menyimpan posisi sumber damage terakhir, lalu `ActorAnimator` membandingkannya dengan arah hadap sprite: kena dari depan jatuh ke belakang (`Deadahh1`), kena dari belakang jatuh ke depan (`Deadahh2`).
+
+Panel kalah di `GameUi` diberi jeda `loseDelay` 1.2 detik. Tanpa jeda itu, panel menutupi animasi mati player yang baru berjalan.
+
+Darah awal dibaca di `Start`, bukan `OnEnable`, karena `OnEnable` bisa jalan sebelum `Health.Awake` mengisi nilai awalnya. Kalau dibaca terlalu awal, nilai awalnya nol dan setiap damage dianggap heal sehingga animasi kena hit tidak pernah muncul.
+
 Animasi Hit dan Dead belum ada di file aseprite mana pun. Total frame per karakter: Arizal 32, Guru 16, Satpam 16, Osis 25, dan semuanya sudah terpakai oleh clip yang ada.
 
 ### Serangan player

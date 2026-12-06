@@ -40,7 +40,6 @@ namespace SchoolTheTeach.Enemy
         float blockMinX = -1000f;
         float blockMaxX = 1000f;
         bool holdOverride;
-        bool inited;
 
         void Awake() => Init();
 
@@ -48,7 +47,6 @@ namespace SchoolTheTeach.Enemy
         void Init()
         {
             if (ctx != null) return;
-            inited = true;
 
             Motor = GetComponent<ActorMotor2D>();
             Health = GetComponent<HealthComponent>();
