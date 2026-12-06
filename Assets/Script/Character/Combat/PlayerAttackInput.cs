@@ -19,6 +19,7 @@ public class PlayerAttackInput : MonoBehaviour
 
     private ProjectileAttack attack;
     private Camera mainCamera;
+    private bool aimCancelled;
 
     /// <summary>True selama tombol serang ditahan. Dipakai animator untuk pose membidik.</summary>
     public bool IsAiming { get; private set; }
@@ -37,7 +38,10 @@ public class PlayerAttackInput : MonoBehaviour
 
     private void Update()
     {
-        IsAiming = Input.GetKey(attackKey);
+        // Tekan lagi setelah batal berarti mulai bidik baru.
+        if (Input.GetKeyDown(attackKey)) aimCancelled = false;
+
+        IsAiming = Input.GetKey(attackKey) && !aimCancelled;
 
         if (IsAiming)
         {
@@ -46,7 +50,19 @@ public class PlayerAttackInput : MonoBehaviour
         }
 
         if (Input.GetKeyUp(attackKey))
-            Throw();
+        {
+            // Bidik yang dibatalkan tidak jadi melempar walau tombolnya dilepas.
+            if (aimCancelled) aimCancelled = false;
+            else Throw();
+        }
+    }
+
+    /// <summary>Batalkan bidikan tanpa melempar, mis. saat ulti dimulai di tengah menahan tombol.</summary>
+    public void CancelAim()
+    {
+        aimCancelled = true;
+        IsAiming = false;
+        HideAim();
     }
 
     // Saat komponen ini dimatikan (mis. ketika cutscene/dialog), panah ikut disembunyikan.

@@ -33,6 +33,9 @@ public class Health : MonoBehaviour, IDamageable
     public void SetInvulnerable(float duration) =>
         invulnerableUntil = Mathf.Max(invulnerableUntil, Time.time + duration);
 
+    /// <summary>Posisi sumber damage terakhir. Dipakai animator untuk memilih arah jatuh.</summary>
+    public Vector2 LastHitFrom { get; private set; }
+
     /// <summary>Perbandingan darah saat ini dengan darah maksimum: 1 = penuh, 0 = habis.</summary>
     public float Ratio => (float)CurrentHealth / maxHealth;
 
@@ -52,5 +55,9 @@ public class Health : MonoBehaviour, IDamageable
     }
 
     /// <summary>Jalur damage bersama milik tim (IDamageable), dipakai Wonder Orb dan serangan musuh.</summary>
-    public void TakeDamage(DamageInfo info) => TakeDamage(Mathf.RoundToInt(info.amount));
+    public void TakeDamage(DamageInfo info)
+    {
+        LastHitFrom = info.source != null ? info.source.transform.position : info.hitPoint;
+        TakeDamage(Mathf.RoundToInt(info.amount));
+    }
 }

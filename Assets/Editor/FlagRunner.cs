@@ -7,6 +7,7 @@ using UnityEngine;
 namespace SchoolTheTeach.EditorTools
 {
     // Menjalankan alat editor dari file penanda di Temp/, tanpa perlu klik menu.
+    // Setiap perintah menunggu flag-nya sendiri, satu flag diproses per frame.
     // Dicek lewat update, jadi tidak butuh compile ulang setiap kali ada perintah baru.
     [InitializeOnLoad]
     public static class FlagRunner
@@ -24,6 +25,7 @@ namespace SchoolTheTeach.EditorTools
             { "Temp/run-floor.flag", FixDepthArea },
             { "Temp/run-throwpoint.flag", CenterThrowPoint },
             { "Temp/run-anim.flag", SetupCharacterAnimators.Setup },
+            { "Temp/run-effects.flag", SetupEffectAnimators.Setup },
             { "Temp/run-enemyfix.flag", FixEnemyPrefabs.Fix },
             { "Temp/run-play.flag", () => UnityEditor.EditorApplication.isPlaying = true },
             { "Temp/run-stop.flag", () => UnityEditor.EditorApplication.isPlaying = false },

@@ -761,12 +761,14 @@ MonoBehaviour:
   animator: {fileID: 5762269898442529026}
   movement: {fileID: 1957206315802169682}
   motor: {fileID: 0}
+  health: {fileID: 0}
   dash: {fileID: 2029001428728829685}
   attack: {fileID: 5103398681210752990}
   scientia: {fileID: 6377241771591388285}
   aimInput: {fileID: 124025924585611901}
   brain: {fileID: 0}
   attackTrigger: Attack
+  deathTrigger: 
   spriteFacesRight: 1
 --- !u!1 &7814458453082105376
 GameObject:

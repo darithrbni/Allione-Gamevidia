@@ -260,12 +260,14 @@ MonoBehaviour:
   animator: {fileID: 0}
   movement: {fileID: 0}
   motor: {fileID: 0}
+  health: {fileID: 0}
   dash: {fileID: 0}
   attack: {fileID: 0}
   scientia: {fileID: 0}
   aimInput: {fileID: 0}
   brain: {fileID: 0}
   attackTrigger: Attack
+  deathTrigger: 
   spriteFacesRight: 1
 --- !u!61 &6563235287572885349
 BoxCollider2D:
