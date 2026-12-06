@@ -208,7 +208,7 @@ namespace SchoolTheTeach.Encounter
         {
             if (HasWon || HasLost) return;
 
-            // player bisa memakai HealthComponent atau Health lewat HealthBridge, jadi cek lewat IDamageable.
+            // player dan musuh memakai kelas HP berbeda, jadi cek lewat IDamageable.
             var playerTarget = player != null ? player.GetComponent<IDamageable>() : null;
 
             if (playerTarget != null && !playerTarget.IsAlive)
@@ -272,6 +272,7 @@ namespace SchoolTheTeach.Encounter
                 {
                     brain.SetTarget(player);
                     brain.SetRoamSize(marker.RoamSize);
+                    brain.SetHoldRoamArea(marker.HoldRoamArea);
                     brain.SetBlockBounds(runtime.minX, runtime.maxX);
                 }
             }

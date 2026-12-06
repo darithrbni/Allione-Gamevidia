@@ -26,7 +26,7 @@ namespace SchoolTheTeach.EditorTools
         }
 
         [MenuItem("Tools/School the Teach/Copy Player To This Scene")]
-        static void CopyFromMenu() => Copy(false);
+        public static void CopyFromMenu() => Copy(false);
 
         static void Copy(bool unused)
         {
@@ -96,9 +96,6 @@ namespace SchoolTheTeach.EditorTools
             var health = playerCopy.GetComponentInChildren<Health>(true);
             var playerObject = health != null ? health.gameObject : playerCopy;
 
-            if (health != null && health.GetComponent<HealthBridge>() == null)
-                health.gameObject.AddComponent<HealthBridge>();
-
             // penahan player di dalam block aktif
             if (playerObject.GetComponent<PlayerBoundsGate>() == null)
                 playerObject.AddComponent<PlayerBoundsGate>();
@@ -147,7 +144,7 @@ namespace SchoolTheTeach.EditorTools
             EditorSceneManager.MarkSceneDirty(target);
             EditorSceneManager.SaveScene(target);
 
-            Debug.Log($"[CopyPlayer] Selesai. player={playerObject.name}, HealthBridge={(health != null ? "ada" : "TIDAK ADA")}, " +
+            Debug.Log($"[CopyPlayer] Selesai. player={playerObject.name}, Health={(health != null ? "ada" : "TIDAK ADA")}, " +
                       $"DepthArea={(areaCopy != null ? "ikut" : "tidak ada di scene sumber")}, BlockRunner={(runner != null ? "terhubung" : "tidak ditemukan")}, " +
                       $"CameraFollow={(follow != null ? "ikut player baru" : "tidak ditemukan")}, " +
                       $"PlaceholderWalker={(placeholder != null ? "dimatikan" : "tidak ada")}.");

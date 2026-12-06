@@ -58,6 +58,10 @@ namespace SchoolTheTeach.EditorTools
         [MenuItem("Tools/School the Teach/Build Camera Test")]
         public static void Build()
         {
+            if (!EditorUtility.DisplayDialog("Build Camera Test",
+                "Builder ini membuat 3 block versi lama dengan latar zebra, dan akan menimpa block yang sekarang dipakai. " +
+                "Untuk level 6 block, pakai Tools > School the Teach > Setup Blocks.", "Lanjut", "Batal")) return;
+
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
 
             EnsureFolder(SpriteFolder);
@@ -162,12 +166,21 @@ namespace SchoolTheTeach.EditorTools
             return go;
         }
 
-        static void CreateSpawnMarker(Transform parent, Vector3 localPosition, GameObject enemyPrefab)
+        static void CreateSpawnMarker(Transform parent, Vector3 localPosition, GameObject enemyPrefab, Vector2? roamSize = null)
         {
             var go = new GameObject("EnemySpawn");
             go.transform.SetParent(parent, false);
             go.transform.localPosition = localPosition;
-            go.AddComponent<EnemySpawnPoint>().SetPrefab(enemyPrefab);
+
+            var marker = go.AddComponent<EnemySpawnPoint>();
+            marker.SetPrefab(enemyPrefab);
+
+            if (roamSize.HasValue)
+            {
+                var so = new SerializedObject(marker);
+                so.FindProperty("roamSize").vector2Value = roamSize.Value;
+                so.ApplyModifiedPropertiesWithoutUndo();
+            }
         }
 
         static BlockSO CreateBlockAsset(int index, GameObject blockPrefab)
@@ -215,8 +228,9 @@ namespace SchoolTheTeach.EditorTools
             groundSr.color = new Color(0.35f, 0.36f, 0.42f);
             groundSr.sortingOrder = 0;
 
+            // marker kedua selalu Guru atau Osis, jadi diberi kotak tetap di area kanan
             CreateSpawnMarker(root.transform, new Vector3(9f, 0.8f, 0f), firstEnemy);
-            CreateSpawnMarker(root.transform, new Vector3(13f, -0.8f, 0f), secondEnemy);
+            CreateSpawnMarker(root.transform, new Vector3(13f, -0.8f, 0f), secondEnemy, new Vector2(8f, 4f));
 
             var prefab = PrefabUtility.SaveAsPrefabAsset(root, path);
             Object.DestroyImmediate(root);
@@ -355,8 +369,9 @@ namespace SchoolTheTeach.EditorTools
             rb.bodyType = RigidbodyType2D.Kinematic;
             rb.gravityScale = 0f;
 
+            // solid, supaya player tidak bisa menembus musuh
             var collider = go.AddComponent<CircleCollider2D>();
-            collider.isTrigger = true;
+            collider.isTrigger = false;
             collider.radius = 0.4f;
 
             go.AddComponent<ActorMotor2D>();

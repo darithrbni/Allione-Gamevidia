@@ -12,11 +12,11 @@ public class CharacterDash2D : MonoBehaviour
     [Tooltip("Jarak tempuh dash (unit) saat skala karakter = 1 dan bergerak ke samping.")]
     [SerializeField, Min(0f)] private float dashDistance = 3f;
 
-    [Tooltip("Lama dash berlangsung (detik). Makin kecil, dash makin cepat.")]
-    [SerializeField, Min(0.05f)] private float dashDuration = 0.15f;
+    [Tooltip("Lama dash berlangsung (detik). Sesuai GDD: 0.2 detik.")]
+    [SerializeField, Min(0.05f)] private float dashDuration = 0.2f;
 
-    [Tooltip("Waktu tunggu (detik) setelah dash selesai sebelum bisa dash lagi.")]
-    [SerializeField, Min(0f)] private float cooldown = 0.5f;
+    [Tooltip("Waktu tunggu (detik) setelah dash selesai sebelum bisa dash lagi. Sesuai GDD: 2 detik.")]
+    [SerializeField, Min(0f)] private float cooldown = 2f;
 
     private CharacterMovement2D movement;
     private float dashEndTime;

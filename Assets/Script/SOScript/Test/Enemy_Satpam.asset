@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   displayName: Satpam
   maxHealth: 500
-  moveSpeed: 3.2
+  moveSpeed: 2.4
   damage: 150
   attackCooldown: 1.2
   attackRange: 1.3

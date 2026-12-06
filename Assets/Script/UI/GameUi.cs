@@ -1,4 +1,6 @@
+using SchoolTheTeach.Core;
 using SchoolTheTeach.Encounter;
+using SchoolTheTeach.Scientia;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -12,19 +14,27 @@ namespace SchoolTheTeach.UI
         [SerializeField] ActionPanel winPanel;
         [SerializeField] ActionPanel losePanel;
 
+        [Tooltip("Kosongkan untuk mencari otomatis. Pause ditolak selama minigame Scientia berjalan.")]
+        [SerializeField] TriviaPanel triviaPanel;
+
+        [Tooltip("Kalau catatan sedang terbuka, Escape menutup catatan dulu, bukan membuka pause.")]
+        [SerializeField] CheatsheetUI cheatsheet;
+
         [SerializeField] KeyCode pauseKey = KeyCode.Escape;
 
         [Tooltip("TODO: isi nama scene main menu setelah scene-nya masuk build settings. Kosong berarti tombolnya cuma menulis log.")]
         [SerializeField] string mainMenuScene = "";
 
         bool resultShown;
+        float scaleBeforePause = 1f;
 
         void Awake()
         {
             Wire(pausePanel);
             Wire(winPanel);
             Wire(losePanel);
-            Time.timeScale = 1f;
+            if (triviaPanel == null) triviaPanel = FindObjectOfType<TriviaPanel>(true);
+            TimeDirector.ResetTimeScale();
         }
 
         void Start()
@@ -62,6 +72,9 @@ namespace SchoolTheTeach.UI
                 return;
             }
 
+            if (cheatsheet != null && cheatsheet.overlayContainer != null && cheatsheet.overlayContainer.activeInHierarchy)
+                return;
+
             if (Input.GetKeyDown(pauseKey)) TogglePause();
         }
 
@@ -77,9 +90,18 @@ namespace SchoolTheTeach.UI
         {
             if (pausePanel == null) return;
 
+            // minigame Scientia memakai unscaled time, jadi pause di tengahnya bikin timer jalan terus
+            if (triviaPanel != null && triviaPanel.IsRunning)
+            {
+                Debug.Log("[UI] Pause ditolak selama Scientia berjalan.");
+                return;
+            }
+
+            scaleBeforePause = Time.timeScale > 0f ? Time.timeScale : 1f;
+
             pausePanel.Show();
             SetPlayerInput(false);
-            Time.timeScale = 0f;
+            TimeDirector.SetTimeScale(0f);
         }
 
         public void Resume()
@@ -87,7 +109,7 @@ namespace SchoolTheTeach.UI
             if (pausePanel != null) pausePanel.Hide();
 
             SetPlayerInput(true);
-            Time.timeScale = 1f;
+            TimeDirector.SetTimeScale(scaleBeforePause);
         }
 
         void ShowResult(ActionPanel panel)
@@ -98,7 +120,7 @@ namespace SchoolTheTeach.UI
             if (panel != null) panel.Show();
 
             SetPlayerInput(false);
-            Time.timeScale = 0f;
+            TimeDirector.SetTimeScale(0f);
         }
 
         void Handle(PanelAction action)
@@ -126,7 +148,7 @@ namespace SchoolTheTeach.UI
 
         void Restart()
         {
-            Time.timeScale = 1f;
+            TimeDirector.ResetTimeScale();
             SceneManager.LoadScene(SceneManager.GetActiveScene().name);
         }
 
@@ -139,7 +161,7 @@ namespace SchoolTheTeach.UI
                 return;
             }
 
-            Time.timeScale = 1f;
+            TimeDirector.ResetTimeScale();
             SceneManager.LoadScene(mainMenuScene);
         }
 

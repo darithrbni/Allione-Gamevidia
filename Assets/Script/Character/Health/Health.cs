@@ -24,6 +24,15 @@ public class Health : MonoBehaviour, IDamageable
     public bool IsDead => CurrentHealth <= 0;
     public bool IsAlive => !IsDead;
 
+    private float invulnerableUntil;
+
+    /// <summary>True selama dash atau efek lain memberi kebal. Dipakai projectile untuk menembus player.</summary>
+    public bool IsInvulnerable => Time.time < invulnerableUntil;
+
+    /// <summary>Beri kebal selama beberapa detik. Dipanggil DashImmunity tiap frame selama dash.</summary>
+    public void SetInvulnerable(float duration) =>
+        invulnerableUntil = Mathf.Max(invulnerableUntil, Time.time + duration);
+
     /// <summary>Perbandingan darah saat ini dengan darah maksimum: 1 = penuh, 0 = habis.</summary>
     public float Ratio => (float)CurrentHealth / maxHealth;
 
@@ -32,7 +41,7 @@ public class Health : MonoBehaviour, IDamageable
     /// <summary>Kurangi darah. Diabaikan jika sudah mati atau jumlahnya tidak positif.</summary>
     public void TakeDamage(int amount)
     {
-        if (IsDead || amount <= 0)
+        if (IsDead || IsInvulnerable || amount <= 0)
             return;
 
         CurrentHealth = Mathf.Max(CurrentHealth - amount, 0);

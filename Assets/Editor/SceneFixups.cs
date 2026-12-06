@@ -9,10 +9,17 @@ namespace SchoolTheTeach.EditorTools
     public static class SceneFixups
     {
         const string FlagPath = "Temp/fix-audio.flag";
+        const string BuildFlagPath = "Temp/fix-build.flag";
 
         [InitializeOnLoadMethod]
         static void RunOnceAfterCompile()
         {
+            if (File.Exists(BuildFlagPath))
+            {
+                File.Delete(BuildFlagPath);
+                EditorApplication.delayCall += FixBuildSettings;
+            }
+
             if (!File.Exists(FlagPath)) return;
             File.Delete(FlagPath);
             EditorApplication.delayCall += FixAudioListener;
@@ -41,6 +48,33 @@ namespace SchoolTheTeach.EditorTools
             EditorSceneManager.SaveScene(scene);
 
             Debug.Log("[FixAudio] AudioListener ditambahkan ke " + cam.name + " dan scene disimpan.");
+        }
+
+        // Buang scene yang filenya sudah tidak ada, lalu masukkan scene aktif kalau daftarnya kosong.
+        [MenuItem("Tools/School the Teach/Fix Build Settings")]
+        public static void FixBuildSettings()
+        {
+            var scenes = new System.Collections.Generic.List<EditorBuildSettingsScene>();
+
+            foreach (var entry in EditorBuildSettings.scenes)
+            {
+                if (System.IO.File.Exists(entry.path)) scenes.Add(entry);
+                else Debug.Log("[FixBuild] dibuang, filenya tidak ada: " + entry.path);
+            }
+
+            if (scenes.Count == 0)
+            {
+                var active = EditorSceneManager.GetActiveScene();
+                if (!string.IsNullOrEmpty(active.path))
+                {
+                    scenes.Add(new EditorBuildSettingsScene(active.path, true));
+                    Debug.Log("[FixBuild] ditambahkan: " + active.path);
+                }
+            }
+
+            EditorBuildSettings.scenes = scenes.ToArray();
+            AssetDatabase.SaveAssets();
+            Debug.Log("[FixBuild] daftar sekarang " + scenes.Count + " scene.");
         }
     }
 }

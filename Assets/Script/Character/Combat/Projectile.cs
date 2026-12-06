@@ -2,19 +2,21 @@ using UnityEngine;
 
 /// <summary>
 /// Benda yang dilempar/ditembakkan, mis. pesawat kertas.
-/// Terbang lurus, memberi damage ke object ber-Health pertama yang disentuhnya, lalu hilang.
-/// Jika tidak mengenai apa pun, projectile hilang setelah menempuh jarak maksimum.
+/// Terbang lurus tanpa batas jarak, memberi damage ke object ber-Health pertama yang disentuhnya, lalu hilang.
+/// Kalau tidak mengenai apa pun, projectile hilang setelah lifetime habis.
 /// Gambar sprite sebaiknya menghadap ke KANAN; projectile akan diputar mengikuti arah terbang.
 /// </summary>
 [RequireComponent(typeof(Rigidbody2D))]
 [RequireComponent(typeof(CircleCollider2D))]
 public class Projectile : MonoBehaviour
 {
+    [Tooltip("Umur projectile kalau tidak mengenai apa pun (detik).")]
+    [SerializeField, Min(0.1f)] private float lifetime = 3f;
+
     private Rigidbody2D body;
     private SpriteRenderer spriteRenderer;
 
-    private Vector2 startPosition;
-    private float maxDistance;
+    private float dieAt;
     private int damage;
     private Health thrower;
     private bool hasHit;
@@ -24,13 +26,12 @@ public class Projectile : MonoBehaviour
     // ------------------------------------------------------------------
 
     /// <summary>Luncurkan projectile. Dipanggil oleh ProjectileAttack tepat setelah projectile dibuat.</summary>
-    public void Launch(Vector2 direction, float speed, float maxDistance, int damage, Health thrower)
+    public void Launch(Vector2 direction, float speed, int damage, Health thrower)
     {
-        this.maxDistance = maxDistance;
         this.damage = damage;
         this.thrower = thrower;
 
-        startPosition = transform.position;
+        dieAt = Time.time + lifetime;
         body.velocity = direction.normalized * speed;
         FaceDirection(direction);
     }
@@ -51,10 +52,9 @@ public class Projectile : MonoBehaviour
         spriteRenderer = GetComponentInChildren<SpriteRenderer>();
     }
 
-    private void FixedUpdate()
+    private void Update()
     {
-        float travelledDistance = Vector2.Distance(startPosition, body.position);
-        if (travelledDistance >= maxDistance)
+        if (Time.time >= dieAt)
             Destroy(gameObject);
     }
 
@@ -65,6 +65,11 @@ public class Projectile : MonoBehaviour
             return;
 
         Health target = other.GetComponentInParent<Health>();
+
+        // sedang immune (dash): proyektil menembus player, tidak hancur dan tidak memberi damage
+        if (target != null && target.IsInvulnerable)
+            return;
+
         if (CanDamage(target))
         {
             hasHit = true;

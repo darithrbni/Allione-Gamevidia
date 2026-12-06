@@ -2,6 +2,6 @@ public enum BgmID
 {
     MainMenu,
     Narrative,
-    Library,
+    StudyRoom,
     Gameplay
 }

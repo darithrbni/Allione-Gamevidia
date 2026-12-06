@@ -14,8 +14,17 @@ public class PlayerAttackInput : MonoBehaviour
     [Tooltip("Panah penunjuk arah lemparan. Kosongkan untuk dicari otomatis di object ini/child-nya.")]
     [SerializeField] private AimIndicator aimIndicator;
 
+    [Tooltip("Panjang panah saat kursor paling dekat. Panah memanjang mengikuti jarak kursor sampai batas ProjectileAttack.Range.")]
+    [SerializeField, Min(0.1f)] private float minAimLength = 1.5f;
+
     private ProjectileAttack attack;
     private Camera mainCamera;
+
+    /// <summary>True selama tombol serang ditahan. Dipakai animator untuk pose membidik.</summary>
+    public bool IsAiming { get; private set; }
+
+    /// <summary>Arah bidik terakhir (dari titik lempar ke kursor). Dipakai animator untuk membalik badan.</summary>
+    public Vector2 AimDirection { get; private set; } = Vector2.right;
 
     private void Awake()
     {
@@ -28,20 +37,36 @@ public class PlayerAttackInput : MonoBehaviour
 
     private void Update()
     {
-        if (Input.GetKey(attackKey))
+        IsAiming = Input.GetKey(attackKey);
+
+        if (IsAiming)
+        {
+            AimDirection = GetAimDirection();
             ShowAim();
+        }
 
         if (Input.GetKeyUp(attackKey))
             Throw();
     }
 
     // Saat komponen ini dimatikan (mis. ketika cutscene/dialog), panah ikut disembunyikan.
-    private void OnDisable() => HideAim();
+    private void OnDisable()
+    {
+        IsAiming = false;
+        HideAim();
+    }
 
+    // Panah memanjang mengikuti jarak kursor, jadi kelihatan seberapa jauh arah bidik saat ini.
     private void ShowAim()
     {
-        if (aimIndicator != null)
-            aimIndicator.Show(attack.ThrowOrigin, GetAimDirection(), attack.Range);
+        if (aimIndicator == null) return;
+
+        Vector2 origin = attack.ThrowOrigin;
+        Vector2 toCursor = (Vector2)mainCamera.ScreenToWorldPoint(Input.mousePosition) - origin;
+        if (toCursor.sqrMagnitude < 0.0001f) return;
+
+        float length = Mathf.Clamp(toCursor.magnitude, minAimLength, attack.Range);
+        aimIndicator.Show(origin, toCursor.normalized, length);
     }
 
     private void Throw()

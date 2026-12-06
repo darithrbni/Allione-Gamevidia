@@ -31,6 +31,15 @@ namespace SchoolTheTeach.Scientia
         public bool IsActive { get; private set; }
         public bool IsReady => !IsActive && Time.time >= readyTime;
 
+        public float Duration => duration;
+        public float Cooldown => cooldown;
+
+        /// <summary>Dipicu dari luar, mis. oleh UI. Sama dengan menekan tombol aktivasi.</summary>
+        public void Trigger()
+        {
+            if (IsReady) Begin();
+        }
+
         private void OnEnable()
         {
             triviaPanel.AnsweredCorrectly += orbRing.SpawnOrb;

@@ -97,7 +97,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 20d7c60a914cbf842a0740f69080fb4f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  speed: 9
+  speed: 11
   lifetime: 2.5
   hitRadius: 0.2
   depthTolerance: 0.6
