@@ -13,7 +13,19 @@ public class Projectile : MonoBehaviour
     [Tooltip("Umur projectile kalau tidak mengenai apa pun (detik).")]
     [SerializeField, Min(0.1f)] private float lifetime = 3f;
 
+    [Header("Visual VFX (opsional)")]
+    [SerializeField] private Transform flightPivot;
+    [SerializeField] private Transform visualTransform;
+    [SerializeField] private SpriteRenderer visualRenderer;
+    [SerializeField] private Animator visualAnimator;
+    [SerializeField, Min(0f)] private float visualPivotOffsetX = 0.47f;
+    [SerializeField, Min(0f)] private float visualPivotOffsetY = 1.55f;
+    [SerializeField, Min(0.05f)] private float crashDuration = 0.48f;
+
+    private static readonly int CrashId = Animator.StringToHash("Crash");
+
     private Rigidbody2D body;
+    private CircleCollider2D hitCollider;
     private SpriteRenderer spriteRenderer;
 
     private float dieAt;
@@ -47,14 +59,17 @@ public class Projectile : MonoBehaviour
         body.interpolation = RigidbodyInterpolation2D.Interpolate;
 
         // Trigger: projectile menembus benda lain dan hanya mendeteksi sentuhan.
-        GetComponent<CircleCollider2D>().isTrigger = true;
+        hitCollider = GetComponent<CircleCollider2D>();
+        hitCollider.isTrigger = true;
 
-        spriteRenderer = GetComponentInChildren<SpriteRenderer>();
+        spriteRenderer = visualRenderer != null ? visualRenderer : GetComponentInChildren<SpriteRenderer>();
+        if (visualAnimator == null)
+            visualAnimator = GetComponentInChildren<Animator>();
     }
 
     private void Update()
     {
-        if (Time.time >= dieAt)
+        if (!hasHit && Time.time >= dieAt)
             Destroy(gameObject);
     }
 
@@ -72,9 +87,7 @@ public class Projectile : MonoBehaviour
 
         if (CanDamage(target))
         {
-            hasHit = true;
-            target.TakeDamage(damage);
-            Destroy(gameObject);
+            TriggerCrash(() => target.TakeDamage(damage));
             return;
         }
 
@@ -86,9 +99,24 @@ public class Projectile : MonoBehaviour
         if (thrower != null && damageable is Component hit && hit.transform.root == thrower.transform.root)
             return;
 
+        TriggerCrash(() => damageable.TakeDamage(new SchoolTheTeach.Combat.DamageInfo(
+            damage, thrower != null ? thrower.gameObject : null, transform.position, Vector2.zero)));
+    }
+
+    private void TriggerCrash(System.Action applyDamage)
+    {
         hasHit = true;
-        damageable.TakeDamage(new SchoolTheTeach.Combat.DamageInfo(
-            damage, thrower != null ? thrower.gameObject : null, transform.position, Vector2.zero));
+        body.velocity = Vector2.zero;
+        if (hitCollider != null) hitCollider.enabled = false;
+        applyDamage?.Invoke();
+
+        if (visualAnimator != null && visualAnimator.runtimeAnimatorController != null)
+        {
+            visualAnimator.SetTrigger(CrashId);
+            Destroy(gameObject, crashDuration);
+            return;
+        }
+
         Destroy(gameObject);
     }
 
@@ -102,10 +130,16 @@ public class Projectile : MonoBehaviour
     private void FaceDirection(Vector2 direction)
     {
         float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
-        transform.rotation = Quaternion.Euler(0f, 0f, angle);
+        if (flightPivot != null)
+            flightPivot.localRotation = Quaternion.Euler(0f, 0f, angle);
+        else
+            transform.rotation = Quaternion.Euler(0f, 0f, angle);
 
-        // Saat terbang ke kiri, sprite dibalik vertikal agar tidak tampak terbalik (upside-down).
+        // Saat terbang ke kiri, sprite dibalik vertikal dan offset Y ikut dibalik agar tetap di pusat collider.
+        bool flipY = direction.x < 0f;
         if (spriteRenderer != null)
-            spriteRenderer.flipY = direction.x < 0f;
+            spriteRenderer.flipY = flipY;
+        if (visualTransform != null)
+            visualTransform.localPosition = new Vector3(-visualPivotOffsetX, flipY ? visualPivotOffsetY : -visualPivotOffsetY, 0f);
     }
 }

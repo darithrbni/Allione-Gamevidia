@@ -14,7 +14,11 @@ namespace SchoolTheTeach.Enemy
         [SerializeField] float holdDuration = 0.5f;
 
         [Tooltip("Ancang-ancang sebelum damage keluar. Selama ini musuh diam, jadi player punya waktu menghindar.")]
-        [SerializeField] float windup = 0.3f;
+        [SerializeField] float windup = 0.36f;
+
+        [Header("VFX")]
+        [SerializeField] GameObject telegraphGlowPrefab;
+        [SerializeField] Vector2 glowOffset = new Vector2(0.45f, 1.35f);
 
         float nextAttack;
         float strikeAt;
@@ -51,6 +55,16 @@ namespace SchoolTheTeach.Enemy
             windingUp = true;
             strikeAt = Time.time + windup;
             ctx.HoldUntil = strikeAt;
+            SpawnGlow(ctx, toTarget.x);
+        }
+
+        void SpawnGlow(EnemyContext ctx, float dirX)
+        {
+            if (telegraphGlowPrefab == null) return;
+            float sign = dirX < 0f ? -1f : 1f;
+            var glow = Instantiate(telegraphGlowPrefab, ctx.Self);
+            glow.transform.localPosition = new Vector3(sign * glowOffset.x, glowOffset.y, 0f);
+            glow.transform.localRotation = Quaternion.identity;
         }
 
         void Strike(EnemyContext ctx)
