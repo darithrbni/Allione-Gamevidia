@@ -44,6 +44,7 @@ namespace SchoolTheTeach.EditorTools
             WireVfxMaterial("Assets/Prefabs/Projectile/WonderOrb.prefab", "Visual", vfxGlowMat);
 
             FixGuruChase();
+            FixOsisSupport();
             UpdateAdityaScene(moodProfile);
 
             AssetDatabase.SaveAssets();
@@ -72,7 +73,37 @@ namespace SchoolTheTeach.EditorTools
             PrefabUtility.SaveAsPrefabAsset(root, guruPrefabPath);
             PrefabUtility.UnloadPrefabContents(root);
             AssetDatabase.SaveAssets();
-            Debug.Log("[GuruFix] Enemy_Guru.prefab ChaseBehaviour (stopMargin=0.85) selesai dipasang.");
+            Debug.Log("[GuruFix] Enemy_Guru.prefab ChaseBehaviour (stopMargin=0.55) selesai dipasang.");
+        }
+
+        [MenuItem("Tools/School the Teach/Fix Osis Support")]
+        public static void FixOsisSupport()
+        {
+            const string osisPrefabPath = "Assets/Asset/Placeholder/Enemy_Osis.prefab";
+            const string glowPrefabPath = "Assets/Prefabs/VFX/AttackGlow.prefab";
+
+            var root = PrefabUtility.LoadPrefabContents(osisPrefabPath);
+            var glowPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(glowPrefabPath);
+            if (root == null)
+            {
+                Debug.LogError("[OsisFix] Prefab tidak ditemukan: " + osisPrefabPath);
+                return;
+            }
+
+            var support = root.GetComponent<SupportBehaviour>();
+            if (support == null) support = root.AddComponent<SupportBehaviour>();
+
+            var so = new SerializedObject(support);
+            so.FindProperty("holdDuration").floatValue = 0.70f;
+            so.FindProperty("buffGlowPrefab").objectReferenceValue = glowPrefab;
+            so.FindProperty("glowOffset").vector2Value = new Vector2(0f, 1.25f);
+            so.FindProperty("buffTint").colorValue = new Color(0.35f, 1.00f, 0.55f, 1f);
+            so.ApplyModifiedPropertiesWithoutUndo();
+
+            PrefabUtility.SaveAsPrefabAsset(root, osisPrefabPath);
+            PrefabUtility.UnloadPrefabContents(root);
+            AssetDatabase.SaveAssets();
+            Debug.Log("[OsisFix] Enemy_Osis.prefab SupportBehaviour + emerald buff glow selesai dipasang.");
         }
 
         static void EnsureSunbeamMaterials()
